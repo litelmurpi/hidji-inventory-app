@@ -20,3 +20,14 @@ model User {
 
   @@map("users")
 }
+
+model Material {
+  id           String  @id
+  name         String
+  category     String
+  unit         String
+  currentStock Decimal @map("current_stock") @db.Decimal(18, 4)
+  minimumStock Decimal @map("minimum_stock") @db.Decimal(18, 4)
+
+  @@map("materials")
+}
