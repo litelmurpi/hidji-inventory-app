@@ -4,6 +4,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import { Prisma } from '@prisma/client';
+import { registerMenuRoutes } from './menu-routes.js';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
 
@@ -116,12 +117,16 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
     }
 
     res.locals.actorId = claims.sub;
+    res.locals.role = user.role;
     res.set('Cache-Control', 'no-store');
     next();
   };
 
   const requireGM = requireRole('gm');
   const json = express.json({ limit: '16kb' });
+  registerMenuRoutes(app, {
+    db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError, hasText, validQuantity,
+  });
 
   app.get('/api/v1/materials', requireRole('barista', 'gm'), async (_req, res) => {
     const rows = await materials.findMany({ orderBy: { id: 'asc' } });

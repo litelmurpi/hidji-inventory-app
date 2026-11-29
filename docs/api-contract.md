@@ -296,6 +296,7 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Master** | `POST /api/v1/materials`<br>`PATCH /api/v1/materials/:id` | GM | Tambah/ubah master bahan, batas minimum, isi per kemasan, dan supplier. |
 | **Stok Masuk** | `POST /api/v1/stock/in` | GM | Tambah stok bahan yang diterima dan simpan mutasinya. |
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
+| **Menu & BOM** | `POST /api/v1/menus`<br>`PATCH /api/v1/menus/:id`<br>`PATCH /api/v1/menus/:id/variants/:code` | GM | Tambah menu, ubah harga atau resep per varian, dan nonaktifkan menu atau varian. |
 | **Penjualan** | `POST /api/v1/sales` | Barista, GM | Konfirmasi keranjang penjualan $\rightarrow$ pemotongan stok otomatis sesuai BOM. |
 | **Closing** | `POST /api/v1/stock/closing` | Barista, GM | Simpan sisa fisik bahan saat closing (`< 2 menit`), hitung selisih, & simpan log mutasi. |
 | **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat perubahan stok (masuk, pemakaian penjualan, koreksi closing). |
@@ -304,6 +305,31 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Chat AI** | `POST /api/v1/assistant/chat` | GM | Proxy ke `POST /v1/chat` (melampirkan `stock_snapshot` terbaru) + simpan ke `inference_logs`. |
 
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
+
+#### Katalog menu dan BOM
+
+`GET /api/v1/menus` mengembalikan `{ "status": "success", "data": [...] }`.
+Setiap menu berisi `id`, `name`, `category`, `active`, dan `variants`.
+Setiap varian berisi `code`, `label`, `price` (rupiah bulat), `active`,
+dan `bom_status` (`incomplete`, `draft`, atau `verified`).
+Contoh kode adalah `R`, `L`, `SINGLE`, `ADD_ON`, dan `R-CARAMEL`.
+Barista menerima menu dan varian aktif. GM juga melihat yang nonaktif
+dan detail `recipe` per varian.
+
+`POST /api/v1/menus` menerima `id`, `name`, `category`, dan minimal satu
+varian. Setiap varian baru memerlukan `code`, `label`, dan `price`.
+Opsional, kirim `active` dan `recipe` berisi daftar
+`{ "material_id": "BAR14", "quantity": 1 }` dalam satuan baku bahan.
+Kode duplikat ditolak. Kuantitas harus positif dan jumlah `pcs` harus bulat.
+
+`PATCH /api/v1/menus/:id` menerima `name`, `category`, atau `active`.
+Gunakan `active: false` untuk mengeluarkan menu dari pilihan Barista.
+`PATCH /api/v1/menus/:id/variants/:code` menerima perubahan `label`, `price`,
+`active`, atau satu resep lengkap yang menggantikan resep saat ini.
+Saat mengirim resep lengkap, GM bisa menetapkan `recipe_verified: true`
+setelah memeriksa takarannya. Resep baru atau resep yang diganti berstatus
+draft secara default, dan resep kosong berstatus incomplete.
+Tambah menu menghasilkan `201`. Perubahan menghasilkan `200`.
 
 #### Daftar bahan — `GET /api/v1/materials`
 
