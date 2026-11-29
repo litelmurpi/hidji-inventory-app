@@ -1,0 +1,98 @@
+[
+  {"id": "M01", "name": "Butterscotch Seasalt Cream", "category": "Hidji Specials", "variants": [
+    {"code": "R", "label": "Reguler", "price": 25000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP14", "quantity": "20"}, {"materialId": "KOP06", "quantity": "30"}, {"materialId": "KOP08", "quantity": "0.5"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 30000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP14", "quantity": "26"}, {"materialId": "KOP06", "quantity": "39"}, {"materialId": "KOP08", "quantity": "1"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M02", "name": "Iced Hidji", "category": "Hidji Specials", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M03", "name": "Hidjicano", "category": "Hidji Specials", "variants": [
+    {"code": "R", "label": "Reguler", "price": 22000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "100"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 27000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "130"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M04", "name": "Hidji Float", "category": "Hidji Specials", "variants": [
+    {"code": "R", "label": "Reguler", "price": 23000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "100"}, {"materialId": "TMB01", "quantity": "50"}, {"materialId": "BAR12", "quantity": "80"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 28000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "130"}, {"materialId": "TMB01", "quantity": "65"}, {"materialId": "BAR12", "quantity": "105"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M05", "name": "Caramel Macchiato", "category": "Milkbased", "variants": [
+    {"code": "R", "label": "Reguler", "price": 23000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP15", "quantity": "15"}, {"materialId": "KOP11", "quantity": "10"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 28000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP15", "quantity": "20"}, {"materialId": "KOP11", "quantity": "13"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M06", "name": "Aren Latte", "category": "Milkbased", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP16", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP16", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M07", "name": "Flavour Latte", "category": "Milkbased", "variants": [
+    {"code": "R-VANILLA", "label": "Reguler - Vanilla", "price": 22000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP17", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "R-BUTTERSCOTCH", "label": "Reguler - Butterscotch", "price": 22000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP14", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "R-CARAMEL", "label": "Reguler - Caramel", "price": 22000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP15", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "R-SALTED-CARAMEL", "label": "Reguler - Salted Caramel", "price": 22000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP18", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L-VANILLA", "label": "Large - Vanilla", "price": 27000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP17", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L-BUTTERSCOTCH", "label": "Large - Butterscotch", "price": 27000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP14", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L-CARAMEL", "label": "Large - Caramel", "price": 27000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP15", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L-SALTED-CARAMEL", "label": "Large - Salted Caramel", "price": 27000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP18", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M08", "name": "Americano Hot", "category": "Basic Coffee", "variants": [
+    {"code": "SINGLE", "label": "Satu ukuran", "price": 15000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP02", "quantity": "150"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}]}
+  ]},
+  {"id": "M09", "name": "Americano Ice", "category": "Basic Coffee", "variants": [
+    {"code": "R", "label": "Reguler", "price": 15000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "BAR12", "quantity": "120"}, {"materialId": "KOP02", "quantity": "120"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 20000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "BAR12", "quantity": "155"}, {"materialId": "KOP02", "quantity": "155"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M10", "name": "Cafe Latte Hot", "category": "Basic Coffee", "variants": [
+    {"code": "SINGLE", "label": "Satu ukuran", "price": 18000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "150"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}]}
+  ]},
+  {"id": "M11", "name": "Cafe Latte Ice", "category": "Basic Coffee", "variants": [
+    {"code": "R", "label": "Reguler", "price": 18000, "recipe": [{"materialId": "KOP01", "quantity": "18"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 23000, "recipe": [{"materialId": "KOP01", "quantity": "23"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M12", "name": "Espresso", "category": "Add On", "variants": [
+    {"code": "ADD_ON", "label": "Add-on", "price": 5000, "recipe": [{"materialId": "KOP01", "quantity": "18"}]}
+  ]},
+  {"id": "M13", "name": "Oat Milk", "category": "Add On", "variants": [
+    {"code": "ADD_ON", "label": "Add-on", "price": 5000, "recipe": [{"materialId": "KOP21", "quantity": "120"}]}
+  ]},
+  {"id": "M14", "name": "Free Lactose Milk", "category": "Add On", "variants": [
+    {"code": "ADD_ON", "label": "Add-on", "price": 5000, "recipe": [{"materialId": "KOP22", "quantity": "120"}]}
+  ]},
+  {"id": "M15", "name": "Ice Cream Vanilla", "category": "Add On", "variants": [
+    {"code": "ADD_ON", "label": "Add-on", "price": 5000, "recipe": [{"materialId": "TMB01", "quantity": "50"}]}
+  ]},
+  {"id": "M16", "name": "Matcha Latte", "category": "Matcha Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "MAT01", "quantity": "4"}, {"materialId": "MAT04", "quantity": "15"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "MAT01", "quantity": "5"}, {"materialId": "MAT04", "quantity": "20"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M17", "name": "Strawberry Matcha", "category": "Matcha Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 23000, "recipe": [{"materialId": "MAT01", "quantity": "4"}, {"materialId": "MAT02", "quantity": "30"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 27000, "recipe": [{"materialId": "MAT01", "quantity": "5"}, {"materialId": "MAT02", "quantity": "39"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M18", "name": "Mango Matcha", "category": "Matcha Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 23000, "recipe": [{"materialId": "MAT01", "quantity": "4"}, {"materialId": "MAT03", "quantity": "30"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 27000, "recipe": [{"materialId": "MAT01", "quantity": "5"}, {"materialId": "MAT03", "quantity": "39"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M19", "name": "Pink Matcha", "category": "Matcha Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 25000, "recipe": [{"materialId": "MAT01", "quantity": "4"}, {"materialId": "MAT06", "quantity": "20"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 30000, "recipe": [{"materialId": "MAT01", "quantity": "5"}, {"materialId": "MAT06", "quantity": "26"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M20", "name": "Matcha Seasalt Cream", "category": "Matcha Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 25000, "recipe": [{"materialId": "MAT01", "quantity": "4"}, {"materialId": "MAT04", "quantity": "10"}, {"materialId": "KOP03", "quantity": "120"}, {"materialId": "KOP06", "quantity": "30"}, {"materialId": "KOP08", "quantity": "0.5"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 30000, "recipe": [{"materialId": "MAT01", "quantity": "5"}, {"materialId": "MAT04", "quantity": "13"}, {"materialId": "KOP03", "quantity": "155"}, {"materialId": "KOP06", "quantity": "39"}, {"materialId": "KOP08", "quantity": "1"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M21", "name": "Roasted Milktea", "category": "Tea Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "TMB02", "quantity": "5"}, {"materialId": "KOP03", "quantity": "100"}, {"materialId": "KOP05", "quantity": "20"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "TMB02", "quantity": "7"}, {"materialId": "KOP03", "quantity": "130"}, {"materialId": "KOP05", "quantity": "26"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M22", "name": "Hojicha Tea", "category": "Tea Series", "variants": [
+    {"code": "R", "label": "Reguler", "price": 15000, "recipe": [{"materialId": "MAT05", "quantity": "4"}, {"materialId": "KOP02", "quantity": "200"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 20000, "recipe": [{"materialId": "MAT05", "quantity": "5"}, {"materialId": "KOP02", "quantity": "260"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M23", "name": "Red velvet", "category": "Others", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "KOP12", "quantity": "25"}, {"materialId": "KOP03", "quantity": "150"}, {"materialId": "KOP20", "quantity": "5"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "KOP12", "quantity": "33"}, {"materialId": "KOP03", "quantity": "195"}, {"materialId": "KOP20", "quantity": "7"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]},
+  {"id": "M24", "name": "Chocolate", "category": "Others", "variants": [
+    {"code": "R", "label": "Reguler", "price": 20000, "recipe": [{"materialId": "KOP13", "quantity": "25"}, {"materialId": "KOP03", "quantity": "150"}, {"materialId": "BAR12", "quantity": "100"}, {"materialId": "BAR14", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]},
+    {"code": "L", "label": "Large", "price": 25000, "recipe": [{"materialId": "KOP13", "quantity": "33"}, {"materialId": "KOP03", "quantity": "195"}, {"materialId": "BAR12", "quantity": "130"}, {"materialId": "BAR19", "quantity": "1"}, {"materialId": "BAR15", "quantity": "1"}, {"materialId": "BAR16", "quantity": "1"}]}
+  ]}
+]

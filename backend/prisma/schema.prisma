@@ -32,8 +32,46 @@ model Material {
   packSize     Decimal? @map("pack_size") @db.Decimal(18, 4)
   supplierId   String? @map("supplier_id")
   mutations    StockMutation[]
+  recipeItems  RecipeItem[]
 
   @@map("materials")
+}
+
+model Menu {
+  id       String        @id
+  name     String
+  category String
+  active   Boolean       @default(true)
+  variants MenuVariant[]
+
+  @@map("menus")
+}
+
+model MenuVariant {
+  menuId         String       @map("menu_id")
+  code           String
+  label          String
+  price          Int
+  active         Boolean      @default(true)
+  recipeVerified Boolean      @default(false) @map("recipe_verified")
+  menu           Menu         @relation(fields: [menuId], references: [id])
+  recipe         RecipeItem[]
+
+  @@id([menuId, code])
+  @@map("menu_variants")
+}
+
+model RecipeItem {
+  menuId      String      @map("menu_id")
+  variantCode String      @map("variant_code")
+  materialId  String      @map("material_id")
+  quantity    Decimal     @db.Decimal(18, 4)
+  variant     MenuVariant @relation(fields: [menuId, variantCode], references: [menuId, code])
+  material    Material    @relation(fields: [materialId], references: [id])
+
+  @@id([menuId, variantCode, materialId])
+  @@index([materialId])
+  @@map("recipe_items")
 }
 
 model StockMutation {

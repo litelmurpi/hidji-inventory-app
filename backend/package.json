@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:create-user": "node --env-file-if-exists=.env src/create-user.js",
-    "db:seed-materials": "node --env-file-if-exists=.env prisma/seed-materials.js"
+    "db:seed-materials": "node --env-file-if-exists=.env prisma/seed-materials.js",
+    "db:seed-catalog": "node --env-file-if-exists=.env prisma/seed-catalog.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
