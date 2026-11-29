@@ -10,7 +10,7 @@ function sendError(res, status, code, message) {
   return res.status(status).json({ status: 'error', error: { code, message, details: [] } });
 }
 
-export function createApp({ users, jwtSecret, frontendOrigin }) {
+export function createApp({ users, materials, jwtSecret, frontendOrigin }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: frontendOrigin }));
@@ -54,6 +54,41 @@ export function createApp({ users, jwtSecret, frontendOrigin }) {
       expiresIn: '1h',
     });
     return res.set('Cache-Control', 'no-store').json({ token, role: user.role });
+  });
+
+  app.get('/api/v1/materials', async (req, res) => {
+    const authorization = req.get('Authorization') ?? '';
+    const match = /^Bearer\s+(\S+)$/i.exec(authorization);
+    let claims;
+    try {
+      if (!match) throw new Error('Missing token');
+      claims = jwt.verify(match[1], jwtSecret, { algorithms: ['HS256'], issuer: 'hidji-backend' });
+      if (typeof claims.sub !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claims.sub)) {
+        throw new Error('Invalid subject');
+      }
+    } catch {
+      return sendError(res, 401, 'UNAUTHORIZED', 'Token tidak valid atau kedaluwarsa.');
+    }
+
+    const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true } });
+    if (!user) return sendError(res, 401, 'UNAUTHORIZED', 'Akun tidak ditemukan.');
+    if (!['barista', 'gm'].includes(user.role)) {
+      return sendError(res, 403, 'FORBIDDEN', 'Akses ditolak.');
+    }
+
+    const rows = await materials.findMany({ orderBy: { id: 'asc' } });
+    const data = rows.map((material) => ({
+      id: material.id,
+      name: material.name,
+      category: material.category,
+      unit: material.unit,
+      current_stock: Number(material.currentStock),
+      minimum_stock: Number(material.minimumStock),
+      status: material.currentStock.lte(0) ? 'habis' :
+        material.currentStock.lte(material.minimumStock) ? 'menipis' : 'aman',
+    }));
+    return res.set('Cache-Control', 'no-store').json({ status: 'success', data });
   });
 
   app.use((_req, res) => sendError(res, 404, 'NOT_FOUND', 'Endpoint tidak ditemukan.'));

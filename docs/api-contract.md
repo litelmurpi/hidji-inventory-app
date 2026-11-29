@@ -304,6 +304,32 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
 
+#### Daftar bahan — `GET /api/v1/materials`
+
+Respons `200 OK` mengembalikan daftar dalam satuan baku (`gram`, `ml`, atau `pcs`).
+Daftar kosong dikembalikan sebagai `data: []`.
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "id": "KOP03",
+      "name": "Susu UHT",
+      "category": "Kebutuhan Kopi",
+      "unit": "ml",
+      "current_stock": 1500,
+      "minimum_stock": 3000,
+      "status": "menipis"
+    }
+  ]
+}
+```
+
+Status `habis` berarti stok nol, `menipis` berarti stok lebih dari nol
+dan tidak melebihi batas minimum, dan `aman` berarti stok di atas batas minimum.
+Token wajib dan role akun yang berlaku adalah `barista` atau `gm`.
+
 #### Login — `POST /api/v1/auth/login`
 
 Request JSON:

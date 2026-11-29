@@ -9,7 +9,7 @@ if (!DATABASE_URL || !JWT_SECRET || Buffer.byteLength(JWT_SECRET, 'utf8') < 32 |
 }
 
 const prisma = new PrismaClient();
-const app = createApp({ users: prisma.user, jwtSecret: JWT_SECRET, frontendOrigin });
+const app = createApp({ users: prisma.user, materials: prisma.material, jwtSecret: JWT_SECRET, frontendOrigin });
 
 app.listen(Number(PORT), () => {
   console.log(`HIDJI API berjalan di port ${PORT}`);
