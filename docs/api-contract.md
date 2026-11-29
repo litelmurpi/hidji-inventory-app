@@ -294,6 +294,7 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Auth** | `POST /api/v1/auth/login` | Publik | Login username & password $\rightarrow$ mengembalikan JWT & `role` (`barista` \| `gm`). |
 | **Master** | `GET /api/v1/materials` | Barista, GM | Daftar master bahan, sisa stok, minimum stok, satuan baku, dan status (`aman`/`menipis`/`habis`). |
 | **Master** | `POST /api/v1/materials`<br>`PATCH /api/v1/materials/:id` | GM | Tambah/ubah master bahan, batas minimum, isi per kemasan, dan supplier. |
+| **Stok Masuk** | `POST /api/v1/stock/in` | GM | Tambah stok bahan yang diterima dan simpan mutasinya. |
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
 | **Penjualan** | `POST /api/v1/sales` | Barista, GM | Konfirmasi keranjang penjualan $\rightarrow$ pemotongan stok otomatis sesuai BOM. |
 | **Closing** | `POST /api/v1/stock/closing` | Barista, GM | Simpan sisa fisik bahan saat closing (`< 2 menit`), hitung selisih, & simpan log mutasi. |
@@ -329,6 +330,46 @@ Daftar kosong dikembalikan sebagai `data: []`.
 Status `habis` berarti stok nol, `menipis` berarti stok lebih dari nol
 dan tidak melebihi batas minimum, dan `aman` berarti stok di atas batas minimum.
 Token wajib dan role akun yang berlaku adalah `barista` atau `gm`.
+`pack_size` dan `supplier_id` juga dikembalikan, dengan nilai `null` jika belum diisi.
+
+#### Master bahan GM
+
+`POST /api/v1/materials` menerima `id`, `name`, `category`, `unit`, dan
+`minimum_stock`. `pack_size` dan `supplier_id` opsional dan dapat bernilai
+`null`. Kode memakai 1–32 karakter dengan huruf kapital di awal, diikuti
+huruf kapital, angka, garis bawah, atau tanda hubung. Stok awal bahan baru
+adalah nol. Satuan baku adalah `pcs`, `gram`, atau `ml`.
+
+`PATCH /api/v1/materials/:id` menerima satu atau lebih dari `name`,
+`category`, `minimum_stock`, `pack_size`, dan `supplier_id`.
+Respons `201` untuk tambah dan `200` untuk ubah memakai objek bahan dalam
+`{ "status": "success", "data": { ... } }`. Kode duplikat menghasilkan
+`409 CONFLICT`. Stok terkini diperbarui melalui endpoint mutasi.
+
+#### Penerimaan stok GM
+
+`POST /api/v1/stock/in` menerima JSON berikut.
+
+```json
+{
+  "client_request_id": "550e8400-e29b-41d4-a716-446655440003",
+  "material_id": "BAR14",
+  "quantity": 100
+}
+```
+
+`quantity` memakai satuan baku bahan dan harus positif, maksimal 1 miliar
+dengan paling banyak empat angka desimal. Jumlah dalam `pcs` wajib bulat.
+Untuk cup, masukkan jumlah potong langsung. Respons `201` berisi
+`{ "status": "success", "data": { ... } }` dengan objek mutasi berisi
+`id`, `material_id`, `type` (`stock_in`), `quantity`, `stock_after`,
+`created_at`, `actor_id`, dan `client_request_id`.
+Pengulangan UUID dan data yang sama oleh GM yang sama mengembalikan
+mutasi awal dengan `200`. UUID sama dengan data berbeda menghasilkan
+`409 CONFLICT`.
+
+`GET /api/v1/stock/mutations` mengembalikan maksimal 100 mutasi terbaru
+untuk GM dalam `{ "status": "success", "data": [...] }`.
 
 #### Login — `POST /api/v1/auth/login`
 

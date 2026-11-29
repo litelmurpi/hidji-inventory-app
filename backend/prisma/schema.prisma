@@ -17,6 +17,7 @@ model User {
   username     String @unique @db.VarChar(64)
   passwordHash String @map("password_hash")
   role         Role
+  stockMutations StockMutation[]
 
   @@map("users")
 }
@@ -28,6 +29,26 @@ model Material {
   unit         String
   currentStock Decimal @map("current_stock") @db.Decimal(18, 4)
   minimumStock Decimal @map("minimum_stock") @db.Decimal(18, 4)
+  packSize     Decimal? @map("pack_size") @db.Decimal(18, 4)
+  supplierId   String? @map("supplier_id")
+  mutations    StockMutation[]
 
   @@map("materials")
+}
+
+model StockMutation {
+  id              String   @id @default(uuid()) @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  clientRequestId String   @map("client_request_id") @db.Uuid
+  materialId      String   @map("material_id")
+  type            String
+  quantity        Decimal  @db.Decimal(18, 4)
+  stockAfter      Decimal  @map("stock_after") @db.Decimal(18, 4)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor           User     @relation(fields: [actorId], references: [id])
+  material        Material @relation(fields: [materialId], references: [id])
+
+  @@unique([actorId, clientRequestId])
+  @@index([createdAt, id])
+  @@map("stock_mutations")
 }

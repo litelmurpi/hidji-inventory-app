@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
+import { Prisma } from '@prisma/client';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
 
@@ -10,7 +11,45 @@ function sendError(res, status, code, message) {
   return res.status(status).json({ status: 'error', error: { code, message, details: [] } });
 }
 
-export function createApp({ users, materials, jwtSecret, frontendOrigin }) {
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const materialId = /^[A-Z][A-Z0-9_-]{0,31}$/;
+const hasText = (value) => typeof value === 'string' && value.trim().length > 0 &&
+  value.trim().length <= 100 && !value.includes('\0');
+const validQuantity = (value) => typeof value === 'number' && Number.isFinite(value) &&
+  value >= 0 && value <= 1e9 && new Prisma.Decimal(value).decimalPlaces() <= 4;
+
+function materialData(material) {
+  let status = 'aman';
+  if (material.currentStock.lte(0)) status = 'habis';
+  else if (material.currentStock.lte(material.minimumStock)) status = 'menipis';
+
+  return {
+    id: material.id,
+    name: material.name,
+    category: material.category,
+    unit: material.unit,
+    current_stock: Number(material.currentStock),
+    minimum_stock: Number(material.minimumStock),
+    status,
+    pack_size: material.packSize == null ? null : Number(material.packSize),
+    supplier_id: material.supplierId ?? null,
+  };
+}
+
+function mutationData(mutation) {
+  return {
+    id: mutation.id,
+    material_id: mutation.materialId,
+    type: mutation.type,
+    quantity: Number(mutation.quantity),
+    stock_after: Number(mutation.stockAfter),
+    created_at: mutation.createdAt,
+    actor_id: mutation.actorId,
+    client_request_id: mutation.clientRequestId,
+  };
+}
+
+export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: frontendOrigin }));
@@ -56,15 +95,14 @@ export function createApp({ users, materials, jwtSecret, frontendOrigin }) {
     return res.set('Cache-Control', 'no-store').json({ token, role: user.role });
   });
 
-  app.get('/api/v1/materials', async (req, res) => {
+  const requireRole = (...roles) => async (req, res, next) => {
     const authorization = req.get('Authorization') ?? '';
     const match = /^Bearer\s+(\S+)$/i.exec(authorization);
     let claims;
     try {
       if (!match) throw new Error('Missing token');
       claims = jwt.verify(match[1], jwtSecret, { algorithms: ['HS256'], issuer: 'hidji-backend' });
-      if (typeof claims.sub !== 'string' ||
-          !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(claims.sub)) {
+      if (typeof claims.sub !== 'string' || !uuid.test(claims.sub)) {
         throw new Error('Invalid subject');
       }
     } catch {
@@ -73,22 +111,120 @@ export function createApp({ users, materials, jwtSecret, frontendOrigin }) {
 
     const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true } });
     if (!user) return sendError(res, 401, 'UNAUTHORIZED', 'Akun tidak ditemukan.');
-    if (!['barista', 'gm'].includes(user.role)) {
+    if (!roles.includes(user.role)) {
       return sendError(res, 403, 'FORBIDDEN', 'Akses ditolak.');
     }
 
+    res.locals.actorId = claims.sub;
+    res.set('Cache-Control', 'no-store');
+    next();
+  };
+
+  const requireGM = requireRole('gm');
+  const json = express.json({ limit: '16kb' });
+
+  app.get('/api/v1/materials', requireRole('barista', 'gm'), async (_req, res) => {
     const rows = await materials.findMany({ orderBy: { id: 'asc' } });
-    const data = rows.map((material) => ({
-      id: material.id,
-      name: material.name,
-      category: material.category,
-      unit: material.unit,
-      current_stock: Number(material.currentStock),
-      minimum_stock: Number(material.minimumStock),
-      status: material.currentStock.lte(0) ? 'habis' :
-        material.currentStock.lte(material.minimumStock) ? 'menipis' : 'aman',
-    }));
-    return res.set('Cache-Control', 'no-store').json({ status: 'success', data });
+    return res.json({ status: 'success', data: rows.map(materialData) });
+  });
+
+  const saveMaterial = (isNew) => async (req, res) => {
+    const body = req.body ?? {};
+    const { id, name, category, unit, minimum_stock, pack_size, supplier_id } = body;
+    const required = ['id', 'name', 'category', 'unit', 'minimum_stock'];
+    if (isNew && required.some((field) => !Object.hasOwn(body, field))) {
+      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data bahan.');
+    }
+    const editable = ['name', 'category', 'minimum_stock', 'pack_size', 'supplier_id'];
+    const fields = isNew ? [...editable, 'id', 'unit'] : editable;
+    if (
+      !Object.keys(body).length || Object.keys(body).some((field) => !fields.includes(field)) ||
+      (isNew && (typeof id !== 'string' || !materialId.test(id) || !['gram', 'ml', 'pcs'].includes(unit))) ||
+      (name !== undefined && !hasText(name)) ||
+      (category !== undefined && !hasText(category)) ||
+      (minimum_stock !== undefined && !validQuantity(minimum_stock)) ||
+      (pack_size != null && (!validQuantity(pack_size) || pack_size === 0)) ||
+      (supplier_id != null && !hasText(supplier_id))
+    ) {
+      return sendError(res, 422, 'VALIDATION_ERROR', 'Data bahan tidak valid.');
+    }
+
+    const data = {};
+    if (name !== undefined) data.name = name.trim();
+    if (category !== undefined) data.category = category.trim();
+    if (minimum_stock !== undefined) data.minimumStock = minimum_stock;
+    if (pack_size !== undefined) data.packSize = pack_size;
+    if (supplier_id !== undefined) data.supplierId = supplier_id?.trim() ?? null;
+    try {
+      const material = isNew
+        ? await materials.create({ data: { ...data, id, unit, currentStock: 0 } })
+        : await materials.update({ where: { id: req.params.id }, data });
+      return res.status(isNew ? 201 : 200).json({ status: 'success', data: materialData(material) });
+    } catch (err) {
+      if (err.code === 'P2002') return sendError(res, 409, 'CONFLICT', 'Kode bahan sudah dipakai.');
+      if (err.code === 'P2025') return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+      throw err;
+    }
+  };
+
+  app.post('/api/v1/materials', requireGM, json, saveMaterial(true));
+  app.patch('/api/v1/materials/:id', requireGM, json, saveMaterial(false));
+
+  app.post('/api/v1/stock/in', requireGM, json, async (req, res) => {
+    const { client_request_id, material_id, quantity } = req.body ?? {};
+    if ([client_request_id, material_id, quantity].includes(undefined)) {
+      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data stok masuk.');
+    }
+    if (typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
+        typeof material_id !== 'string' || !materialId.test(material_id) ||
+        !validQuantity(quantity) || quantity === 0) {
+      return sendError(res, 422, 'VALIDATION_ERROR', 'Data stok masuk tidak valid.');
+    }
+
+    const actorId = res.locals.actorId;
+    const requestKey = { actorId_clientRequestId: { actorId, clientRequestId: client_request_id } };
+    const replay = (previous) => {
+      if (previous.materialId !== material_id || !previous.quantity.eq(quantity) || previous.type !== 'stock_in') {
+        return sendError(res, 409, 'CONFLICT', 'ID permintaan sudah dipakai untuk data berbeda.');
+      }
+      return res.json({ status: 'success', data: mutationData(previous) });
+    };
+    const existing = await db.stockMutation.findUnique({ where: requestKey });
+    if (existing) return replay(existing);
+
+    const selected = await materials.findUnique({ where: { id: material_id }, select: { unit: true } });
+    if (!selected) return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+    if (selected.unit === 'pcs' && !Number.isInteger(quantity)) {
+      return sendError(res, 422, 'VALIDATION_ERROR', 'Jumlah pcs harus berupa bilangan bulat.');
+    }
+
+    try {
+      const mutation = await db.$transaction(async (tx) => {
+        const material = await tx.material.update({
+          where: { id: material_id },
+          data: { currentStock: { increment: quantity } },
+        });
+        return tx.stockMutation.create({
+          data: { actorId, clientRequestId: client_request_id, materialId: material_id,
+            type: 'stock_in', quantity, stockAfter: material.currentStock },
+        });
+      });
+      return res.status(201).json({ status: 'success', data: mutationData(mutation) });
+    } catch (err) {
+      if (err.code === 'P2025') return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+      if (err.code !== 'P2002') throw err;
+      const previous = await db.stockMutation.findUnique({ where: requestKey });
+      if (!previous) throw err;
+      return replay(previous);
+    }
+  });
+
+  app.get('/api/v1/stock/mutations', requireGM, async (_req, res) => {
+    const rows = await db.stockMutation.findMany({
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 100,
+    });
+    return res.json({ status: 'success', data: rows.map(mutationData) });
   });
 
   app.use((_req, res) => sendError(res, 404, 'NOT_FOUND', 'Endpoint tidak ditemukan.'));
