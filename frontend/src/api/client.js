@@ -16,11 +16,14 @@ export const apiClient = axios.create({
   },
 });
 
-// 1. Sisipkan Bearer JWT otomatis di semua endpoint kecuali /auth/login
+// 1. Sisipkan Bearer JWT otomatis di semua endpoint kecuali /auth/login dan /auth/register
 apiClient.interceptors.request.use(
   (config) => {
     const token = useAuthStore.getState().token;
-    if (token && !config.url?.includes('/auth/login')) {
+    const isPublicAuth =
+      config.url?.includes('/auth/login') ||
+      config.url?.includes('/auth/register');
+    if (token && !isPublicAuth) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;

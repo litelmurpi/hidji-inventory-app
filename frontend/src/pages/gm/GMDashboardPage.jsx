@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Coffee,
   LogOut,
   RefreshCw,
   Search,
+  UserCheck,
   Wifi,
   WifiOff,
 } from 'lucide-react';
+import hidjiLogo from '../../assets/logo hidji.jpeg';
 import ConflictNoticeModal from '../../components/common/ConflictNoticeModal';
 import StockStatusBadge from '../../components/common/StockStatusBadge';
 import AssistantChatPanel from '../../components/dashboard/AssistantChatPanel';
+import BaristaApprovalPanel from '../../components/dashboard/BaristaApprovalPanel';
 import ForecastTrendChart from '../../components/dashboard/ForecastTrendChart';
 import KpiSummaryCards from '../../components/dashboard/KpiSummaryCards';
 import RestockDraftPanel from '../../components/dashboard/RestockDraftPanel';
@@ -36,19 +38,28 @@ export default function GMDashboardPage({ initialSection = null }) {
   const [dismissedConflictKey, setDismissedConflictKey] = useState(null);
 
   const restockSectionRef = useRef(null);
+  const approvalsSectionRef = useRef(null);
 
   const { isOnline, pendingCount, isSyncing, syncNow } = useOfflineSync();
 
-  const { summaryQuery, materialsQuery, restockQuery, chatMutation } =
-    useGmDashboardData({
-      selectedDate,
-      statusFilter,
-      searchQuery,
-    });
+  const {
+    summaryQuery,
+    materialsQuery,
+    restockQuery,
+    usersQuery,
+    approvalMutation,
+    chatMutation,
+  } = useGmDashboardData({
+    selectedDate,
+    statusFilter,
+    searchQuery,
+  });
 
   useEffect(() => {
     if (initialSection === 'restock' && restockSectionRef.current) {
       restockSectionRef.current.scrollIntoView({ behavior: 'smooth' });
+    } else if (initialSection === 'approvals' && approvalsSectionRef.current) {
+      approvalsSectionRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [initialSection]);
 
@@ -57,6 +68,8 @@ export default function GMDashboardPage({ initialSection = null }) {
       summaryQuery.error,
       materialsQuery.error,
       restockQuery.error,
+      usersQuery.error,
+      approvalMutation.error,
       chatMutation.error,
     ].find((err) => err?.httpStatus === 409) || null;
   const conflictKey = conflictError
@@ -67,25 +80,28 @@ export default function GMDashboardPage({ initialSection = null }) {
   );
 
   const materials = materialsQuery.data || [];
+  const users = usersQuery.data || [];
+  const pendingBaristaCount = users.filter(
+    (account) => account.status === 'pending' && account.role === 'barista'
+  ).length;
   const kpi = summaryQuery.data?.kpi || { aman: 0, menipis: 0, habis: 0 };
   const isRefreshing =
     summaryQuery.isFetching ||
     materialsQuery.isFetching ||
-    restockQuery.isFetching;
+    restockQuery.isFetching ||
+    usersQuery.isFetching;
 
   function handleRefreshAll() {
     summaryQuery.refetch();
     materialsQuery.refetch();
     restockQuery.refetch();
+    usersQuery.refetch();
   }
 
   function handleAssistantAction(action) {
     if (action?.type !== 'navigate' || !action?.target) return;
 
-    if (
-      action.target.includes('restock') &&
-      restockSectionRef.current
-    ) {
+    if (action.target.includes('restock') && restockSectionRef.current) {
       navigate('/gm/restock');
       restockSectionRef.current.scrollIntoView({ behavior: 'smooth' });
       return;
@@ -94,14 +110,21 @@ export default function GMDashboardPage({ initialSection = null }) {
     navigate(action.target);
   }
 
+  function scrollToApprovals() {
+    navigate('/gm/approvals');
+    approvalsSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] overflow-x-hidden">
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E7E2DC]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#4A1C12] text-[#FAF8F5] flex items-center justify-center shrink-0">
-              <Coffee className="w-5 h-5" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src={hidjiLogo}
+              alt="Hidji Coffee & Matcha"
+              className="h-9 sm:h-10 w-auto shrink-0 object-contain mix-blend-multiply"
+            />
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base font-bold text-[#291D1A] truncate">
                 Dasbor GM Hidji
@@ -112,7 +135,18 @@ export default function GMDashboardPage({ initialSection = null }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {pendingBaristaCount > 0 && (
+              <button
+                type="button"
+                onClick={scrollToApprovals}
+                className="min-h-[40px] px-2.5 py-1.5 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{pendingBaristaCount} Akun</span>
+              </button>
+            )}
+
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border ${
                 isOnline
@@ -180,6 +214,27 @@ export default function GMDashboardPage({ initialSection = null }) {
           activeStatus={statusFilter}
           onSelectStatus={setStatusFilter}
         />
+
+        <div ref={approvalsSectionRef}>
+          <BaristaApprovalPanel
+            users={users}
+            isLoading={usersQuery.isLoading}
+            isError={usersQuery.isError}
+            errorMessage={usersQuery.error?.message}
+            busyUserId={
+              approvalMutation.isPending
+                ? approvalMutation.variables?.userId
+                : null
+            }
+            onApprove={(userId) =>
+              approvalMutation.mutate({ userId, status: 'approved' })
+            }
+            onReject={(userId) =>
+              approvalMutation.mutate({ userId, status: 'rejected' })
+            }
+            onRetry={() => usersQuery.refetch()}
+          />
+        </div>
 
         <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

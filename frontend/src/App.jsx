@@ -1,7 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
+import hidjiLogo from './assets/logo hidji.jpeg';
 import LoginPage from './pages/auth/LoginPage';
+import PendingApprovalPage from './pages/auth/PendingApprovalPage';
 import ProtectedRoute from './pages/auth/ProtectedRoute';
+import RegisterPage from './pages/auth/RegisterPage';
 import GMDashboardPage from './pages/gm/GMDashboardPage';
 import { getHomePathByRole, useAuthStore } from './store/authStore';
 
@@ -22,9 +25,16 @@ function BaristaWorkspacePlaceholder() {
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-white border border-[#E7E2DC] rounded-2xl p-6 shadow-sm">
-        <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30 mb-3">
-          Role: Barista
-        </span>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <img
+            src={hidjiLogo}
+            alt="Hidji Coffee & Matcha"
+            className="h-10 w-auto object-contain mix-blend-multiply"
+          />
+          <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30">
+            Role: Barista
+          </span>
+        </div>
         <h1 className="text-xl font-bold text-[#291D1A]">
           Halo, {user?.name || user?.username || 'Barista'}
         </h1>
@@ -50,12 +60,18 @@ export default function App() {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/pending-approval" element={<PendingApprovalPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={['gm']} />}>
           <Route path="/gm" element={<GMDashboardPage />} />
           <Route
             path="/gm/restock"
             element={<GMDashboardPage initialSection="restock" />}
+          />
+          <Route
+            path="/gm/approvals"
+            element={<GMDashboardPage initialSection="approvals" />}
           />
           <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
         </Route>

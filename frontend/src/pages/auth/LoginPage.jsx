@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Coffee, Eye, EyeOff, Lock, User } from 'lucide-react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { AlertTriangle, Eye, EyeOff, Lock, User } from 'lucide-react';
+import hidjiLogo from '../../assets/logo hidji.jpeg';
 import { isMockMode, loginRequest } from '../../api/services';
 import { getHomePathByRole, useAuthStore } from '../../store/authStore';
 
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [rejectedNotice, setRejectedNotice] = useState('');
 
   if (token && currentUser?.role) {
     return <Navigate to={getHomePathByRole(currentUser.role)} replace />;
@@ -26,6 +28,7 @@ export default function LoginPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setErrorMessage('');
+    setRejectedNotice('');
 
     if (!username.trim() || !password) {
       setErrorMessage('Username dan password wajib diisi.');
@@ -51,6 +54,28 @@ export default function LoginPage() {
 
       navigate(isRequestedAllowed ? requestedPath : defaultPath, { replace: true });
     } catch (error) {
+      if (
+        error?.code === 'ACCOUNT_PENDING' ||
+        error?.code === 'ACCOUNT_PENDING_APPROVAL'
+      ) {
+        navigate('/pending-approval', {
+          replace: true,
+          state: {
+            username: username.trim(),
+            message: error?.message,
+          },
+        });
+        return;
+      }
+
+      if (error?.code === 'ACCOUNT_REJECTED') {
+        setRejectedNotice(
+          error?.message ||
+            'Pendaftaran akun Anda ditolak oleh General Manager. Hubungi GM untuk informasi lebih lanjut.'
+        );
+        return;
+      }
+
       setErrorMessage(
         error?.message || 'Gagal masuk. Periksa kembali username dan password Anda.'
       );
@@ -61,28 +86,28 @@ export default function LoginPage() {
 
   function fillMockAccount(demoUsername) {
     setUsername(demoUsername);
-    setPassword('demo1234');
+    setPassword('demo12345678');
     setErrorMessage('');
+    setRejectedNotice('');
   }
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] flex flex-col justify-center px-4 py-8">
       <div className="w-full max-w-md mx-auto">
         <div className="mb-6 text-center">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#4A1C12] text-[#FAF8F5] shadow-sm mb-3">
-            <Coffee className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#291D1A]">
-            Hidji Coffee &amp; Matcha
-          </h1>
-          <p className="text-sm text-[#6E625E] mt-1">
+          <img
+            src={hidjiLogo}
+            alt="Hidji Coffee & Matcha"
+            className="h-16 w-auto mx-auto object-contain mix-blend-multiply mb-2"
+          />
+          <p className="text-sm text-[#6E625E]">
             Sistem Manajemen Persediaan &amp; Smart Restock Advisor
           </p>
         </div>
 
         <div className="bg-white border border-[#E7E2DC] rounded-2xl shadow-sm p-6">
           <div className="flex items-center justify-between gap-2 mb-5">
-            <h2 className="text-lg font-semibold text-[#291D1A]">Masuk Akun</h2>
+            <h1 className="text-lg font-semibold text-[#291D1A]">Masuk Akun</h1>
             {mockActive && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#4A7C59]" />
@@ -90,6 +115,19 @@ export default function LoginPage() {
               </span>
             )}
           </div>
+
+          {rejectedNotice && (
+            <div
+              role="alert"
+              className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-3 text-sm text-rose-900 flex items-start gap-2.5"
+            >
+              <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold">Pendaftaran Ditolak</p>
+                <p className="text-xs mt-0.5 text-rose-800">{rejectedNotice}</p>
+              </div>
+            </div>
+          )}
 
           {errorMessage && (
             <div
@@ -169,6 +207,16 @@ export default function LoginPage() {
               {isSubmitting ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
+
+          <p className="mt-4 text-center text-xs text-[#6E625E]">
+            Barista baru?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-[#4A1C12] hover:underline"
+            >
+              Ajukan pendaftaran akun
+            </Link>
+          </p>
 
           {mockActive && (
             <div className="mt-5 pt-4 border-t border-[#E7E2DC]">

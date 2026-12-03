@@ -1,9 +1,11 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   getDashboardSummary,
   getMaterials,
   getRestockRecommendations,
+  getUsers,
   postAssistantChat,
+  updateUserApproval,
 } from '../api/services';
 
 export function useGmDashboardData({
@@ -13,6 +15,8 @@ export function useGmDashboardData({
   simulateEmptyRestock = false,
   simulateFallbackRestock = false,
 } = {}) {
+  const queryClient = useQueryClient();
+
   const summaryQuery = useQuery({
     queryKey: ['dashboard-summary', selectedDate],
     queryFn: () => getDashboardSummary({ date: selectedDate }),
@@ -42,6 +46,24 @@ export function useGmDashboardData({
       }),
   });
 
+  const usersQuery = useQuery({
+    queryKey: ['users'],
+    queryFn: getUsers,
+  });
+
+  const approvalMutation = useMutation({
+    mutationFn: ({ userId, status }) => updateUserApproval(userId, status),
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(['users'], (current = []) =>
+        current.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+      );
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+    },
+  });
+
   const chatMutation = useMutation({
     mutationFn: ({ text }) => postAssistantChat({ text }),
   });
@@ -50,6 +72,8 @@ export function useGmDashboardData({
     summaryQuery,
     materialsQuery,
     restockQuery,
+    usersQuery,
+    approvalMutation,
     chatMutation,
   };
 }
