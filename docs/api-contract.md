@@ -20,7 +20,7 @@ flowchart LR
 
 ### Aturan Wajib:
 1. **Frontend dilarang memanggil `ai-service` atau `data-science` secara langsung.** Seluruh permintaan wajib melewati Backend Express agar API key (`GEMINI_API_KEY`, `INTERNAL_API_KEY`) dan URL microservice tetap aman di server.
-2. **Idempotency untuk Offline PWA:** Request mutasi stok (`POST /api/v1/sales` dan `POST /api/v1/stock/closing`) menyertakan `client_request_id` (UUID) agar sinkronisasi ulang saat internet kampus tidak stabil tidak menimbulkan pencatatan ganda.
+2. **Idempotency untuk Offline PWA:** Pembuatan pesanan, stok masuk, koreksi stok, dan penarikan tunai menyertakan `client_request_id` (UUID) agar kiriman ulang tidak menimbulkan pencatatan ganda.
 3. **Zero-Hallucination Angka:** Kuantitas restok (`recommended_qty`) dihitung secara **deterministik** oleh kode server/AI service. LLM hanya merangkai narasi teks dan draf pesan WhatsApp.
 4. **Penamaan ID Bahan & Menu:** Mengacu pada `v4_Hidji_Data_Dictionary_Draft.xlsx`:
    - Bahan Baku (`BAR01`–`BAR19` termasuk `BAR14` Cup Reguler & `BAR19` Cup Large, `KOP01`–`KOP23`, `MAT01`–`MAT06`, `TMB01` Es krim vanilla, `TMB02` Bahan teh).
@@ -298,8 +298,8 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
 | **Menu & BOM** | `POST /api/v1/menus`<br>`PATCH /api/v1/menus/:id`<br>`PATCH /api/v1/menus/:id/variants/:code` | GM | Tambah menu, ubah harga atau resep per varian, dan nonaktifkan menu atau varian. |
 | **Penjualan** | `POST /api/v1/sales` dan operasi checkout | Barista, GM | Checkout Cash/QR dengan reservasi BOM, konfirmasi, pembatalan, dan riwayat. Lihat [kontrak checkout untuk FE](checkout-api.md). |
-| **Closing** | `POST /api/v1/stock/closing` | Barista, GM | Simpan sisa fisik bahan saat closing (`< 2 menit`), hitung selisih, & simpan log mutasi. |
-| **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat perubahan stok (masuk, pemakaian penjualan, koreksi closing). |
+| **Koreksi stok** | `POST /api/v1/stock/adjustments` | GM | Simpan hasil hitung fisik satu bahan bila ada selisih. |
+| **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat stok masuk, pemakaian penjualan, dan koreksi stok. |
 | **Dasbor** | `GET /api/v1/dashboard/summary` | GM | Penjualan Cash/QR hari ini, saldo kas, status stok, dan bahan kritis. |
 | **Kas** | `GET /api/v1/cash/withdrawals`<br>`POST /api/v1/cash/withdrawals` | GM | Lihat riwayat dan catat penarikan tunai dari laci. |
 | **Restock AI** | `GET /api/v1/restock/recommendations` | GM | Proxy ke `POST /v1/restock/advice` + simpan riwayat ke tabel `inference_logs`. |
@@ -492,21 +492,40 @@ percobaan login di Express memakai `429 RATE_LIMIT_EXCEEDED`.
 Lihat [kontrak checkout untuk FE](checkout-api.md) untuk payload, timer, status,
 dan contoh mock. Server menetapkan waktu pesanan dibuat dan dikonfirmasi.
 
-#### B. `POST /api/v1/stock/closing` (Barista — Closing Stok)
+#### B. Koreksi stok opsional GM
+
+`POST /api/v1/stock/adjustments` menerima satu bahan per permintaan.
+
 ```json
 {
   "client_request_id": "550e8400-e29b-41d4-a716-446655440002",
-  "closing_date": "2026-11-23",
-  "notes": "Operasional lancar, tidak ada bahan tumpah",
-  "entries": [
-    { "material_id": "KOP03", "remaining_stock": 1.5 },
-    { "material_id": "KOP01", "remaining_stock": 350 },
-    { "material_id": "MAT01", "remaining_stock": 120 },
-    { "material_id": "KOP15", "remaining_stock": 0.125 },
-    { "material_id": "BAR15", "remaining_stock": 24 }
-  ]
+  "material_id": "BAR14",
+  "expected_stock": 142,
+  "counted_stock": 130,
+  "reason": "Dua belas cup rusak"
 }
 ```
+
+Ambil `expected_stock` dari `current_stock` yang dilihat GM sebelum
+menghitung bahan. `counted_stock` adalah stok fisik hasil hitung. Gunakan
+satuan baku bahan, dengan bilangan bulat untuk `pcs`. Kedua angka harus
+bernilai nol atau positif dengan maksimal empat angka desimal dan nilai
+maksimum 1 miliar. Alasan wajib diisi dengan maksimal 100 karakter.
+
+Respons `201` memakai format `{ "status": "success", "data": { ... } }`
+dengan objek mutasi `type: "adjustment"`, `stock_before: 142`,
+`stock_after: 130`, dan `quantity: -12`, serta ID, alasan, pelaku, dan
+waktu. Objek yang sama muncul di `GET /api/v1/stock/mutations`.
+
+Request ulang dengan UUID dan data yang sama mengembalikan mutasi awal
+dengan `200`. UUID sama dengan data berbeda menghasilkan `409 CONFLICT`.
+Jika stok telah berubah sejak dibaca, backend mengembalikan `409 STOCK_CHANGED`
+dengan `error.details[0].current_stock`. Muat ulang angka dan minta GM
+meninjau hasil hitung sebelum mengirim koreksi baru.
+
+Koreksi mencatat stok fisik dan mempertahankan reservasi pesanan. Jika
+hasil hitung di bawah jumlah yang ditahan, stok tersedia menjadi nol dan
+checkout memeriksa kembali ketersediaan sebelum mengonfirmasi pesanan.
 
 #### C. `POST /api/v1/assistant/chat` (GM — Panel Asisten Stok Hidji)
 ```json

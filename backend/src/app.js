@@ -46,6 +46,10 @@ function mutationData(mutation) {
     type: mutation.type,
     quantity: Number(mutation.quantity),
     stock_after: Number(mutation.stockAfter),
+    ...(mutation.type === 'adjustment' && {
+      stock_before: Number(mutation.stockBefore),
+      reason: mutation.reason,
+    }),
     created_at: mutation.createdAt,
     actor_id: mutation.actorId,
     client_request_id: mutation.clientRequestId,
@@ -240,6 +244,78 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
       if (!previous) throw err;
       return replay(previous);
     }
+  });
+
+  app.post('/api/v1/stock/adjustments', requireGM, json, async (req, res) => {
+    const body = req.body ?? {};
+    const { client_request_id, material_id, expected_stock, counted_stock, reason } = body;
+    const fields = ['client_request_id', 'material_id', 'expected_stock', 'counted_stock', 'reason'];
+    if (fields.some((field) => !Object.hasOwn(body, field))) {
+      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data koreksi stok.');
+    }
+    if (Object.keys(body).some((field) => !fields.includes(field)) ||
+        typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
+        typeof material_id !== 'string' || !materialId.test(material_id) ||
+        !validQuantity(expected_stock) || !validQuantity(counted_stock) || !hasText(reason)) {
+      return sendError(res, 422, 'VALIDATION_ERROR', 'Data koreksi stok tidak valid.');
+    }
+
+    const actorId = res.locals.actorId;
+    const clientRequestId = client_request_id.toLowerCase();
+    const requestKey = { actorId_clientRequestId: { actorId, clientRequestId } };
+    const replay = (row) => {
+      if (row.type !== 'adjustment' || row.materialId !== material_id ||
+          !row.stockBefore.eq(expected_stock) || !row.stockAfter.eq(counted_stock) || row.reason !== reason.trim()) {
+        return sendError(res, 409, 'CONFLICT', 'ID permintaan sudah dipakai untuk data berbeda.');
+      }
+      return res.json({ status: 'success', data: mutationData(row) });
+    };
+
+    let result;
+    try {
+      result = await db.$transaction(async (tx) => {
+        const existing = await tx.stockMutation.findUnique({ where: requestKey });
+        if (existing) return { existing };
+        const material = await tx.material.findUnique({
+          where: { id: material_id }, select: { unit: true },
+        });
+        if (!material) return { missing: true };
+        if (material.unit === 'pcs' && (!Number.isInteger(expected_stock) || !Number.isInteger(counted_stock))) {
+          return { invalidUnit: true };
+        }
+        const updated = await tx.material.updateMany({
+          where: { id: material_id, currentStock: expected_stock },
+          data: { currentStock: counted_stock },
+        });
+        if (!updated.count) return { stale: true };
+        const row = await tx.stockMutation.create({ data: {
+          actorId, clientRequestId, materialId: material_id, type: 'adjustment',
+          quantity: new Prisma.Decimal(counted_stock).minus(expected_stock),
+          stockBefore: expected_stock, stockAfter: counted_stock, reason: reason.trim(),
+        } });
+        return { row };
+      }, { isolationLevel: 'ReadCommitted' });
+    } catch (err) {
+      if (err.code !== 'P2002') throw err;
+      const existing = await db.stockMutation.findUnique({ where: requestKey });
+      if (!existing) throw err;
+      return replay(existing);
+    }
+
+    if (result.existing) return replay(result.existing);
+    if (result.missing) return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+    if (result.invalidUnit) return sendError(res, 422, 'VALIDATION_ERROR', 'Jumlah pcs harus berupa bilangan bulat.');
+    if (result.stale) {
+      const existing = await db.stockMutation.findUnique({ where: requestKey });
+      if (existing) return replay(existing);
+      const material = await materials.findUnique({ where: { id: material_id }, select: { currentStock: true } });
+      if (!material) return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+      return res.status(409).json({ status: 'error', error: {
+        code: 'STOCK_CHANGED', message: 'Stok sudah berubah. Periksa angka terbaru sebelum menyimpan koreksi.',
+        details: [{ current_stock: Number(material.currentStock) }],
+      } });
+    }
+    return res.status(201).json({ status: 'success', data: mutationData(result.row) });
   });
 
   app.get('/api/v1/stock/mutations', requireGM, async (_req, res) => {

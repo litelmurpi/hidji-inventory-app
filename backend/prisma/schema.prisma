@@ -84,7 +84,9 @@ model StockMutation {
   materialId      String   @map("material_id")
   type            String
   quantity        Decimal  @db.Decimal(18, 4)
+  stockBefore     Decimal? @map("stock_before") @db.Decimal(18, 4)
   stockAfter      Decimal  @map("stock_after") @db.Decimal(18, 4)
+  reason          String?
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   actor           User     @relation(fields: [actorId], references: [id])
   material        Material @relation(fields: [materialId], references: [id])
