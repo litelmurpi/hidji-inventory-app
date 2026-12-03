@@ -19,6 +19,41 @@ export const MOCK_AUTH_SESSIONS = {
   },
 };
 
+export const MOCK_INITIAL_ACCOUNTS = [
+  {
+    id: '00000000-0000-4000-8000-000000000001',
+    username: 'masyasa',
+    name: 'Adyatma (General Manager)',
+    role: 'gm',
+    status: 'approved',
+    reviewedAt: '2026-11-20T08:00:00+07:00',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002',
+    username: 'barista-demo',
+    name: 'Barista Hidji',
+    role: 'barista',
+    status: 'approved',
+    reviewedAt: '2026-11-20T08:05:00+07:00',
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003',
+    username: 'rina.barista',
+    name: 'rina.barista',
+    role: 'barista',
+    status: 'pending',
+    reviewedAt: null,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004',
+    username: 'dimas.shift2',
+    name: 'dimas.shift2',
+    role: 'barista',
+    status: 'pending',
+    reviewedAt: null,
+  },
+];
+
 export const MOCK_MATERIALS = [
   {
     id: 'KOP03',
