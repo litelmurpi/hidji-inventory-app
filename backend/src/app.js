@@ -7,6 +7,7 @@ import { Prisma } from '@prisma/client';
 import { registerMenuRoutes } from './menu-routes.js';
 import { readReservedStock, registerSalesRoutes } from './sales-routes.js';
 import { registerCashRoutes } from './cash-routes.js';
+import { createForecastReader } from './forecast.js';
 import { registerAIRoutes } from './ai-routes.js';
 import { registerAccountRoutes } from './account-routes.js';
 
@@ -137,7 +138,8 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
 
   const requireGM = requireRole('gm');
   const json = express.json({ limit: '16kb' });
-  registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService });
+  const readForecast = createForecastReader({ db, aiService });
+  registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService, readForecast });
   registerAccountRoutes(app, { users, requireGM, json, sendError });
   registerMenuRoutes(app, {
     db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError, hasText, validQuantity,
@@ -146,7 +148,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
     db, requireReader: requireRole('barista', 'gm'), json,
     allowDraftRecipes: process.env.NODE_ENV !== 'production',
   });
-  registerCashRoutes(app, { db, requireGM, json, sendError, materialData });
+  registerCashRoutes(app, { db, requireGM, json, sendError, materialData, readForecast });
 
   app.get('/api/v1/materials', requireRole('barista', 'gm'), async (_req, res) => {
     const data = await db.$transaction(async (tx) => {

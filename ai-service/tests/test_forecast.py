@@ -84,3 +84,22 @@ def test_forecast_kop02_routes_safely_without_zero_clip():
     res = client.post("/v1/forecast/daily", json=payload)
     assert res.status_code == 200
     assert res.json()["predictions"][0]["forecast_next_day"] == 19000.0
+
+def test_forecast_partial_batch_skips_unknown_ids_and_incompatible_units():
+    response = client.post("/v1/forecast/daily", json={
+        "target_date": "2026-11-24",
+        "allow_partial": True,
+        "materials": [
+            {"material_id": "UNKNOWN99", "unit": "pcs", "history": []},
+            {"material_id": "KOP02", "unit": "pcs", "history": []},
+            {
+                "material_id": "KOP01",
+                "unit": "gram",
+                "history": [{"date": "2026-11-23", "used_qty": 300}],
+            },
+        ],
+    })
+
+    assert response.status_code == 200
+    predictions = response.json()["predictions"]
+    assert [(item["material_id"], item["forecast_next_day"]) for item in predictions] == [("KOP01", 300)]

@@ -10,10 +10,10 @@ const timeout = {
   message: 'Waktu tunggu layanan AI habis. Coba lagi beberapa saat.',
 };
 
-async function requestAI(aiService, endpoint, payload) {
+export async function requestAI(aiService, endpoint, payload, timeoutMs = 10_000) {
   if (!aiService?.url || !aiService?.internalKey) return { failure: unavailable };
 
-  const signal = AbortSignal.timeout(10_000);
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetch(new URL(endpoint, aiService.url), {
       method: 'POST',
@@ -29,7 +29,7 @@ async function requestAI(aiService, endpoint, payload) {
 
     const result = await response.json();
     if (result?.status !== 'success' || typeof result.model_version !== 'string' ||
-        typeof result.fallback_used !== 'boolean') return { failure: unavailable };
+        (endpoint !== '/v1/forecast/daily' && typeof result.fallback_used !== 'boolean')) return { failure: unavailable };
     if (endpoint === '/v1/chat' && (typeof result.answer !== 'string' ||
         !Array.isArray(result.sources) || !Array.isArray(result.actions))) {
       return { failure: unavailable };
@@ -47,7 +47,7 @@ async function requestAI(aiService, endpoint, payload) {
   }
 }
 
-export function registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService }) {
+export function registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService, readForecast }) {
   async function loadStock() {
     const rows = await db.material.findMany({ orderBy: { id: 'asc' } });
     return rows.map(materialData);
@@ -91,7 +91,14 @@ export function registerAIRoutes(app, { db, requireGM, json, sendError, material
     const snapshot = stock.map(({ id, name, unit, current_stock, minimum_stock, status }) => ({
       id, name, unit, current_stock, minimum_stock, status,
     }));
-    return respond(res, '/v1/chat', { text, stock_snapshot: snapshot }, stock,
+    const forecast = await readForecast(stock);
+    return respond(res, '/v1/chat', {
+      text,
+      stock_snapshot: snapshot,
+      forecast: forecast?.predictions.map(({ material_id, forecast_next_day, unit }) => ({
+        id: material_id, forecast_next_day, unit,
+      })) ?? [],
+    }, stock,
       `Panjang pertanyaan: ${length} karakter`);
   });
 
@@ -109,14 +116,20 @@ export function registerAIRoutes(app, { db, requireGM, json, sendError, material
       });
     }
 
+    const now = new Date();
+    const forecast = await readForecast(stock, { now });
+    const byId = new Map(forecast?.predictions.map(({ material_id, forecast_next_day }) => [
+      material_id, forecast_next_day,
+    ]));
     const items = stock.map(({ id, name, unit, current_stock, minimum_stock, pack_size, supplier_id }) => ({
       id, name, unit, current_stock, minimum_stock,
+      ...(byId.has(id) && { forecast_next_day: byId.get(id) }),
       ...(pack_size > 0 && { pack_size }),
       supplier_id: supplier_id ?? 'SUPP-GENERAL',
       supplier_name: supplier_id ?? 'Supplier Hidji',
     }));
     return respond(res, '/v1/restock/advice', {
-      date: jakartaDate.format(new Date()),
+      date: jakartaDate.format(now),
       items,
     }, stock, `Jumlah bahan: ${items.length}`);
   });

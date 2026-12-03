@@ -1,3 +1,5 @@
+import { tomorrowInJakarta, validForecastDate } from './forecast.js';
+
 const withdrawalPath = '/api/v1/cash/withdrawals';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const maxAmount = 2_147_483_647;
@@ -69,9 +71,14 @@ async function recordWithdrawal(db, key, amount) {
   return { status: 503 };
 }
 
-export function registerCashRoutes(app, { db, requireGM, json, sendError, materialData }) {
-  app.get('/api/v1/dashboard/summary', requireGM, async (_req, res) => {
-    const { date, start, end } = dayBounds(new Date());
+export function registerCashRoutes(app, { db, requireGM, json, sendError, materialData, readForecast }) {
+  app.get('/api/v1/dashboard/summary', requireGM, async (req, res) => {
+    const now = new Date();
+    const { date, start, end } = dayBounds(now);
+    const targetDate = req.query.date ?? tomorrowInJakarta(now);
+    if (!validForecastDate(targetDate, now)) {
+      return sendError(res, 422, 'VALIDATION_ERROR', 'Tanggal proyeksi harus valid dan paling jauh besok.');
+    }
     const { ledger, materials } = await db.$transaction(async (tx) => ({
       ledger: await readLedger(tx, start, end),
       materials: await tx.material.findMany({ orderBy: { id: 'asc' } }),
@@ -79,13 +86,14 @@ export function registerCashRoutes(app, { db, requireGM, json, sendError, materi
 
     const stock = { aman: 0, menipis: 0, habis: 0 };
     const criticalMaterials = [];
-    for (const material of materials) {
-      const data = materialData(material);
+    const snapshot = materials.map(materialData);
+    for (const data of snapshot) {
       stock[data.status]++;
       if (data.status !== 'aman') criticalMaterials.push(data);
     }
 
-    return res.json({ status: 'success', data: {
+    const forecast = await readForecast(snapshot, { targetDate, now });
+    return res.json({ status: 'success', forecast, data: {
       date,
       timezone: 'Asia/Jakarta',
       sales: {

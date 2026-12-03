@@ -246,6 +246,9 @@ flowchart LR
 ## 2. Backend Express $\leftrightarrow$ Data Science Forecast (`data-science`)
 
 * **Endpoint:** `POST /v1/forecast/daily` *(dapat dijalankan sebagai service Python terpisah atau digabung dalam modul Python bersama `ai-service`)*
+* Express mengirim `allow_partial: true` agar bahan yang belum ada di master
+  model atau satuannya tidak cocok dilewati. Default `false` menjaga perilaku
+  lama untuk pemanggil lain.
 * **Request Payload:**
 ```json
 {
@@ -307,6 +310,21 @@ Seluruh endpoint selain `/api/v1/auth/login` dan `/api/v1/auth/register` wajib m
 | **Kas** | `GET /api/v1/cash/withdrawals`<br>`POST /api/v1/cash/withdrawals` | GM | Lihat riwayat dan catat penarikan tunai dari laci. |
 | **Restock AI** | `GET /api/v1/restock/recommendations` | GM | Proxy ke `POST /v1/restock/advice` + simpan riwayat ke tabel `inference_logs`. |
 | **Chat AI** | `POST /api/v1/assistant/chat` | GM | Proxy ke `POST /v1/chat` (melampirkan `stock_snapshot` terbaru) + simpan ke `inference_logs`. |
+
+### Forecast di dashboard GM
+
+`GET /api/v1/dashboard/summary?date=YYYY-MM-DD` menggunakan `date` sebagai
+target proyeksi. Jika parameter kosong, default-nya besok berdasarkan
+Asia/Jakarta. Angka kas dan status stok tetap mengikuti hari operasional
+saat ini.
+
+Forecast memakai pemakaian BOM dari penjualan berhasil dalam 14 hari
+kalender sebelum target. Hanya hari dengan transaksi yang tercatat dipakai.
+Untuk target besok, hari ini mencakup transaksi yang sudah berhasil saat
+permintaan dibuat. Objek `forecast` ada pada tingkat teratas respons,
+mengikuti bentuk bagian 2, dengan tambahan `name` dan `history` per item
+untuk grafik. Jika riwayat kosong atau FastAPI gagal, `forecast` bernilai
+`null` dan data kas serta stok tetap tersedia.
 
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
 
@@ -553,7 +571,9 @@ operasional Jakarta. Respons sukses memakai bentuk `/v1/restock/advice` dari
 bagian 1.3, dengan tambahan `supplier_id` dan `supplier_name` pada tiap item
 agar FE dapat mengelompokkan draf. Jika master bahan kosong, `items` dan `drafts` berupa array kosong
 dan `model_version` bernilai `null`. Kuantitas dasar dihitung dari stok, batas
-minimum, dan ukuran kemasan. Proyeksi DS belum disertakan dalam tahap ini.
+minimum, dan ukuran kemasan, dengan proyeksi DS jika tersedia. Saat forecast gagal
+atau riwayat kosong, rekomendasi memakai batas minimum stok saja sebagai
+acuan kebutuhan.
 Nomor supplier belum tersedia dari master bahan. Draf WhatsApp dapat dibuka
 untuk memilih tujuan secara manual.
 
@@ -565,7 +585,7 @@ untuk memilih tujuan secara manual.
 ```
 
 Chat menerima `text` sebanyak 1–1.000 karakter setelah spasi di tepi
-dibuang. Express mengambil snapshot stok dari database dan mengembalikan
+dibuang. Express mengambil snapshot stok dan proyeksi jika tersedia, lalu mengembalikan
 respons `/v1/chat` dari bagian 1.4.
 
 Kedua endpoint khusus GM. Jika FastAPI tidak dapat dihubungi, respons
