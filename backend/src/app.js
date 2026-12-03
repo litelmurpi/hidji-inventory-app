@@ -3,6 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
+import { registerAccountRoutes } from './account-routes.js';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
 
@@ -40,11 +41,16 @@ export function createApp({ users, jwtSecret, frontendOrigin }) {
 
     const user = await users.findUnique({
       where: { username: username.trim() },
-      select: { id: true, role: true, passwordHash: true },
+      select: { id: true, role: true, status: true, passwordHash: true },
     });
     const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
     if (!user || !matches) {
       return sendError(res, 401, 'UNAUTHORIZED', 'Username atau password salah.');
+    }
+    if (user.status !== 'approved') {
+      const pending = user.status === 'pending';
+      return sendError(res, 403, pending ? 'ACCOUNT_PENDING' : 'ACCOUNT_REJECTED',
+        pending ? 'Akun menunggu persetujuan GM.' : 'Pendaftaran akun ditolak.');
     }
 
     const token = jwt.sign({ role: user.role }, jwtSecret, {
@@ -55,6 +61,8 @@ export function createApp({ users, jwtSecret, frontendOrigin }) {
     });
     return res.set('Cache-Control', 'no-store').json({ token, role: user.role });
   });
+
+  registerAccountRoutes(app, { users, jwtSecret, sendError });
 
   app.use((_req, res) => sendError(res, 404, 'NOT_FOUND', 'Endpoint tidak ditemukan.'));
   app.use((err, _req, res, next) => {

@@ -286,12 +286,15 @@ flowchart LR
 
 ## 3. Frontend PWA $\leftrightarrow$ Backend Express (`/api/v1/...`)
 
-Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
+Seluruh endpoint selain `/api/v1/auth/login` dan `/api/v1/auth/register` wajib menyertakan header:
 `Authorization: Bearer <jwt-token>`
 
 | Modul | Method & Endpoint | Role | Fungsi Utama |
 | :--- | :--- | :---: | :--- |
 | **Auth** | `POST /api/v1/auth/login` | Publik | Login username & password $\rightarrow$ mengembalikan JWT & `role` (`barista` \| `gm`). |
+| **Auth** | `POST /api/v1/auth/register` | Publik | Mengajukan akun Barista. |
+| **Pengguna** | `GET /api/v1/users` | GM | Melihat username, role, dan status akun. |
+| **Pengguna** | `PATCH /api/v1/users/:id/approval` | GM | Menyetujui atau menolak pengajuan. |
 | **Master** | `GET /api/v1/materials` | Barista, GM | Daftar master bahan, sisa stok, minimum stok, satuan baku, dan status (`aman`/`menipis`/`habis`). |
 | **Master** | `POST /api/v1/materials`<br>`PATCH /api/v1/materials/:id` | GM | Tambah/ubah master bahan, batas minimum, isi per kemasan, dan supplier. |
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
@@ -303,6 +306,22 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Chat AI** | `POST /api/v1/assistant/chat` | GM | Proxy ke `POST /v1/chat` (melampirkan `stock_snapshot` terbaru) + simpan ke `inference_logs`. |
 
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
+
+#### Pendaftaran dan persetujuan akun
+
+`POST /api/v1/auth/register` menerima JSON `{ "username": "...", "password": "..." }`.
+Username memakai 3 sampai 64 karakter ASCII berupa huruf, angka, titik, garis bawah, atau tanda hubung.
+Kata sandi minimal 12 karakter dan maksimal 72 byte. Backend menetapkan role `barista`
+dan status `pending`. Respons `201` memakai format `{ "status": "success", "data": { ... } }`.
+Username duplikat menghasilkan `409 CONFLICT`. Login dengan kredensial benar untuk akun
+menunggu atau ditolak menghasilkan `403 ACCOUNT_PENDING` atau `403 ACCOUNT_REJECTED`.
+
+`GET /api/v1/users` mengembalikan array akun di `data`. Setiap akun berisi
+`id`, `username`, `role`, `status`, dan `reviewedAt`.
+`PATCH /api/v1/users/:id/approval` menerima `{ "status": "approved" }` atau
+`{ "status": "rejected" }`. Respons `200` berisi akun di `data`.
+Keputusan yang sama dapat dikirim ulang. Keputusan berbeda setelah akun ditinjau
+menghasilkan `409 CONFLICT`. Akun GM dibuat lewat perintah administrasi backend.
 
 #### Login — `POST /api/v1/auth/login`
 
