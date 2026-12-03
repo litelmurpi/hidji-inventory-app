@@ -9,28 +9,51 @@ import pandas as pd
 MA5_PREFERRED_MATERIALS: set[str] = {
     "KOP02", "KOP04", "KOP05", "KOP07", "KOP09", "KOP10",
     "KOP12", "KOP16", "KOP18", "KOP19", "KOP20", "KOP22",
-    "KOP23", "MAT02", "MAT06", "TMB02",
+    "MAT02", "MAT06",
 }
+
+
+def _meta_str(meta: dict, snake_key: str, title_key: str, default: str = "") -> str:
+    val = meta.get(snake_key)
+    if val is None:
+        val = meta.get(title_key, default)
+    return str(val) if val is not None else default
+
+
+def _meta_float(meta: dict, snake_key: str, title_key: str, default: float = 0.0) -> float:
+    val = meta.get(snake_key)
+    if val is None:
+        val = meta.get(title_key)
+    if val is None:
+        return default
+    return float(val)
 
 
 class HidjiRestockForecaster:
     def __init__(self, bundle_path: str = "hidji_ridge_bundle_v1.joblib", master_path: str = "master_bahan_ref.json"):
         bundle = joblib.load(Path(bundle_path))
+        self.pipeline = bundle.get("pipeline")
         self.models = bundle.get("models")
         self.single_model = bundle.get("model")
-        self.feature_columns = bundle["feature_columns"]
-        self.lag_window = bundle.get("lag_window", 5)
-        self.model_version = bundle.get("model_version", "ridge_v2.0")
+        self.feature_columns = bundle.get("feature_cols") or bundle.get("feature_columns", [])
+        self.lag_window = int(bundle.get("lag_window", 5))
+        self.model_version = bundle.get("model_name") or bundle.get("model_version", "hidji_ridge_forecaster_v1")
 
         with open(Path(master_path), "r", encoding="utf-8") as f:
             self.master_bahan = json.load(f)
 
-    def _build_lag_features(self, sorted_history: list[dict], target_date_str: str | None = None) -> pd.DataFrame:
+    def _build_lag_features(
+        self,
+        sorted_history: list[dict],
+        id_bahan: str,
+        target_date_str: str | None = None,
+    ) -> pd.DataFrame:
         last_5 = sorted_history[-5:]
-        lag_1 = float(last_5[-1]["pemakaian_baku"])
-        lag_2 = float(last_5[-2]["pemakaian_baku"])
-        lag_5 = float(last_5[0]["pemakaian_baku"])
-        rolling_mean_5 = sum(float(d["pemakaian_baku"]) for d in last_5) / 5.0
+        vals = [float(d["pemakaian_baku"]) for d in last_5]
+        lag_1, lag_2, lag_3, lag_4, lag_5 = vals[-1], vals[-2], vals[-3], vals[-4], vals[-5]
+        rolling_mean_5 = sum(vals) / 5.0
+        std_val = float(pd.Series(vals).std(ddof=1))
+        rolling_std_5 = 0.0 if math.isnan(std_val) else std_val
 
         if target_date_str:
             try:
@@ -45,14 +68,33 @@ class HidjiRestockForecaster:
             except Exception:
                 dayofweek = 0
 
-        row = {
+        if self.pipeline is not None:
+            row = {col: 0.0 for col in self.feature_columns}
+            row["lag_1"] = lag_1
+            row["lag_2"] = lag_2
+            row["lag_3"] = lag_3
+            row["lag_4"] = lag_4
+            row["lag_5"] = lag_5
+            row["rolling_mean_5"] = rolling_mean_5
+            row["rolling_std_5"] = rolling_std_5
+            if "Is_Restock" in row:
+                row["Is_Restock"] = 0.0
+            dow_col = f"Day_Of_Week_{dayofweek}"
+            if dow_col in row:
+                row[dow_col] = 1.0
+            id_col = f"ID_Bahan_{id_bahan}"
+            if id_col in row:
+                row[id_col] = 1.0
+            return pd.DataFrame([row], columns=self.feature_columns)
+
+        legacy_row = {
             "lag_1": lag_1,
             "lag_2": lag_2,
             "lag_5": lag_5,
             "rolling_mean_5": rolling_mean_5,
             "dayofweek": dayofweek,
         }
-        return pd.DataFrame([row], columns=self.feature_columns)
+        return pd.DataFrame([legacy_row], columns=self.feature_columns)
 
     def predict_item(self, item: dict) -> dict:
         id_bahan = item["id_bahan"]
@@ -61,8 +103,11 @@ class HidjiRestockForecaster:
 
         meta = self.master_bahan[id_bahan]
         sisa_stok = float(item["sisa_stok_closing_baku"])
-        stok_min = float(meta["Stok_Minimum_Baku"])
-        isi_kemasan = float(meta["Isi_per_Kemasan"])
+        stok_min = _meta_float(meta, "stok_minimum_baku", "Stok_Minimum_Baku", 0.0)
+        isi_kemasan = _meta_float(meta, "isi_per_kemasan", "Isi_per_Kemasan", 1.0)
+        nama_bahan = _meta_str(meta, "nama_bahan", "Nama_Bahan", id_bahan)
+        satuan_baku = _meta_str(meta, "satuan_baku", "Satuan_Baku", "")
+        satuan_kemasan = _meta_str(meta, "satuan_kemasan", "Satuan_di_Lembar", satuan_baku)
 
         history = sorted(item.get("riwayat_pemakaian", []), key=lambda x: x["tanggal"])
         n_days = len(history)
@@ -77,11 +122,13 @@ class HidjiRestockForecaster:
             else:
                 try:
                     target_dt = item.get("target_tanggal_operasional")
-                    X_df = self._build_lag_features(history, target_date_str=target_dt)
+                    X_df = self._build_lag_features(history, id_bahan=id_bahan, target_date_str=target_dt)
                     estimator = None
-                    if self.models and id_bahan in self.models:
+                    if self.pipeline is not None:
+                        estimator = self.pipeline
+                    elif self.models and id_bahan in self.models:
                         estimator = self.models[id_bahan]
-                    elif self.single_model:
+                    elif self.single_model is not None:
                         estimator = self.single_model
 
                     if estimator is not None:
@@ -115,19 +162,19 @@ class HidjiRestockForecaster:
 
         target_stok = proyeksi_besok + stok_min
         defisit_baku = max(0.0, round(target_stok - sisa_stok, 2))
-        rekomendasi_kemasan = math.ceil(defisit_baku / isi_kemasan) if defisit_baku > 0 else 0
+        rekomendasi_kemasan = math.ceil(defisit_baku / isi_kemasan) if defisit_baku > 0 and isi_kemasan > 0 else 0
 
         return {
             "id_bahan": id_bahan,
-            "nama_bahan": meta["Nama_Bahan"],
-            "satuan_baku": meta["Satuan_Baku"],
+            "nama_bahan": nama_bahan,
+            "satuan_baku": satuan_baku,
             "sisa_stok_closing_baku": sisa_stok,
             "stok_minimum_baku": stok_min,
             "proyeksi_pemakaian_besok_baku": proyeksi_besok,
             "defisit_baku": defisit_baku,
             "perlu_restock": rekomendasi_kemasan > 0,
             "rekomendasi_beli_kemasan": rekomendasi_kemasan,
-            "satuan_kemasan": meta["Satuan_di_Lembar"],
+            "satuan_kemasan": satuan_kemasan,
             "isi_per_kemasan": isi_kemasan,
             "total_restock_baku": round(rekomendasi_kemasan * isi_kemasan, 2),
             "model_digunakan": model_used,

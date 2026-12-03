@@ -1,290 +1,274 @@
 {
-  "BAR12": {
-    "Nama_Bahan": "Es batu",
-    "Kelompok": "Kebutuhan Bar",
-    "Satuan_di_Lembar": "plastik",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 3000,
-    "Stok_Minimum_Baku": 3000.0
-  },
-  "BAR14": {
-    "Nama_Bahan": "Cup Reguler",
-    "Kelompok": "Kebutuhan Bar",
-    "Satuan_di_Lembar": "pcs",
-    "Satuan_Baku": "pcs",
-    "Isi_per_Kemasan": 50,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "BAR15": {
-    "Nama_Bahan": "Tutup cup",
-    "Kelompok": "Kebutuhan Bar",
-    "Satuan_di_Lembar": "pcs",
-    "Satuan_Baku": "pcs",
-    "Isi_per_Kemasan": 50,
-    "Stok_Minimum_Baku": 300.0
-  },
-  "BAR16": {
-    "Nama_Bahan": "Sedotan",
-    "Kelompok": "Kebutuhan Bar",
-    "Satuan_di_Lembar": "pcs",
-    "Satuan_Baku": "pcs",
-    "Isi_per_Kemasan": 100,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP01": {
-    "Nama_Bahan": "Biji kopi",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP02": {
-    "Nama_Bahan": "Air galon",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "galon",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 19000,
-    "Stok_Minimum_Baku": 19000.0
-  },
-  "KOP03": {
-    "Nama_Bahan": "Susu UHT",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "liter",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 3000.0
-  },
-  "KOP04": {
-    "Nama_Bahan": "Krimer santos",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP05": {
-    "Nama_Bahan": "SKM carnation",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 370,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP06": {
-    "Nama_Bahan": "Whipped cream",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP07": {
-    "Nama_Bahan": "Caramel crumbs",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 500,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP08": {
-    "Nama_Bahan": "Sea salt",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 250,
-    "Stok_Minimum_Baku": 250.0
-  },
-  "KOP09": {
-    "Nama_Bahan": "Orange juice",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP10": {
-    "Nama_Bahan": "Lemon kering",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 250,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP11": {
-    "Nama_Bahan": "Saus caramel",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP12": {
-    "Nama_Bahan": "Bubuk red velvet",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP13": {
-    "Nama_Bahan": "Bubuk coklat",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP14": {
-    "Nama_Bahan": "Sirup butterscotch",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
-  },
-  "KOP15": {
-    "Nama_Bahan": "Sirup caramel",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
-  },
-  "KOP16": {
-    "Nama_Bahan": "Sirup gula aren",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
-  },
-  "KOP17": {
-    "Nama_Bahan": "Sirup vanilla",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
-  },
-  "KOP18": {
-    "Nama_Bahan": "Sirup salted caramel",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
-  },
-  "KOP19": {
-    "Nama_Bahan": "Choco chip",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 500,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP20": {
-    "Nama_Bahan": "Red velvet crumbs",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "gram",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 500,
-    "Stok_Minimum_Baku": 100.0
-  },
-  "KOP21": {
-    "Nama_Bahan": "Oat milk",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP22": {
-    "Nama_Bahan": "Free lactose milk",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "KOP23": {
-    "Nama_Bahan": "Omela milk",
-    "Kelompok": "Bahan Kopi",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "MAT01": {
-    "Nama_Bahan": "Bubuk matcha",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "jar",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 100,
-    "Stok_Minimum_Baku": 200.0
+  "MAT03": {
+    "nama_bahan": "Mango puree",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 500.0,
+    "rata2_konsumsi_harian": 47.37
   },
   "MAT02": {
-    "Nama_Bahan": "Strawberry puree",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 500.0
+    "nama_bahan": "Strawberry puree",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 500.0,
+    "rata2_konsumsi_harian": 31.54
   },
-  "MAT03": {
-    "Nama_Bahan": "Mango puree",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "botol",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 500.0
+  "KOP14": {
+    "nama_bahan": "Sirup butterscotch",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": 375.0,
+    "rata2_konsumsi_harian": 26.92
   },
-  "MAT04": {
-    "Nama_Bahan": "Gula cair",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "ml",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 1000,
-    "Stok_Minimum_Baku": 200.0
+  "KOP16": {
+    "nama_bahan": "Sirup gula aren",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": 375.0,
+    "rata2_konsumsi_harian": 24.04
   },
-  "MAT05": {
-    "Nama_Bahan": "Hojicha",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "(kosong)",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 250,
-    "Stok_Minimum_Baku": 100.0
+  "KOP08": {
+    "nama_bahan": "Sea salt",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 250.0,
+    "stok_minimum_baku": 250.0,
+    "rata2_konsumsi_harian": 0.0
   },
-  "MAT06": {
-    "Nama_Bahan": "Sirup strawberry",
-    "Kelompok": "Bahan Matcha",
-    "Satuan_di_Lembar": "(kosong)",
-    "Satuan_Baku": "ml",
-    "Isi_per_Kemasan": 750,
-    "Stok_Minimum_Baku": 375.0
+  "KOP15": {
+    "nama_bahan": "Sirup caramel",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": 375.0,
+    "rata2_konsumsi_harian": 45.19
   },
-  "TMB01": {
-    "Nama_Bahan": "Es krim vanilla",
-    "Kelompok": "Tambahan (dari menu)",
-    "Satuan_di_Lembar": "(belum ada di lembar)",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 700,
-    "Stok_Minimum_Baku": 200.0
-  },
-  "TMB02": {
-    "Nama_Bahan": "Bahan teh (Roasted Milktea)",
-    "Kelompok": "Tambahan (dari menu)",
-    "Satuan_di_Lembar": "(belum ada di lembar)",
-    "Satuan_Baku": "gram",
-    "Isi_per_Kemasan": 500,
-    "Stok_Minimum_Baku": 150.0
+  "KOP17": {
+    "nama_bahan": "Sirup vanilla",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": 375.0,
+    "rata2_konsumsi_harian": 28.85
   },
   "BAR19": {
-    "Nama_Bahan": "Cup Large",
-    "Kelompok": "Kebutuhan Bar",
-    "Satuan_di_Lembar": "pcs",
-    "Satuan_Baku": "pcs",
-    "Isi_per_Kemasan": 50,
-    "Stok_Minimum_Baku": 100.0
+    "nama_bahan": "Cup Large",
+    "kelompok": "Kebutuhan Bar",
+    "satuan_baku": "pcs",
+    "isi_per_kemasan": 50.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 22.46
+  },
+  "BAR12": {
+    "nama_bahan": "Es batu",
+    "kelompok": "Kebutuhan Bar",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 3000.0,
+    "stok_minimum_baku": 3000.0,
+    "rata2_konsumsi_harian": 807.69
+  },
+  "KOP19": {
+    "nama_bahan": "Choco chip",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 500.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 7.31
+  },
+  "KOP02": {
+    "nama_bahan": "Air galon",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 19000.0,
+    "stok_minimum_baku": 19000.0,
+    "rata2_konsumsi_harian": 6576.92
+  },
+  "KOP03": {
+    "nama_bahan": "Susu UHT",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 3000.0,
+    "rata2_konsumsi_harian": 2269.23
+  },
+  "KOP13": {
+    "nama_bahan": "Bubuk coklat",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 172.44
+  },
+  "MAT01": {
+    "nama_bahan": "Bubuk matcha",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 100.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 76.92
+  },
+  "KOP10": {
+    "nama_bahan": "Lemon kering",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 250.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 14.42
+  },
+  "KOP18": {
+    "nama_bahan": "Sirup salted caramel",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": 375.0,
+    "rata2_konsumsi_harian": 38.46
+  },
+  "KOP05": {
+    "nama_bahan": "SKM carnation",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 370.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 18.97
+  },
+  "MAT04": {
+    "nama_bahan": "Gula cair",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 151.28
+  },
+  "KOP07": {
+    "nama_bahan": "Caramel crumbs",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 500.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 49.68
+  },
+  "BAR16": {
+    "nama_bahan": "Sedotan",
+    "kelompok": "Kebutuhan Bar",
+    "satuan_baku": "pcs",
+    "isi_per_kemasan": 100.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 43.85
+  },
+  "KOP06": {
+    "nama_bahan": "Whipped cream",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 619.23
+  },
+  "KOP12": {
+    "nama_bahan": "Bubuk red velvet",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 147.44
+  },
+  "KOP09": {
+    "nama_bahan": "Orange juice",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 109.23
+  },
+  "MAT07": {
+    "nama_bahan": "Oreo",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 500.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 31.5
+  },
+  "KOP04": {
+    "nama_bahan": "Krimer santos",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 965.38
+  },
+  "KOP01": {
+    "nama_bahan": "Biji kopi",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 333.97
+  },
+  "MAT06": {
+    "nama_bahan": "Sirup strawberry",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 750.0,
+    "stok_minimum_baku": null,
+    "rata2_konsumsi_harian": 102.31
+  },
+  "BAR15": {
+    "nama_bahan": "Tutup cup",
+    "kelompok": "Kebutuhan Bar",
+    "satuan_baku": "pcs",
+    "isi_per_kemasan": 50.0,
+    "stok_minimum_baku": 300.0,
+    "rata2_konsumsi_harian": 64.85
+  },
+  "KOP21": {
+    "nama_bahan": "Oat milk",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 57.69
+  },
+  "BAR14": {
+    "nama_bahan": "Cup Reguler",
+    "kelompok": "Kebutuhan Bar",
+    "satuan_baku": "pcs",
+    "isi_per_kemasan": 50.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 40.0
+  },
+  "KOP11": {
+    "nama_bahan": "Saus caramel",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 23.08
+  },
+  "MAT05": {
+    "nama_bahan": "Hojicha",
+    "kelompok": "Bahan Matcha",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 250.0,
+    "stok_minimum_baku": null,
+    "rata2_konsumsi_harian": 5.13
+  },
+  "KOP20": {
+    "nama_bahan": "Red velvet crumbs",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "gram",
+    "isi_per_kemasan": 500.0,
+    "stok_minimum_baku": 100.0,
+    "rata2_konsumsi_harian": 0.0
+  },
+  "KOP22": {
+    "nama_bahan": "Free lactose milk",
+    "kelompok": "Bahan Kopi",
+    "satuan_baku": "ml",
+    "isi_per_kemasan": 1000.0,
+    "stok_minimum_baku": 200.0,
+    "rata2_konsumsi_harian": 0.0
   }
 }

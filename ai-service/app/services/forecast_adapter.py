@@ -13,15 +13,22 @@ def get_forecaster() -> HidjiRestockForecaster:
 
 
 def _scale_factor_to_base(meta: dict, requested_unit: str) -> float:
-    """Return multiplier from requested unit to DS base unit (Satuan_Baku)."""
+    """Return multiplier from requested unit to DS base unit (satuan_baku)."""
     req = requested_unit.strip().lower()
-    base = str(meta["Satuan_Baku"]).strip().lower()
-    sheet = str(meta["Satuan_di_Lembar"]).strip().lower()
+    base = str(meta.get("satuan_baku") or meta.get("Satuan_Baku") or "").strip().lower()
+    sheet = str(meta.get("satuan_kemasan") or meta.get("Satuan_di_Lembar") or "").strip().lower()
+    isi = float(meta.get("isi_per_kemasan") or meta.get("Isi_per_Kemasan") or 1.0)
 
     if req == base:
         return 1.0
-    if req == sheet and sheet != base:
-        return float(meta["Isi_per_Kemasan"])
+    if req in ("liter", "l") and base == "ml":
+        return 1000.0
+    if req == "kg" and base == "gram":
+        return 1000.0
+    if req == sheet and sheet and sheet != base:
+        return isi
+    if req in ("botol", "dus", "karton", "pack", "slop", "galon", "plastik", "kaleng", "pouch") and base in ("ml", "gram", "pcs"):
+        return isi
     return 1.0
 
 

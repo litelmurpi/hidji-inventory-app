@@ -11,7 +11,11 @@ router = APIRouter(tags=["Health"])
 def health_check() -> HealthResponse:
     kb_ready = bool(get_knowledge_base().materials)
     forecaster = get_forecaster()
-    forecast_ready = bool(forecaster.models) or (forecaster.single_model is not None)
+    forecast_ready = (
+        (forecaster.pipeline is not None)
+        or bool(forecaster.models)
+        or (forecaster.single_model is not None)
+    )
     return HealthResponse(
         status="ok",
         model_loaded=kb_ready and forecast_ready,
