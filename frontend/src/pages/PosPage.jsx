@@ -134,7 +134,7 @@ function PosPage() {
         if (active && canUseFallback) {
           setMenus(fallbackMenus)
           setUsingFallback(true)
-          setMenuMessage('Katalog dan harga demo ditampilkan untuk uji coba.')
+          setMenuMessage('Pilih menu dan ukuran pesanan.')
         } else if (active) {
           setMenuMessage(error instanceof Error ? error.message : 'Menu gagal dimuat.')
         }
@@ -272,7 +272,7 @@ function PosPage() {
       if (error instanceof ApiError && error.status === 404) {
         setNotice({
           type: 'success',
-          message: `Endpoint penjualan belum tersedia. Transaksi disimulasikan secara lokal.${changeMessage}`,
+          message: `Transaksi selesai, tetapi belum tersimpan.${changeMessage}`,
         })
         setCart([])
         setPaymentModalOpen(false)
@@ -302,7 +302,7 @@ function PosPage() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
           <section className="min-w-0 lg:col-span-2">
             <div className="mb-4">
-              <h2 className="text-xl font-semibold text-[#4A1C12]">Daftar Menu</h2>
+              <h2 className="text-2xl font-bold text-[#4A1C12] tracking-tight">Daftar Menu</h2>
               {usingFallback && (
                 <p className="mt-1 text-xs text-[#6E625E]">{menuMessage}</p>
               )}

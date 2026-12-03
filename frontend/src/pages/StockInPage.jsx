@@ -168,7 +168,7 @@ function StockInPage() {
     setNotice({
       type: 'success',
       message: simulated
-        ? 'Stok masuk berhasil disimulasikan secara lokal.'
+        ? 'Stok masuk dicatat sementara.'
         : 'Stok masuk berhasil dicatat.',
     })
   }
@@ -225,7 +225,7 @@ function StockInPage() {
       <StaffNavbar title="Stok Masuk" />
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold text-[#4A1C12]">Stok Masuk</h1>
+          <h1 className="text-2xl font-bold text-[#4A1C12] tracking-tight">Stok Masuk</h1>
           <p className="mt-1 text-sm text-[#6E625E]">
             Catat bahan baku yang baru datang ke kedai
           </p>

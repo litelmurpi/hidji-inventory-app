@@ -252,9 +252,9 @@ function ClosingPage() {
       <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6">
         <header className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-bold text-[#4A1C12]">Closing Stok Harian</h1>
+            <h1 className="text-2xl font-bold text-[#4A1C12] tracking-tight">Closing Stok Harian</h1>
             <p className="mt-1 text-sm text-[#6E625E]">
-              Hitung dan sesuaikan stok fisik bahan baku sebelum tutup kedai
+              Sesuaikan stok fisik sebelum kedai tutup
             </p>
           </div>
           <p className="text-sm font-medium text-[#6E625E]">{formattedDate}</p>
