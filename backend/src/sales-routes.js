@@ -102,11 +102,7 @@ async function snapshot(tx, items, allowDraftRecipes) {
   return { lines, total, ingredients };
 }
 
-async function outOfStock(tx, ingredients, excludeSaleId) {
-  const ids = ingredients.map(({ materialId }) => materialId);
-  const materials = await tx.material.findMany({
-    where: { id: { in: ids } }, select: { id: true, currentStock: true },
-  });
+export async function readReservedStock(tx, ids, excludeSaleId) {
   const reservations = await tx.saleIngredient.groupBy({
     by: ['materialId'],
     where: {
@@ -116,8 +112,16 @@ async function outOfStock(tx, ingredients, excludeSaleId) {
     },
     _sum: { quantity: true },
   });
+  return new Map(reservations.map((row) => [row.materialId, row._sum.quantity]));
+}
+
+async function outOfStock(tx, ingredients, excludeSaleId) {
+  const ids = ingredients.map(({ materialId }) => materialId);
+  const materials = await tx.material.findMany({
+    where: { id: { in: ids } }, select: { id: true, currentStock: true },
+  });
   const stock = new Map(materials.map(({ id, currentStock }) => [id, currentStock]));
-  const reserved = new Map(reservations.map((row) => [row.materialId, row._sum.quantity]));
+  const reserved = await readReservedStock(tx, ids, excludeSaleId);
   return ingredients.filter(({ materialId, quantity }) =>
     !stock.get(materialId)?.minus(reserved.get(materialId) ?? 0).gte(quantity),
   ).map(({ materialId }) => ({ material_id: materialId }));

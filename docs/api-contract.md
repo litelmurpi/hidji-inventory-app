@@ -356,6 +356,10 @@ Daftar kosong dikembalikan sebagai `data: []`.
 Status `habis` berarti stok nol, `menipis` berarti stok lebih dari nol
 dan tidak melebihi batas minimum, dan `aman` berarti stok di atas batas minimum.
 Token wajib dan role akun yang berlaku adalah `barista` atau `gm`.
+`GET /api/v1/materials` juga menampilkan `reserved_stock` dan `available_stock`.
+`current_stock` dan `status` tetap menunjukkan stok fisik. `reserved_stock`
+menjumlahkan bahan yang masih ditahan, termasuk untuk pesanan timeout.
+`available_stock` menunjukkan stok yang bisa dipakai pesanan baru.
 `pack_size` dan `supplier_id` juga dikembalikan, dengan nilai `null` jika belum diisi.
 
 #### Master bahan GM

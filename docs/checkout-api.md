@@ -82,6 +82,10 @@ Backend menghitung harga dan menyimpan snapshot harga serta BOM saat pesanan dib
 
 Checkout memakai **5 menit untuk QR dan Cash**. FE menghitung hitung mundur dari selisih `expires_at` dan `server_time`, lalu meminta detail saat timer habis. Server menampilkan status `timeout` dan menjaga reservasi sampai ada konfirmasi atau pembatalan.
 
+Gunakan `GET /api/v1/materials` jika perlu menampilkan stok bahan.
+`current_stock` adalah stok fisik, `reserved_stock` adalah jumlah yang
+ditahan, dan `available_stock` adalah jumlah yang masih bisa dipakai.
+
 Barista pemilik pesanan atau GM bisa mengonfirmasi atau membatalkan pesanan
 `timeout`. Konfirmasi tetap memakai snapshot BOM dan menetapkan
 `confirmed_after_timeout: true`. Pembatalan melepas reservasi. Jika

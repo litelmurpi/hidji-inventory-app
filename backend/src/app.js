@@ -5,7 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import jwt from 'jsonwebtoken';
 import { Prisma } from '@prisma/client';
 import { registerMenuRoutes } from './menu-routes.js';
-import { registerSalesRoutes } from './sales-routes.js';
+import { readReservedStock, registerSalesRoutes } from './sales-routes.js';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
 
@@ -134,8 +134,19 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
   });
 
   app.get('/api/v1/materials', requireRole('barista', 'gm'), async (_req, res) => {
-    const rows = await materials.findMany({ orderBy: { id: 'asc' } });
-    return res.json({ status: 'success', data: rows.map(materialData) });
+    const data = await db.$transaction(async (tx) => {
+      const rows = await tx.material.findMany({ orderBy: { id: 'asc' } });
+      const reserved = await readReservedStock(tx, rows.map(({ id }) => id));
+      return rows.map((material) => {
+        const reservedStock = reserved.get(material.id) ?? 0;
+        return {
+          ...materialData(material),
+          reserved_stock: Number(reservedStock),
+          available_stock: Number(Prisma.Decimal.max(0, material.currentStock.minus(reservedStock))),
+        };
+      });
+    }, { isolationLevel: 'RepeatableRead' });
+    return res.json({ status: 'success', data });
   });
 
   const saveMaterial = (isNew) => async (req, res) => {
