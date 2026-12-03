@@ -87,7 +87,9 @@ INTENT_PATTERNS: dict[IntentLabel, list[tuple[str, float]]] = {
         (r"\bhilang\b", 0.40),
     ],
     "di_luar_konteks": [
-        (r"\bcuaca\b", 0.55),
+        (r"\bcuaca\b|\bhujan\b", 0.70),
+        (r"\bfilm\b|\bnetflix\b|\bmovie\b|\bbitcoin\b|\bkripto\b", 0.65),
+        (r"\bkereta\b|\bpesawat\b|\bcpns\b|\bpiala dunia\b|\bdikali\b|\bdibagi\b", 0.65),
         (r"\bpolitik\b|\bpresiden\b", 0.60),
         (r"\bbola\b|\bsepakbola\b", 0.55),
         (r"\bgosip\b|\bartis\b", 0.60),
