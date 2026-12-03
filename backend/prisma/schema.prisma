@@ -12,11 +12,164 @@ enum Role {
   gm
 }
 
+enum AccountStatus {
+  pending
+  approved
+  rejected
+}
+
 model User {
   id           String @id @default(uuid()) @db.Uuid
   username     String @unique @db.VarChar(64)
   passwordHash String @map("password_hash")
   role         Role
+  stockMutations StockMutation[]
+  sales Sale[]
+  cashWithdrawals CashWithdrawal[]
+  status       AccountStatus @default(pending)
+  reviewedAt   DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById String? @map("reviewed_by_id") @db.Uuid
+  reviewedBy   User? @relation("AccountReview", fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedUsers User[] @relation("AccountReview")
 
   @@map("users")
+}
+
+model Material {
+  id           String  @id
+  name         String
+  category     String
+  unit         String
+  currentStock Decimal @map("current_stock") @db.Decimal(18, 4)
+  minimumStock Decimal @map("minimum_stock") @db.Decimal(18, 4)
+  packSize     Decimal? @map("pack_size") @db.Decimal(18, 4)
+  supplierId   String? @map("supplier_id")
+  mutations    StockMutation[]
+  recipeItems  RecipeItem[]
+  saleIngredients SaleIngredient[]
+
+  @@map("materials")
+}
+
+model Menu {
+  id       String        @id
+  name     String
+  category String
+  active   Boolean       @default(true)
+  variants MenuVariant[]
+
+  @@map("menus")
+}
+
+model MenuVariant {
+  menuId         String       @map("menu_id")
+  code           String
+  label          String
+  price          Int
+  active         Boolean      @default(true)
+  recipeVerified Boolean      @default(false) @map("recipe_verified")
+  menu           Menu         @relation(fields: [menuId], references: [id])
+  recipe         RecipeItem[]
+
+  @@id([menuId, code])
+  @@map("menu_variants")
+}
+
+model RecipeItem {
+  menuId      String      @map("menu_id")
+  variantCode String      @map("variant_code")
+  materialId  String      @map("material_id")
+  quantity    Decimal     @db.Decimal(18, 4)
+  variant     MenuVariant @relation(fields: [menuId, variantCode], references: [menuId, code])
+  material    Material    @relation(fields: [materialId], references: [id])
+
+  @@id([menuId, variantCode, materialId])
+  @@index([materialId])
+  @@map("recipe_items")
+}
+
+model StockMutation {
+  id              String   @id @default(uuid()) @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  clientRequestId String   @map("client_request_id") @db.Uuid
+  materialId      String   @map("material_id")
+  type            String
+  quantity        Decimal  @db.Decimal(18, 4)
+  stockBefore     Decimal? @map("stock_before") @db.Decimal(18, 4)
+  stockAfter      Decimal  @map("stock_after") @db.Decimal(18, 4)
+  reason          String?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor           User     @relation(fields: [actorId], references: [id])
+  material        Material @relation(fields: [materialId], references: [id])
+  saleId          String?  @map("sale_id") @db.Uuid
+  sale            Sale?    @relation(fields: [saleId], references: [id])
+
+  @@unique([actorId, clientRequestId])
+  @@index([createdAt, id])
+  @@index([saleId])
+  @@map("stock_mutations")
+}
+
+enum SaleStatus {
+  pending
+  succeeded
+  failed
+  timeout
+}
+
+enum PaymentMethod {
+  cash
+  qr
+}
+
+model Sale {
+  id                    String @id @default(uuid()) @db.Uuid
+  actorId               String @map("actor_id") @db.Uuid
+  clientRequestId       String @map("client_request_id") @db.Uuid
+  requestFingerprint    String @map("request_fingerprint")
+  status                SaleStatus @default(pending)
+  reason                String?
+  paymentMethod         PaymentMethod @map("payment_method")
+  total                 Int
+  cashReceived          Int? @map("cash_received")
+  change                Int?
+  items                 Json
+  createdAt             DateTime @map("created_at") @db.Timestamptz(3)
+  expiresAt             DateTime @map("expires_at") @db.Timestamptz(3)
+  confirmedAt           DateTime? @map("confirmed_at") @db.Timestamptz(3)
+  confirmedAfterTimeout Boolean @default(false) @map("confirmed_after_timeout")
+  reviewRequired        Boolean @default(false) @map("review_required")
+  actor                 User @relation(fields: [actorId], references: [id])
+  ingredients           SaleIngredient[]
+  mutations             StockMutation[]
+
+  @@unique([actorId, clientRequestId])
+  @@index([status, expiresAt])
+  @@index([createdAt, id])
+  @@map("sales")
+}
+
+model SaleIngredient {
+  saleId     String @map("sale_id") @db.Uuid
+  materialId String @map("material_id")
+  quantity   Decimal @db.Decimal(18, 4)
+  sale       Sale @relation(fields: [saleId], references: [id])
+  material   Material @relation(fields: [materialId], references: [id])
+
+  @@id([saleId, materialId])
+  @@index([materialId])
+  @@map("sale_ingredients")
+}
+
+model CashWithdrawal {
+  id              String   @id @default(uuid()) @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  clientRequestId String   @map("client_request_id") @db.Uuid
+  amount          Int
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor           User     @relation(fields: [actorId], references: [id])
+
+  @@unique([actorId, clientRequestId])
+  @@index([createdAt, id])
+  @@map("cash_withdrawals")
 }

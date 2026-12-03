@@ -1,0 +1,290 @@
+[
+  {
+    "id": "BAR12",
+    "name": "Es batu",
+    "category": "Kebutuhan Bar",
+    "unit": "gram",
+    "currentStock": "2250.0",
+    "minimumStock": "3000.0"
+  },
+  {
+    "id": "BAR14",
+    "name": "Cup Reguler",
+    "category": "Kebutuhan Bar",
+    "unit": "pcs",
+    "currentStock": "142.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "BAR15",
+    "name": "Tutup cup",
+    "category": "Kebutuhan Bar",
+    "unit": "pcs",
+    "currentStock": "285.0",
+    "minimumStock": "300.0"
+  },
+  {
+    "id": "BAR16",
+    "name": "Sedotan",
+    "category": "Kebutuhan Bar",
+    "unit": "pcs",
+    "currentStock": "225.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP01",
+    "name": "Biji kopi",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "1250.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP02",
+    "name": "Air galon",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "4750.0",
+    "minimumStock": "19000.0"
+  },
+  {
+    "id": "KOP03",
+    "name": "Susu UHT",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "10000.0",
+    "minimumStock": "3000.0"
+  },
+  {
+    "id": "KOP04",
+    "name": "Krimer santos",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "6.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP05",
+    "name": "SKM carnation",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "185.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP06",
+    "name": "Whipped cream",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "750.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP07",
+    "name": "Caramel crumbs",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "250.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP08",
+    "name": "Sea salt",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "250.0",
+    "minimumStock": "250.0"
+  },
+  {
+    "id": "KOP09",
+    "name": "Orange juice",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "600.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP10",
+    "name": "Lemon kering",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "125.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP11",
+    "name": "Saus caramel",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "250.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP12",
+    "name": "Bubuk red velvet",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "250.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP13",
+    "name": "Bubuk coklat",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "250.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP14",
+    "name": "Sirup butterscotch",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "562.5",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "KOP15",
+    "name": "Sirup caramel",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "93.75",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "KOP16",
+    "name": "Sirup gula aren",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "187.5",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "KOP17",
+    "name": "Sirup vanilla",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "375.0",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "KOP18",
+    "name": "Sirup salted caramel",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "562.5",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "KOP19",
+    "name": "Choco chip",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "125.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP20",
+    "name": "Red velvet crumbs",
+    "category": "Bahan Kopi",
+    "unit": "gram",
+    "currentStock": "125.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "KOP21",
+    "name": "Oat milk",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "800.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP22",
+    "name": "Free lactose milk",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "300.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "KOP23",
+    "name": "Omela milk",
+    "category": "Bahan Kopi",
+    "unit": "ml",
+    "currentStock": "1000.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "MAT01",
+    "name": "Bubuk matcha",
+    "category": "Bahan Matcha",
+    "unit": "gram",
+    "currentStock": "100.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "MAT02",
+    "name": "Strawberry puree",
+    "category": "Bahan Matcha",
+    "unit": "ml",
+    "currentStock": "200.0",
+    "minimumStock": "500.0"
+  },
+  {
+    "id": "MAT03",
+    "name": "Mango puree",
+    "category": "Bahan Matcha",
+    "unit": "ml",
+    "currentStock": "100.0",
+    "minimumStock": "500.0"
+  },
+  {
+    "id": "MAT04",
+    "name": "Gula cair",
+    "category": "Bahan Matcha",
+    "unit": "ml",
+    "currentStock": "250.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "MAT05",
+    "name": "Hojicha",
+    "category": "Bahan Matcha",
+    "unit": "gram",
+    "currentStock": "160.0",
+    "minimumStock": "100.0"
+  },
+  {
+    "id": "MAT06",
+    "name": "Sirup strawberry",
+    "category": "Bahan Matcha",
+    "unit": "ml",
+    "currentStock": "375.0",
+    "minimumStock": "375.0"
+  },
+  {
+    "id": "TMB01",
+    "name": "Es krim vanilla",
+    "category": "Tambahan (dari menu)",
+    "unit": "gram",
+    "currentStock": "700.0",
+    "minimumStock": "200.0"
+  },
+  {
+    "id": "TMB02",
+    "name": "Bahan teh (Roasted Milktea)",
+    "category": "Tambahan (dari menu)",
+    "unit": "gram",
+    "currentStock": "500.0",
+    "minimumStock": "150.0"
+  },
+  {
+    "id": "BAR19",
+    "name": "Cup Large",
+    "category": "Kebutuhan Bar",
+    "unit": "pcs",
+    "currentStock": "95.0",
+    "minimumStock": "100.0"
+  }
+]

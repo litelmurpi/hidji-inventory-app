@@ -43,3 +43,19 @@ frontend berbeda.
 
 Endpoint yang tersedia pada tahap ini adalah `POST /api/v1/auth/login`.
 Lihat contoh request dan respons di [kontrak API](../docs/api-contract.md).
+
+## Data bahan simulasi
+
+Setelah migrasi, jalankan `npm run db:seed-materials` pada database development
+untuk memasukkan 36 bahan dari dataset dummy tim DS. Perintah ini melewati ID
+yang sudah ada dan tidak memperbarui stoknya. Data stok berasal dari
+`Stok_Lembar_Baku` dan digunakan untuk pengujian.
+`GET /api/v1/materials` memerlukan JWT dari akun barista atau GM.
+
+## Katalog menu development
+
+Setelah migrasi dan seed bahan, jalankan `npm run db:seed-catalog` untuk
+memasukkan 24 menu, 48 opsi varian, dan 304 takaran dari sheet Menu dan
+BOM_Template pada workbook v5. Harga disimpan dalam rupiah bulat.
+Seed menandai resep sebagai draft dan melewati menu yang sudah ada agar
+perubahan GM tetap tersimpan.
