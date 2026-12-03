@@ -1,30 +1,78 @@
-# AI Service — Next-Gen AI Restock Advisor
+# Hidji AI Service (`ai-service`)
 
-## Deskripsi
-Microservice berbasis **FastAPI** yang menggabungkan:
-1. **Model NLP Mandiri (Main Quest):** Model Klasifikasi Intent terlatih sendiri (TF-IDF vs Keras BiLSTM) untuk mengenali perintah dan pertanyaan staf terkait stok.
-2. **Generative AI Pipeline (Side Quest):** Google Gemini API untuk menyusun draf pesan WhatsApp supplier yang santun dan profesional.
-3. **Zero Hallucination Mechanism:** Kuantitas restok dihitung secara deterministik oleh server; LLM hanya menyusun formulasi narasi teks. Dilengkapi fallback rule-based template deterministik jika layanan AI eksternal/lokal offline.
+Microservice Python berbasis **FastAPI** untuk sistem manajemen persediaan dan rekomendasi restock bahan baku **Hidji Coffee & Matcha** (Tim Matchamind, ID `A26-CS111` — Capstone Asah 2026).
 
-## Tech Stack & Framework
-* **Runtime:** Python 3.10+
-* **Framework:** FastAPI + Uvicorn
-* **Model NLP Mandiri:** Scikit-learn (TF-IDF + LinearSVC/Logistic Regression) & TensorFlow/Keras (BiLSTM)
-* **Generative AI:** Google GenAI SDK (Gemini API via Environment Variable)
-* **Dokumentasi API:** Auto-generated Swagger UI di `/docs`
+---
 
-## Endpoint Utama
-* `GET /health`: Health check status service & ketersediaan model
-* `POST /v1/intent`: Klasifikasi intent ucapan pengguna (`cek_stok`, `minta_rekomendasi`, `buat_draf_pesanan`, `tanya_resep_sop`, `di_luar_konteks`)
-* `POST /v1/restock/advice`: Merangkum rekomendasi belanja & menghasilkan draf WhatsApp ke supplier
+## 1. Permasalahan yang Diselesaikan (Problem Statement)
 
-## Setup & Menjalankan Lokal
+* **Pengguna Sasaran:** General Manager / PIC Operasional (Mas Yasa) dan 4 barista part-time di gerai **Hidji Coffee & Matcha** (area Fakultas Farmasi UGM).
+* **Kondisi Sebelum Solusi:** Pencatatan stok bahan baku (biji kopi, susu UHT, bubuk matcha, sirup, cup) masih menggunakan buku kertas manual. Catatan fisik rawan tercecer atau terlewat saat jam sibuk, sehingga bahan sering baru disadari habis di tengah operasional dan memaksa belanja darurat eceran yang memotong margin laba.
+* **Peran Layanan AI (`ai-service`):**
+  1. **Klasifikasi Intent Asisten Restock:** Memahami pertanyaan dan perintah staf dalam bahasa Indonesia sehari-hari (termasuk singkatan seperti `brp`, `yg`, `hbs`) ke dalam 6 kategori intent untuk mengarahkan alur asisten secara tepat.
+  2. **Adapter Forecasting Kebutuhan Harian:** Menjalankan inferensi model proyeksi kebutuhan bahan baku dari tim Data Science (36 bahan baku master dengan routing `Ridge Regression` + `MA5` serta konversi satuan otomatis).
+  3. **Restock Advisor & Draf WhatsApp:** Menghitung kuantitas belanja secara deterministik (*zero-hallucination math*) lalu menyusun rangkuman dan draf pesan WhatsApp ke supplier melalui Gemini API dengan fallback template lokal otomatis.
+  4. **Guardrail Luar Konteks:** Menolak pertanyaan di luar domain inventori dan resep Hidji secara sopan.
+
+---
+
+## 2. Sumber Data, Basis Pengetahuan, dan Library
+
+| Komponen | Sumber / Versi | Keterangan |
+| :--- | :--- | :--- |
+| **Basis Pengetahuan Hidji** | `data/hidji_knowledge_base.json` (v4) | 50 bahan baku, 24 menu minuman/cookies, dan 42 resep Bill of Materials (BOM) hasil olahan kamus data tim Data Science & wawancara UMKM 21 Okt 2026. |
+| **Model Forecasting DS** | `app/ml_forecast/hidji_ridge_bundle_v1.joblib` | Bundle 36 model Ridge Regression per bahan baku + metadata `master_bahan_ref.json` dari tim Data Science Matchamind. |
+| **Web Framework & Validasi** | `fastapi`, `uvicorn`, `pydantic`, `pydantic-settings` | REST API server, validasi skema request/response, dan dokumentasi interaktif OpenAPI (`/docs`). |
+| **Machine Learning & Data** | `scikit-learn==1.6.1`, `joblib==1.6.0`, `pandas==2.2.3`, `numpy==2.4.6` | Inferensi model klasifikasi dan forecasting serta pemrosesan fitur kalender (`dayofweek`). |
+| **Generative AI** | `google-genai` (`GEMINI_MODEL` via `.env`) | Penyusunan narasi ringkasan dan draf pesan WhatsApp supplier (dengan timeout 8 detik & fallback template). |
+| **Pengujian** | `pytest`, `httpx` | Suite pengujian otomatis untuk seluruh endpoint API. |
+
+---
+
+## 3. Arsitektur Endpoint (API Contract v1.0)
+
+| Endpoint | Method | Fungsi |
+| :--- | :---: | :--- |
+| `/health` | `GET` | Status kesehatan layanan, kesiapan knowledge base, dan status pemuatan model. |
+| `/v1/intent` | `POST` | Klasifikasi 6 intent (`cek_stok`, `minta_rekomendasi`, `buat_draf_pesanan`, `tanya_resep_sop`, `lapor_kendala_stok`, `di_luar_konteks`) beserta normalisasi slang dan ekstraksi entitas bahan. |
+| `/v1/forecast/daily` | `POST` | Prediksi kebutuhan bahan baku esok hari menggunakan bundle model DS + routing `MA5` + sanity guardrail. |
+| `/v1/restock/advice` | `POST` | Kalkulasi kuantitas restock deterministik + penyusunan draf pesan WhatsApp (Gemini atau fallback lokal). |
+| `/v1/chat` | `POST` | Asisten interaktif stok & resep dengan penolakan otomatis untuk pertanyaan di luar konteks. |
+
+Dokumentasi interaktif Swagger UI tersedia otomatis di `/docs` saat server berjalan.
+
+---
+
+## 4. Uji Penolakan Pertanyaan di Luar Konteks (Guardrail)
+
+Pengujian otomatis pada `tests/test_chat.py` (`test_chat_rejects_twelve_out_of_context_questions`) memverifikasi **12 pertanyaan di luar konteks** (politik, cuaca, olahraga, pemrograman, resep umum, gosip, kripto, film, jadwal kereta, matematika, CPNS, piala dunia):
+
+* **Hasil:** `12/12` terklasifikasi sebagai `di_luar_konteks` dan dijawab dengan template penolakan sopan (`OUT_OF_CONTEXT_ANSWER`) tanpa menghasilkan `actions`.
+
+---
+
+## 5. Perbandingan Model Klasifikasi Intent (Main Quest)
+
+> *Bagian ini akan diperbarui setelah pelatihan dan evaluasi `intent_dataset_v1.csv` selesai pada Sprint 2.*
+
+| Model | Preprocessing | Macro-F1 | Accuracy | Latensi Inferensi | Ukuran Model |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Model A:** TF-IDF (char 2–5) + Logistic Regression | Normalisasi slang + lowercase | *TBD* | *TBD* | *TBD* | *TBD* |
+| **Model B:** Keras Embedding + BiLSTM | Normalisasi slang + tokenisasi + padding | *TBD* | *TBD* | *TBD* | *TBD* |
+
+---
+
+## 6. Menjalankan Layanan & Pengujian Lokal
+
 ```bash
 cd ai-service
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-uvicorn main:app --reload --port 8000
+
+# Jalankan test suite
+pytest -v
+
+# Jalankan server lokal
+uvicorn app.main:app --reload --port 8000
 ```
-Swagger UI interaktif: `http://localhost:8000/docs`
