@@ -300,11 +300,71 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Penjualan** | `POST /api/v1/sales` dan operasi checkout | Barista, GM | Checkout Cash/QR dengan reservasi BOM, konfirmasi, pembatalan, dan riwayat. Lihat [kontrak checkout untuk FE](checkout-api.md). |
 | **Closing** | `POST /api/v1/stock/closing` | Barista, GM | Simpan sisa fisik bahan saat closing (`< 2 menit`), hitung selisih, & simpan log mutasi. |
 | **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat perubahan stok (masuk, pemakaian penjualan, koreksi closing). |
-| **Dasbor** | `GET /api/v1/dashboard/summary` | GM | KPI (`aman`, `menipis`, `habis`), grafik proyeksi DS, dan daftar bahan kritis. |
+| **Dasbor** | `GET /api/v1/dashboard/summary` | GM | Penjualan Cash/QR hari ini, saldo kas, status stok, dan bahan kritis. |
+| **Kas** | `GET /api/v1/cash/withdrawals`<br>`POST /api/v1/cash/withdrawals` | GM | Lihat riwayat dan catat penarikan tunai dari laci. |
 | **Restock AI** | `GET /api/v1/restock/recommendations` | GM | Proxy ke `POST /v1/restock/advice` + simpan riwayat ke tabel `inference_logs`. |
 | **Chat AI** | `POST /api/v1/assistant/chat` | GM | Proxy ke `POST /v1/chat` (melampirkan `stock_snapshot` terbaru) + simpan ke `inference_logs`. |
 
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
+
+#### Dashboard dan penarikan tunai GM
+
+`GET /api/v1/dashboard/summary` mengembalikan respons berikut.
+
+```json
+{
+  "status": "success",
+  "data": {
+    "date": "2026-12-03",
+    "timezone": "Asia/Jakarta",
+    "sales": { "cash": 30000, "qr": 20000, "total": 50000 },
+    "cash": { "available": 10000, "withdrawn_today": 20000 },
+    "stock": { "aman": 34, "menipis": 1, "habis": 1 },
+    "critical_materials": [
+      {
+        "id": "BAR14",
+        "name": "Cup Reguler",
+        "category": "Kebutuhan Bar",
+        "unit": "pcs",
+        "current_stock": 0,
+        "minimum_stock": 200,
+        "status": "habis",
+        "pack_size": null,
+        "supplier_id": null
+      }
+    ]
+  }
+}
+```
+
+Angka `sales` berasal dari pembayaran berhasil yang dikonfirmasi pada hari
+tersebut dalam WIB. `cash.available` adalah total penjualan Cash berhasil
+sepanjang waktu dikurangi semua penarikan, sehingga sisa kas terbawa ke hari
+berikutnya. Pembayaran QR dan uang kembalian tidak ditambahkan ke saldo kas.
+`critical_materials` berisi bahan dengan status fisik `menipis` atau `habis`.
+
+`POST /api/v1/cash/withdrawals` menerima JSON berikut setelah GM mengambil
+uang tunai dari laci.
+
+```json
+{
+  "client_request_id": "550e8400-e29b-41d4-a716-446655440004",
+  "amount": 20000
+}
+```
+
+Nominal harus berupa rupiah bulat positif dan tidak melebihi saldo. Respons
+`201` berisi `{ "status": "success", "data": { ... } }` dengan `id`,
+`client_request_id`, `actor_id`, `amount`, dan `created_at`. Pengulangan
+UUID dan nominal oleh GM yang sama mengembalikan catatan awal dengan `200`.
+UUID sama untuk nominal berbeda menghasilkan `409 CONFLICT`. Saldo kurang
+menghasilkan `422 CASH_BALANCE_INSUFFICIENT` dengan `error.details[0].available`.
+Jika mendapat `503 CASH_BUSY` atau respons terputus, ulangi dengan UUID dan
+nominal yang sama. Setelah sukses, ambil ulang dashboard untuk memperbarui saldo.
+
+`GET /api/v1/cash/withdrawals` mengembalikan `{ "status": "success",
+"data": [...], "next_cursor": null }` dari terbaru. `limit` default 20,
+maksimal 100. Kirim `cursor` dari `next_cursor` untuk halaman berikutnya.
 
 #### Katalog menu dan BOM
 
