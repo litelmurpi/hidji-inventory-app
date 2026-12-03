@@ -297,7 +297,7 @@ Seluruh endpoint selain `/api/v1/auth/login` wajib menyertakan header:
 | **Stok Masuk** | `POST /api/v1/stock/in` | GM | Tambah stok bahan yang diterima dan simpan mutasinya. |
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
 | **Menu & BOM** | `POST /api/v1/menus`<br>`PATCH /api/v1/menus/:id`<br>`PATCH /api/v1/menus/:id/variants/:code` | GM | Tambah menu, ubah harga atau resep per varian, dan nonaktifkan menu atau varian. |
-| **Penjualan** | `POST /api/v1/sales` | Barista, GM | Konfirmasi keranjang penjualan $\rightarrow$ pemotongan stok otomatis sesuai BOM. |
+| **Penjualan** | `POST /api/v1/sales` dan operasi checkout | Barista, GM | Checkout Cash/QR dengan reservasi BOM, konfirmasi, pembatalan, dan riwayat. Lihat [kontrak checkout untuk FE](checkout-api.md). |
 | **Closing** | `POST /api/v1/stock/closing` | Barista, GM | Simpan sisa fisik bahan saat closing (`< 2 menit`), hitung selisih, & simpan log mutasi. |
 | **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat perubahan stok (masuk, pemakaian penjualan, koreksi closing). |
 | **Dasbor** | `GET /api/v1/dashboard/summary` | GM | KPI (`aman`, `menipis`, `habis`), grafik proyeksi DS, dan daftar bahan kritis. |
@@ -423,17 +423,10 @@ Login memakai format error standar. Field wajib yang hilang menghasilkan
 dan kredensial yang salah menghasilkan `401 UNAUTHORIZED`. Pembatasan
 percobaan login di Express memakai `429 RATE_LIMIT_EXCEEDED`.
 
-#### A. `POST /api/v1/sales` (Barista — Catat Penjualan)
-```json
-{
-  "client_request_id": "550e8400-e29b-41d4-a716-446655440001",
-  "sold_at": "2026-11-23T14:30:00+07:00",
-  "items": [
-    { "menu_id": "M02", "variant": "R", "qty": 2 },
-    { "menu_id": "M16", "variant": "L", "qty": 1 }
-  ]
-}
-```
+#### A. Checkout Cash dan QR (Barista)
+
+Lihat [kontrak checkout untuk FE](checkout-api.md) untuk payload, timer, status,
+dan contoh mock. Server menetapkan waktu pesanan dibuat dan dikonfirmasi.
 
 #### B. `POST /api/v1/stock/closing` (Barista — Closing Stok)
 ```json
