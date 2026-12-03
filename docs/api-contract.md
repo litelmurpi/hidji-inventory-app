@@ -546,6 +546,17 @@ Koreksi mencatat stok fisik dan mempertahankan reservasi pesanan. Jika
 hasil hitung di bawah jumlah yang ditahan, stok tersedia menjadi nol dan
 checkout memeriksa kembali ketersediaan sebelum mengonfirmasi pesanan.
 
+#### Rekomendasi restock GM
+
+`GET /api/v1/restock/recommendations` memakai stok fisik terbaru dan tanggal
+operasional Jakarta. Respons sukses memakai bentuk `/v1/restock/advice` dari
+bagian 1.3, dengan tambahan `supplier_id` dan `supplier_name` pada tiap item
+agar FE dapat mengelompokkan draf. Jika master bahan kosong, `items` dan `drafts` berupa array kosong
+dan `model_version` bernilai `null`. Kuantitas dasar dihitung dari stok, batas
+minimum, dan ukuran kemasan. Proyeksi DS belum disertakan dalam tahap ini.
+Nomor supplier belum tersedia dari master bahan. Draf WhatsApp dapat dibuka
+untuk memilih tujuan secara manual.
+
 #### C. `POST /api/v1/assistant/chat` (GM — Panel Asisten Stok Hidji)
 ```json
 {
@@ -553,21 +564,33 @@ checkout memeriksa kembali ketersediaan sebelum mengonfirmasi pesanan.
 }
 ```
 
+Chat menerima `text` sebanyak 1–1.000 karakter setelah spasi di tepi
+dibuang. Express mengambil snapshot stok dari database dan mengembalikan
+respons `/v1/chat` dari bagian 1.4.
+
+Kedua endpoint khusus GM. Jika FastAPI tidak dapat dihubungi, respons
+`503 AI_SERVICE_UNAVAILABLE` menyertakan `fallback_used: true` dan
+`data.materials` berisi stok terbaru. Setelah 10 detik, Express mengembalikan
+`504 UPSTREAM_TIMEOUT` dengan bentuk yang sama. Jika FastAPI berhasil
+menggunakan template lokal, responsnya tetap `200`.
+
 ---
 
-## 4. Rekomendasi Tabel `inference_logs` di PostgreSQL (Side Quest Full-Stack)
+## 4. Tabel `inference_logs` di PostgreSQL (Side Quest Full-Stack)
 
-Setiap kali Backend Express memanggil `POST /v1/intent`, `POST /v1/chat`, atau `POST /v1/restock/advice`, Backend menyimpan ringkasan hasil inferensi ke tabel `inference_logs`:
+Express mencatat hasil dan kegagalan layanan untuk `POST /v1/chat` dan
+`POST /v1/restock/advice` di tabel `inference_logs`. Isi pertanyaan, stok, dan
+draf pesan tidak disimpan dalam log ini.
 
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
 | `id` | `UUID` (PK) | ID unik log inferensi |
 | `user_id` | `UUID` (FK) | ID pengguna yang memicu request |
-| `endpoint` | `VARCHAR(50)` | `/v1/intent`, `/v1/chat`, atau `/v1/restock/advice` |
-| `input_summary` | `TEXT` | Teks chat atau jumlah item bahan yang dikirim |
+| `endpoint` | `VARCHAR(50)` | `/v1/chat` atau `/v1/restock/advice` |
+| `input_summary` | `TEXT` | Panjang teks chat dalam karakter atau jumlah bahan yang dikirim |
 | `detected_intent` | `VARCHAR(50)` | Label intent (`cek_stok`, `di_luar_konteks`, dll.) atau `null` |
 | `confidence` | `FLOAT` | Skor kepercayaan model NLP (`0.0`–`1.0`) |
 | `model_version` | `VARCHAR(50)` | Versi model yang merespons (`tfidf-logreg-v1.0` / `gemini-2.5-flash`) |
 | `fallback_used` | `BOOLEAN` | `true` jika memakai template lokal / fallback |
 | `latency_ms` | `INT` | Waktu respons microservice AI dalam milidetik |
-| `created_at` | `TIMESTAMP` | Waktu eksekusi |
+| `created_at` | `TIMESTAMPTZ(3)` | Waktu eksekusi |

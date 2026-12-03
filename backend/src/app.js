@@ -7,6 +7,7 @@ import { Prisma } from '@prisma/client';
 import { registerMenuRoutes } from './menu-routes.js';
 import { readReservedStock, registerSalesRoutes } from './sales-routes.js';
 import { registerCashRoutes } from './cash-routes.js';
+import { registerAIRoutes } from './ai-routes.js';
 import { registerAccountRoutes } from './account-routes.js';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
@@ -57,7 +58,7 @@ function mutationData(mutation) {
   };
 }
 
-export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
+export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiService }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: frontendOrigin }));
@@ -136,6 +137,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
 
   const requireGM = requireRole('gm');
   const json = express.json({ limit: '16kb' });
+  registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService });
   registerAccountRoutes(app, { users, requireGM, json, sendError });
   registerMenuRoutes(app, {
     db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError, hasText, validQuantity,

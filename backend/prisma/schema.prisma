@@ -30,6 +30,7 @@ model User {
   reviewedAt   DateTime? @map("reviewed_at") @db.Timestamptz(3)
   reviewedById String? @map("reviewed_by_id") @db.Uuid
   reviewedBy   User? @relation("AccountReview", fields: [reviewedById], references: [id], onDelete: Restrict)
+  inferenceLogs InferenceLog[]
   reviewedUsers User[] @relation("AccountReview")
 
   @@map("users")
@@ -172,4 +173,21 @@ model CashWithdrawal {
   @@unique([actorId, clientRequestId])
   @@index([createdAt, id])
   @@map("cash_withdrawals")
+}
+
+model InferenceLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  endpoint       String   @db.VarChar(50)
+  inputSummary   String   @map("input_summary")
+  detectedIntent String?  @map("detected_intent") @db.VarChar(50)
+  confidence     Float?
+  modelVersion   String?  @map("model_version") @db.VarChar(50)
+  fallbackUsed   Boolean  @map("fallback_used")
+  latencyMs      Int      @map("latency_ms")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("inference_logs")
 }

@@ -41,7 +41,6 @@ API lokal berjalan di `http://localhost:5000` dan mengizinkan frontend di
 `http://localhost:5173` secara default. Atur `FRONTEND_ORIGIN` jika origin
 frontend berbeda.
 
-Endpoint yang tersedia pada tahap ini adalah `POST /api/v1/auth/login`.
 Lihat contoh request dan respons di [kontrak API](../docs/api-contract.md).
 
 ## Data bahan simulasi
@@ -59,3 +58,18 @@ memasukkan 24 menu, 48 opsi varian, dan 304 takaran dari sheet Menu dan
 BOM_Template pada workbook v5. Harga disimpan dalam rupiah bulat.
 Seed menandai resep sebagai draft dan melewati menu yang sudah ada agar
 perubahan GM tetap tersimpan.
+
+## Integrasi FastAPI untuk dashboard GM
+
+1. Jalankan migrasi backend dengan `npm run db:migrate` untuk membuat
+   `inference_logs`. Jalankan `npm run db:generate` untuk menyiapkan Prisma Client.
+2. Set `AI_SERVICE_INTERNAL_KEY` yang sama di environment Express dan FastAPI.
+   Jalankan FastAPI mengikuti [panduan AI Service](../ai-service/README.md).
+3. Set `AI_SERVICE_URL` ke base URL FastAPI (contoh lokal
+   `http://localhost:8000`), lalu jalankan `npm run dev` pada Express.
+4. Untuk menguji dari dashboard GM, set `VITE_USE_MOCK=false` dan
+   `VITE_API_BASE_URL=http://localhost:5000/api/v1` di environment FE.
+
+Endpoint GM adalah `POST /api/v1/assistant/chat` dan
+`GET /api/v1/restock/recommendations`. Lihat [kontrak API](../docs/api-contract.md)
+untuk bentuk respons dan perilaku saat layanan AI gagal.
