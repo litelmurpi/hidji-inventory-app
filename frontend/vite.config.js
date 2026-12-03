@@ -13,14 +13,14 @@ export default defineConfig({
         name: 'Hidji Coffee & Matcha Inventory',
         short_name: 'Hidji Stock',
         description: 'Sistem Manajemen Persediaan dan POS Hidji Coffee & Matcha',
-        theme_color: '#4A7C59',
-        background_color: '#FAF9F6',
+        theme_color: '#4A1C12',
+        background_color: '#FAF8F5',
         display: 'standalone',
         icons: [
           {
-            src: '/vite.svg',
-            sizes: '192x192',
-            type: 'image/svg+xml'
+            src: '/logo-hidji.png',
+            sizes: '320x320',
+            type: 'image/png'
           }
         ]
       }
