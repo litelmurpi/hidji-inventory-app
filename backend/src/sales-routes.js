@@ -102,7 +102,7 @@ async function snapshot(tx, items, allowDraftRecipes) {
   return { lines, total, ingredients };
 }
 
-async function outOfStock(tx, ingredients, now, excludeSaleId) {
+async function outOfStock(tx, ingredients, excludeSaleId) {
   const ids = ingredients.map(({ materialId }) => materialId);
   const materials = await tx.material.findMany({
     where: { id: { in: ids } }, select: { id: true, currentStock: true },
@@ -112,7 +112,7 @@ async function outOfStock(tx, ingredients, now, excludeSaleId) {
     where: {
       materialId: { in: ids },
       ...(excludeSaleId && { saleId: { not: excludeSaleId } }),
-      sale: { status: 'pending', expiresAt: { gt: now } },
+      sale: { status: { in: ['pending', 'timeout'] } },
     },
     _sum: { quantity: true },
   });
@@ -176,7 +176,7 @@ export function registerSalesRoutes(app, { db, requireReader, json, allowDraftRe
         return { sale: existing, now, status: 200 };
       }
       const { lines, total, ingredients } = await snapshot(tx, items, allowDraftRecipes);
-      const missing = await outOfStock(tx, ingredients, now);
+      const missing = await outOfStock(tx, ingredients);
       if (missing.length) throw new SaleError(409, 'STOCK_UNAVAILABLE', 'Stok tidak cukup.', missing);
       const sale = await tx.sale.create({ data: {
         actorId, clientRequestId, requestFingerprint, paymentMethod, total, items: lines,
@@ -222,10 +222,17 @@ export function registerSalesRoutes(app, { db, requireReader, json, allowDraftRe
 
   app.post(path + '/:id/cancel', requireReader, json, handle(async (req, res) => {
     const { sale, now } = await transact(db, async (tx) => {
-      const current = await getSale(tx, req.params.id, { actorId: res.locals.actorId });
+      const current = await getSale(tx, req.params.id, ownerScope(res));
       const now = new Date();
-      if (current.status === 'failed' && current.reason === 'cancelled') return { sale: current, now };
-      if (output(current, now).status !== 'pending') {
+      const { status } = output(current, now);
+      const gm = res.locals.role === 'gm';
+      const isCancellation = status === 'failed' && current.reason === 'cancelled';
+      const mayManage = current.actorId === res.locals.actorId || (gm && (status === 'timeout' || isCancellation));
+      if (!mayManage || (current.reviewRequired && !gm)) {
+        throw new SaleError(403, 'FORBIDDEN', 'Pembatalan pesanan ini perlu ditangani GM.');
+      }
+      if (isCancellation) return { sale: current, now };
+      if (status !== 'pending' && status !== 'timeout') {
         throw new SaleError(409, 'INVALID_SALE_STATE', 'Pesanan ini sudah selesai diproses.');
       }
       const sale = await tx.sale.update({
@@ -245,7 +252,7 @@ export function registerSalesRoutes(app, { db, requireReader, json, allowDraftRe
       if (current.status === 'succeeded' && current.confirmedAfterTimeout === late) return { sale: current, now };
       const { status } = output(current, now);
       if (!late && status === 'timeout') throw new SaleError(409, 'SALE_TIMEOUT', 'Waktu pembayaran habis.');
-      if (late ? status !== 'timeout' || current.paymentMethod !== 'qr' : status !== 'pending') {
+      if (late ? status !== 'timeout' : status !== 'pending') {
         throw new SaleError(409, 'INVALID_SALE_STATE', 'Pesanan ini tidak dapat dikonfirmasi.');
       }
       let cashReceived = null;
@@ -261,7 +268,7 @@ export function registerSalesRoutes(app, { db, requireReader, json, allowDraftRe
         }
         change = cashReceived - current.total;
       }
-      const missing = await outOfStock(tx, current.ingredients, now, current.id);
+      const missing = await outOfStock(tx, current.ingredients, current.id);
       if (missing.length) {
         if (late && !current.reviewRequired) {
           await tx.sale.update({ where: { id: current.id },

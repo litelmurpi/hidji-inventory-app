@@ -10,12 +10,12 @@
 | Pembayaran | Setelah metode dipilih, buat satu pesanan. Simpan ID pesanan untuk melanjutkan setelah reload. Gunakan total dan batas waktu dari respons server. |
 | Cash | Masukkan rupiah yang diterima. Tampilkan kekurangan atau kembalian dari selisih nominal. Aktifkan konfirmasi saat uang cukup. |
 | QR | Tampilkan total. Barista mengecek pembayaran pada QR kedai, lalu menekan **Konfirmasi pembayaran**. |
-| Timer habis | Ambil ulang detail dari server. Jika statusnya `timeout`, arahkan ke detail riwayat. |
-| Riwayat | Tampilkan **Berhasil**, **Gagal**, dan **Timeout**. Barista melihat pesanannya sendiri. GM melihat semua pesanan. |
+| Timer habis | Ambil ulang detail. Jika statusnya `timeout`, arahkan ke riwayat dan tampilkan bahwa stok pesanan masih ditahan. |
+| Riwayat | Tampilkan **Berhasil**, **Gagal**, dan **Timeout**. Sediakan **Konfirmasi pembayaran** dan **Batalkan pesanan** pada detail timeout. |
 
 ## Endpoint
 
-Semua endpoint memakai `Authorization: Bearer <jwt-token>`. Barista hanya dapat mengakses pesanan yang dibuat dengan akunnya. GM dapat melihat semua pesanan dan menangani konfirmasi QR setelah timeout.
+Semua endpoint memakai `Authorization: Bearer <jwt-token>`. Barista hanya dapat mengakses pesanan yang dibuat dengan akunnya. GM dapat melihat semua pesanan dan menyelesaikan timeout milik Barista.
 
 | Method dan path | Request | Respons sukses |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ Semua endpoint memakai `Authorization: Bearer <jwt-token>`. Barista hanya dapat 
 | `GET /api/v1/sales/:id` | ID pesanan | `200` detail pesanan |
 | `POST /api/v1/sales/:id/confirm` | Cash: `{"cash_received":50000}`. QR: `{}` setelah pembayaran dicek | `200` detail `succeeded` |
 | `POST /api/v1/sales/:id/cancel` | `{}` | `200` detail `failed` dengan alasan `cancelled` |
-| `POST /api/v1/sales/:id/confirm-late` | `{}` setelah pembayaran QR dicek | `200` detail `succeeded` jika stok cukup |
+| `POST /api/v1/sales/:id/confirm-late` | Cash: `{"cash_received":50000}`. QR: `{}` setelah pembayaran dicek | `200` detail `succeeded` |
 | `GET /api/v1/sales` | Opsional: `status=succeeded\|failed\|timeout`, `limit` (default 20, maksimal 100), dan `cursor` | `200` halaman riwayat dari terbaru |
 
 Pembuatan pesanan:
@@ -76,13 +76,19 @@ Item riwayat memakai bentuk detail yang sama. Gunakan `next_cursor` untuk halama
 | `pending` | Menunggu pembayaran | BOM mengurangi stok yang tersedia untuk pesanan lain. Pemasukan belum dicatat. |
 | `succeeded` | Berhasil | Pembayaran dicatat dan stok dipotong sekali dalam transaksi database yang sama. |
 | `failed` | Gagal | Reservasi dilepas. Untuk `reason: "cancelled"`, tampilkan **Dibatalkan kasir**. |
-| `timeout` | Timeout | Reservasi dilepas setelah batas waktu server. QR bisa dikonfirmasi ulang dari detail riwayat. |
+| `timeout` | Timeout | Stok tetap ditahan. Selesaikan dari detail riwayat. |
 
 Backend menghitung harga dan menyimpan snapshot harga serta BOM saat pesanan dibuat. Semua nominal memakai rupiah bulat. Konfirmasi Cash menyimpan uang yang diterima dan kembalian. Konfirmasi QR memakai total pesanan dan membiarkan kedua field Cash bernilai `null`.
 
-Rancangan ini memakai **5 menit untuk QR dan Cash** agar pesanan yang ditinggal melepas stok. FE menghitung hitung mundur dari selisih `expires_at` dan `server_time`, lalu meminta detail saat timer habis. Respons server menentukan status akhir, termasuk jika konfirmasi dan timeout terjadi bersamaan.
+Checkout memakai **5 menit untuk QR dan Cash**. FE menghitung hitung mundur dari selisih `expires_at` dan `server_time`, lalu meminta detail saat timer habis. Server menampilkan status `timeout` dan menjaga reservasi sampai ada konfirmasi atau pembatalan.
 
-Pesanan QR `timeout` bisa dikonfirmasi oleh Barista pemilik pesanan atau GM. Server mengecek ulang stok dari snapshot BOM. Jika cukup, status menjadi `succeeded` dan `confirmed_after_timeout` menjadi `true`. Jika stok kurang, status tetap `timeout`, `review_required` menjadi `true`, dan detail menampilkan **Pembayaran diterima, stok kurang** kepada GM. Pemasukan penjualan dan stok baru berubah setelah konfirmasi berhasil. Setelah ditangani, GM bisa mencoba lagi lewat aksi yang sama.
+Barista pemilik pesanan atau GM bisa mengonfirmasi atau membatalkan pesanan
+`timeout`. Konfirmasi tetap memakai snapshot BOM dan menetapkan
+`confirmed_after_timeout: true`. Pembatalan melepas reservasi. Jika
+konfirmasi mendapati stok fisik kurang, status tetap `timeout` dan
+`review_required` menjadi `true`. Tampilkan **Pembayaran diterima, stok kurang**.
+GM dapat mencoba konfirmasi lagi setelah selisih stok ditangani. Jika pesanan
+yang ditandai perlu dibatalkan, hanya GM yang boleh membatalkannya.
 
 ## Error, retry, dan mock
 
@@ -95,14 +101,16 @@ Gunakan format error di [kontrak API utama](api-contract.md). Untuk kode berikut
 | `404 NOT_FOUND` | Tampilkan bahwa pesanan tidak ditemukan, termasuk ketika milik Barista lain. |
 | `422 CASH_INSUFFICIENT` | Tampilkan kekurangan dari `error.details[0].shortfall` dan pertahankan pesanan aktif. |
 | `422 MENU_UNAVAILABLE` | Minta kasir mengubah keranjang. `error.details[0]` memuat item yang ditolak. |
-| `409 STOCK_UNAVAILABLE` | Saat membuat pesanan, arahkan kembali ke keranjang. Saat konfirmasi QR terlambat, ambil ulang detail untuk melihat penanda tinjauan GM. |
+| `409 STOCK_UNAVAILABLE` | Saat membuat pesanan, arahkan kembali ke keranjang. Saat konfirmasi terlambat, ambil ulang detail untuk melihat penanda tinjauan GM. |
 | `409 SALE_TIMEOUT` atau `409 INVALID_SALE_STATE` | Ambil ulang detail dan tampilkan aksi yang masih tersedia sesuai status terbaru. |
 | `409 CONFLICT` | ID pembuatan sudah dipakai untuk payload berbeda. Pulihkan pesanan sebelumnya sebelum melanjutkan. |
 | `503 CHECKOUT_BUSY` | Coba lagi dengan ID pesanan atau UUID pembuatan yang sama. |
 
 Simpan UUID yang sama saat mengulang pembuatan pesanan yang sama. Jika respons konfirmasi atau pembatalan hilang, ambil detail pesanan sebelum mengulang. Saat offline, tampilkan status terakhir yang diketahui dan tunggu koneksi untuk memeriksa hasil. Pengulangan aksi yang sama pada pesanan yang sudah diproses mengembalikan hasilnya tanpa menggandakan pemasukan atau pemotongan stok.
 
-Untuk mock, siapkan satu contoh keranjang Cash dengan uang kurang, satu QR berhasil, satu batal, satu timeout yang berhasil dikonfirmasi setelah pembayaran dicek, dan satu timeout QR yang perlu ditinjau GM karena stok kurang.
+Untuk mock, siapkan keranjang Cash dengan uang kurang, QR berhasil, timeout
+yang berakhir dengan konfirmasi, dan timeout yang berakhir dengan pembatalan.
+Selama status timeout, tampilkan bahwa stok masih ditahan.
 
 Resep berstatus draft dapat dicoba di lingkungan development. Production
 memerlukan resep terverifikasi. Add-on oat milk dan free lactose milk
