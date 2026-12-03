@@ -12,6 +12,12 @@ enum Role {
   gm
 }
 
+enum AccountStatus {
+  pending
+  approved
+  rejected
+}
+
 model User {
   id           String @id @default(uuid()) @db.Uuid
   username     String @unique @db.VarChar(64)
@@ -20,6 +26,11 @@ model User {
   stockMutations StockMutation[]
   sales Sale[]
   cashWithdrawals CashWithdrawal[]
+  status       AccountStatus @default(pending)
+  reviewedAt   DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById String? @map("reviewed_by_id") @db.Uuid
+  reviewedBy   User? @relation("AccountReview", fields: [reviewedById], references: [id], onDelete: Restrict)
+  reviewedUsers User[] @relation("AccountReview")
 
   @@map("users")
 }

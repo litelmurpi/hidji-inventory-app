@@ -7,6 +7,7 @@ import { Prisma } from '@prisma/client';
 import { registerMenuRoutes } from './menu-routes.js';
 import { readReservedStock, registerSalesRoutes } from './sales-routes.js';
 import { registerCashRoutes } from './cash-routes.js';
+import { registerAccountRoutes } from './account-routes.js';
 
 const dummyHash = await bcrypt.hash('hidji-invalid-login', 12);
 
@@ -86,11 +87,16 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
 
     const user = await users.findUnique({
       where: { username: username.trim() },
-      select: { id: true, role: true, passwordHash: true },
+      select: { id: true, role: true, status: true, passwordHash: true },
     });
     const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
     if (!user || !matches) {
       return sendError(res, 401, 'UNAUTHORIZED', 'Username atau password salah.');
+    }
+    if (user.status !== 'approved') {
+      const pending = user.status === 'pending';
+      return sendError(res, 403, pending ? 'ACCOUNT_PENDING' : 'ACCOUNT_REJECTED',
+        pending ? 'Akun menunggu persetujuan GM.' : 'Pendaftaran akun ditolak.');
     }
 
     const token = jwt.sign({ role: user.role }, jwtSecret, {
@@ -116,9 +122,9 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
       return sendError(res, 401, 'UNAUTHORIZED', 'Token tidak valid atau kedaluwarsa.');
     }
 
-    const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true } });
+    const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true, status: true } });
     if (!user) return sendError(res, 401, 'UNAUTHORIZED', 'Akun tidak ditemukan.');
-    if (!roles.includes(user.role)) {
+    if (user.status !== 'approved' || !roles.includes(user.role)) {
       return sendError(res, 403, 'FORBIDDEN', 'Akses ditolak.');
     }
 
@@ -130,6 +136,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin }) {
 
   const requireGM = requireRole('gm');
   const json = express.json({ limit: '16kb' });
+  registerAccountRoutes(app, { users, requireGM, json, sendError });
   registerMenuRoutes(app, {
     db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError, hasText, validQuantity,
   });

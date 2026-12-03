@@ -1,6 +1,6 @@
 # Kontrak checkout Cash dan QR untuk FE
 
-**Status: tersedia di branch backend `feat/be-sales`.** Gunakan bentuk data yang sama saat beralih dari mock ke API.
+Gunakan bentuk data berikut saat menyambungkan FE ke API Express.
 
 ## Dari keranjang ke riwayat
 
