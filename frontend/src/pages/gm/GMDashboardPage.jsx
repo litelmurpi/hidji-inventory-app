@@ -16,6 +16,7 @@ import BaristaApprovalPanel from '../../components/dashboard/BaristaApprovalPane
 import ForecastTrendChart from '../../components/dashboard/ForecastTrendChart';
 import KpiSummaryCards from '../../components/dashboard/KpiSummaryCards';
 import RestockDraftPanel from '../../components/dashboard/RestockDraftPanel';
+import { isMockMode } from '../../api/services';
 import { useGmDashboardData } from '../../hooks/useGmDashboardData';
 import { useOfflineSync } from '../../hooks/useOfflineSync';
 import { useAuthStore } from '../../store/authStore';
@@ -32,7 +33,11 @@ export default function GMDashboardPage({ initialSection = null }) {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
 
-  const [selectedDate, setSelectedDate] = useState('2026-11-23');
+  const [selectedDate, setSelectedDate] = useState(() => {
+    if (isMockMode()) return '2026-11-23';
+    const tomorrow = new Date(Date.now() + 86_400_000);
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(tomorrow);
+  });
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [dismissedConflictKey, setDismissedConflictKey] = useState(null);
@@ -388,7 +393,7 @@ export default function GMDashboardPage({ initialSection = null }) {
         <ForecastTrendChart
           forecast={summaryQuery.data?.forecast}
           selectedDate={selectedDate}
-          onDateChange={setSelectedDate}
+          onDateChange={(date) => date && setSelectedDate(date)}
           isLoading={summaryQuery.isLoading}
         />
 

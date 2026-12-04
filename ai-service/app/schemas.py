@@ -151,6 +151,7 @@ class ForecastMaterialInput(BaseModel):
 class ForecastDailyRequest(BaseModel):
     target_date: str = Field(..., min_length=1)
     materials: list[ForecastMaterialInput] = Field(..., min_length=1)
+    allow_partial: bool = False
 
 
 class ForecastPredictionItem(BaseModel):
