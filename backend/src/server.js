@@ -14,7 +14,7 @@ const app = createApp({
   materials: prisma.material,
   db: prisma,
   jwtSecret: JWT_SECRET,
-  frontendOrigin,
+  frontendOrigin: FRONTEND_ORIGIN,
   aiService: {
     url: process.env.AI_SERVICE_URL?.trim() || 'http://localhost:8000',
     internalKey: process.env.AI_SERVICE_INTERNAL_KEY?.trim(),
