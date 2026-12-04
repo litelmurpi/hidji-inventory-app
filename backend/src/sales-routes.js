@@ -1,9 +1,9 @@
+import { rupiah, schemas, validationError } from './request-validation.js';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 
 const path = '/api/v1/sales';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const code = /^[A-Z][A-Z0-9_-]{0,31}$/;
 const durationMs = 5 * 60 * 1000;
 const maxRupiah = 2_147_483_647;
 const finalStates = ['succeeded', 'failed', 'timeout'];
@@ -42,15 +42,10 @@ function receipt(res, sale, now, status = 200) {
 }
 
 function parseOrder(body) {
-  const { client_request_id, payment_method, items } = body ?? {};
-  if (typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
-      !['cash', 'qr'].includes(payment_method) || !Array.isArray(items) || !items.length ||
-      items.length > 50 || items.some((item) =>
-        !item || typeof item.menu_id !== 'string' || !code.test(item.menu_id) ||
-        typeof item.variant !== 'string' || !code.test(item.variant) ||
-        !Number.isInteger(item.qty) || item.qty < 1 || item.qty > 100)) {
+  if (validationError(schemas.checkout, body ?? {})) {
     throw new SaleError(422, 'VALIDATION_ERROR', 'Periksa metode bayar dan isi keranjang.');
   }
+  const { client_request_id, payment_method, items } = body;
   const grouped = new Map();
   for (const { menu_id, variant, qty } of items) {
     const key = menu_id + ':' + variant;
@@ -263,7 +258,7 @@ export function registerSalesRoutes(app, { db, requireReader, json, allowDraftRe
       let change = null;
       if (current.paymentMethod === 'cash') {
         cashReceived = req.body?.cash_received;
-        if (!Number.isInteger(cashReceived) || cashReceived < 0 || cashReceived > maxRupiah) {
+        if (cashReceived === undefined || validationError(rupiah, cashReceived)) {
           throw new SaleError(422, 'VALIDATION_ERROR', 'Masukkan jumlah uang tunai dalam rupiah.');
         }
         if (cashReceived < current.total) {

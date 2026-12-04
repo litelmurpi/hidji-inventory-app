@@ -1,3 +1,4 @@
+import { schemas, validateBody } from './request-validation.js';
 import bcrypt from 'bcrypt';
 import cors from 'cors';
 import express from 'express';
@@ -18,12 +19,6 @@ function sendError(res, status, code, message) {
 }
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const materialId = /^[A-Z][A-Z0-9_-]{0,31}$/;
-const hasText = (value) => typeof value === 'string' && value.trim().length > 0 &&
-  value.trim().length <= 100 && !value.includes('\0');
-const validQuantity = (value) => typeof value === 'number' && Number.isFinite(value) &&
-  value >= 0 && value <= 1e9 && new Prisma.Decimal(value).decimalPlaces() <= 4;
-
 function materialData(material) {
   let status = 'aman';
   if (material.currentStock.lte(0)) status = 'habis';
@@ -74,19 +69,10 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
       sendError(res, 429, 'RATE_LIMIT_EXCEEDED', 'Terlalu banyak percobaan login. Coba lagi nanti.'),
   });
 
-  app.post('/api/v1/auth/login', loginLimit, express.json({ limit: '16kb' }), async (req, res) => {
-    const { username, password } = req.body ?? {};
-    if (username === undefined || password === undefined) {
-      return sendError(res, 400, 'BAD_REQUEST', 'Username dan password wajib diisi.');
-    }
-
-    if (
-      typeof username !== 'string' || !username.trim() || username.trim().length > 64 ||
-      typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72
-    ) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Username atau password tidak valid.');
-    }
-
+  app.post('/api/v1/auth/login', loginLimit, express.json({ limit: '16kb' }),
+    validateBody(schemas.login, sendError, 'Username atau password tidak valid.', 'Username dan password wajib diisi.'),
+    async (req, res) => {
+    const { username, password } = req.body;
     const user = await users.findUnique({
       where: { username: username.trim() },
       select: { id: true, role: true, status: true, passwordHash: true },
@@ -142,7 +128,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
   registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService, readForecast });
   registerAccountRoutes(app, { users, requireGM, json, sendError });
   registerMenuRoutes(app, {
-    db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError, hasText, validQuantity,
+    db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError,
   });
   registerSalesRoutes(app, {
     db, requireReader: requireRole('barista', 'gm'), json,
@@ -169,24 +155,6 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
   const saveMaterial = (isNew) => async (req, res) => {
     const body = req.body ?? {};
     const { id, name, category, unit, minimum_stock, pack_size, supplier_id } = body;
-    const required = ['id', 'name', 'category', 'unit', 'minimum_stock'];
-    if (isNew && required.some((field) => !Object.hasOwn(body, field))) {
-      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data bahan.');
-    }
-    const editable = ['name', 'category', 'minimum_stock', 'pack_size', 'supplier_id'];
-    const fields = isNew ? [...editable, 'id', 'unit'] : editable;
-    if (
-      !Object.keys(body).length || Object.keys(body).some((field) => !fields.includes(field)) ||
-      (isNew && (typeof id !== 'string' || !materialId.test(id) || !['gram', 'ml', 'pcs'].includes(unit))) ||
-      (name !== undefined && !hasText(name)) ||
-      (category !== undefined && !hasText(category)) ||
-      (minimum_stock !== undefined && !validQuantity(minimum_stock)) ||
-      (pack_size != null && (!validQuantity(pack_size) || pack_size === 0)) ||
-      (supplier_id != null && !hasText(supplier_id))
-    ) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Data bahan tidak valid.');
-    }
-
     const data = {};
     if (name !== undefined) data.name = name.trim();
     if (category !== undefined) data.category = category.trim();
@@ -205,19 +173,15 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
     }
   };
 
-  app.post('/api/v1/materials', requireGM, json, saveMaterial(true));
-  app.patch('/api/v1/materials/:id', requireGM, json, saveMaterial(false));
+  app.post('/api/v1/materials', requireGM, json,
+    validateBody(schemas.materialCreate, sendError, 'Data bahan tidak valid.', 'Lengkapi data bahan.'), saveMaterial(true));
+  app.patch('/api/v1/materials/:id', requireGM, json,
+    validateBody(schemas.materialUpdate, sendError, 'Data bahan tidak valid.'), saveMaterial(false));
 
-  app.post('/api/v1/stock/in', requireGM, json, async (req, res) => {
-    const { client_request_id, material_id, quantity } = req.body ?? {};
-    if ([client_request_id, material_id, quantity].includes(undefined)) {
-      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data stok masuk.');
-    }
-    if (typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
-        typeof material_id !== 'string' || !materialId.test(material_id) ||
-        !validQuantity(quantity) || quantity === 0) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Data stok masuk tidak valid.');
-    }
+  app.post('/api/v1/stock/in', requireGM, json,
+    validateBody(schemas.stockIn, sendError, 'Data stok masuk tidak valid.', 'Lengkapi data stok masuk.'),
+    async (req, res) => {
+    const { client_request_id, material_id, quantity } = req.body;
 
     const actorId = res.locals.actorId;
     const requestKey = { actorId_clientRequestId: { actorId, clientRequestId: client_request_id } };
@@ -257,19 +221,10 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
     }
   });
 
-  app.post('/api/v1/stock/adjustments', requireGM, json, async (req, res) => {
-    const body = req.body ?? {};
-    const { client_request_id, material_id, expected_stock, counted_stock, reason } = body;
-    const fields = ['client_request_id', 'material_id', 'expected_stock', 'counted_stock', 'reason'];
-    if (fields.some((field) => !Object.hasOwn(body, field))) {
-      return sendError(res, 400, 'BAD_REQUEST', 'Lengkapi data koreksi stok.');
-    }
-    if (Object.keys(body).some((field) => !fields.includes(field)) ||
-        typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
-        typeof material_id !== 'string' || !materialId.test(material_id) ||
-        !validQuantity(expected_stock) || !validQuantity(counted_stock) || !hasText(reason)) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Data koreksi stok tidak valid.');
-    }
+  app.post('/api/v1/stock/adjustments', requireGM, json,
+    validateBody(schemas.adjustment, sendError, 'Data koreksi stok tidak valid.', 'Lengkapi data koreksi stok.'),
+    async (req, res) => {
+    const { client_request_id, material_id, expected_stock, counted_stock, reason } = req.body;
 
     const actorId = res.locals.actorId;
     const clientRequestId = client_request_id.toLowerCase();

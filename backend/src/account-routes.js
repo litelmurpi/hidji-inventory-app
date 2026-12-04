@@ -1,7 +1,7 @@
+import { schemas, uuid, validateBody, validationError } from './request-validation.js';
 import bcrypt from 'bcrypt';
 import { rateLimit } from 'express-rate-limit';
 
-const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const publicAccount = { id: true, username: true, role: true, status: true, reviewedAt: true };
 
 export function registerAccountRoutes(app, { users, requireGM, json, sendError }) {
@@ -11,17 +11,10 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
     handler: (_req, res) => sendError(res, 429, 'RATE_LIMIT_EXCEEDED', 'Coba daftar lagi dalam satu menit.'),
   });
 
-  app.post('/api/v1/auth/register', registerLimit, json, async (req, res) => {
-    const body = req.body ?? {};
-    const { username, password } = body;
-    if (username === undefined || password === undefined) {
-      return sendError(res, 400, 'BAD_REQUEST', 'Username dan kata sandi wajib diisi.');
-    }
-    if (Object.keys(body).some((field) => !['username', 'password'].includes(field)) ||
-        typeof username !== 'string' || !/^[a-z0-9._-]{3,64}$/i.test(username.trim()) ||
-        typeof password !== 'string' || password.length < 12 || Buffer.byteLength(password, 'utf8') > 72) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Cek format username dan panjang kata sandi.');
-    }
+  app.post('/api/v1/auth/register', registerLimit, json,
+    validateBody(schemas.register, sendError, 'Cek format username dan panjang kata sandi.', 'Username dan kata sandi wajib diisi.'),
+    async (req, res) => {
+    const { username, password } = req.body;
     try {
       const passwordHash = await bcrypt.hash(password, 12);
       const data = await users.create({
@@ -42,13 +35,11 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
     return res.json({ status: 'success', data });
   });
 
-  app.patch('/api/v1/users/:id/approval', requireGM, json, async (req, res) => {
+  app.patch('/api/v1/users/:id/approval', requireGM, json,
+    validateBody(schemas.approval, sendError, 'Pilih setujui atau tolak.'), async (req, res) => {
     const { id } = req.params;
-    const body = req.body ?? {};
-    const { status } = body;
-    if (!uuid.test(id) || Object.keys(body).length !== 1 || !['approved', 'rejected'].includes(status)) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Pilih setujui atau tolak.');
-    }
+    const { status } = req.body;
+    if (validationError(uuid, id)) return sendError(res, 422, 'VALIDATION_ERROR', 'Pilih setujui atau tolak.');
     await users.updateMany({
       where: { id, role: 'barista', status: 'pending' },
       data: { status, reviewedById: res.locals.actorId, reviewedAt: new Date() },

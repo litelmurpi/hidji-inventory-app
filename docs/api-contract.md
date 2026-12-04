@@ -326,6 +326,10 @@ mengikuti bentuk bagian 2, dengan tambahan `name` dan `history` per item
 untuk grafik. Jika riwayat kosong atau FastAPI gagal, `forecast` bernilai
 `null` dan data kas serta stok tetap tersedia.
 
+Express memvalidasi payload JSON untuk akun, stok, menu, checkout, penarikan,
+dan chat dengan Joi. Tipe angka dan boolean harus sesuai JSON. Pengecekan
+hak akses, saldo kas, dan konsistensi stok tetap dilakukan di backend.
+
 ### Detail Payload Endpoint Kunci Frontend $\leftrightarrow$ Backend:
 
 #### Dashboard dan penarikan tunai GM
@@ -599,8 +603,11 @@ menggunakan template lokal, responsnya tetap `200`.
 ## 4. Tabel `inference_logs` di PostgreSQL (Side Quest Full-Stack)
 
 Express mencatat hasil dan kegagalan layanan untuk `POST /v1/chat` dan
-`POST /v1/restock/advice` di tabel `inference_logs`. Isi pertanyaan, stok, dan
-draf pesan tidak disimpan dalam log ini.
+`POST /v1/restock/advice` di tabel `inference_logs`. Ringkasan output chat
+berisi hingga 500 karakter dari jawaban. Ringkasan restock berisi jumlah
+rekomendasi dan hingga 100 entri bahan, kuantitas, dan satuan. Pada kegagalan,
+ringkasan menyimpan kode error. Isi pertanyaan, snapshot stok, nomor supplier,
+dan draf pesan tidak disimpan dalam log ini.
 
 | Kolom | Tipe Data | Keterangan |
 | :--- | :--- | :--- |
@@ -608,6 +615,7 @@ draf pesan tidak disimpan dalam log ini.
 | `user_id` | `UUID` (FK) | ID pengguna yang memicu request |
 | `endpoint` | `VARCHAR(50)` | `/v1/chat` atau `/v1/restock/advice` |
 | `input_summary` | `TEXT` | Panjang teks chat dalam karakter atau jumlah bahan yang dikirim |
+| `output_summary` | `JSONB` | Cuplikan jawaban chat, ringkasan kuantitas restock, atau kode kegagalan. Log sebelum migrasi memiliki nilai `null`. |
 | `detected_intent` | `VARCHAR(50)` | Label intent (`cek_stok`, `di_luar_konteks`, dll.) atau `null` |
 | `confidence` | `FLOAT` | Skor kepercayaan model NLP (`0.0`–`1.0`) |
 | `model_version` | `VARCHAR(50)` | Versi model yang merespons (`tfidf-logreg-v1.0` / `gemini-2.5-flash`) |
