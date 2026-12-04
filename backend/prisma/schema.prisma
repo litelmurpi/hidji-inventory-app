@@ -180,6 +180,7 @@ model InferenceLog {
   userId         String   @map("user_id") @db.Uuid
   endpoint       String   @db.VarChar(50)
   inputSummary   String   @map("input_summary")
+  outputSummary  Json?    @map("output_summary")
   detectedIntent String?  @map("detected_intent") @db.VarChar(50)
   confidence     Float?
   modelVersion   String?  @map("model_version") @db.VarChar(50)

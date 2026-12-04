@@ -1,3 +1,5 @@
+import { schemas, validateBody } from './request-validation.js';
+
 const jakartaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' });
 const unavailable = {
   status: 503,
@@ -47,6 +49,23 @@ export async function requestAI(aiService, endpoint, payload, timeoutMs = 10_000
   }
 }
 
+function summarizeOutput(endpoint, result, failure, payload) {
+  if (failure) return { error_code: failure.code };
+  if (endpoint === '/v1/chat') {
+    return { answer_excerpt: [...result.answer].slice(0, 500).join('') };
+  }
+
+  const units = new Map(payload.items.map(({ id, unit }) => [id, unit]));
+  const recommended = result.items.filter(({ id, recommended_qty }) =>
+    units.has(id) && Number.isSafeInteger(recommended_qty) && recommended_qty > 0);
+  return {
+    recommended_item_count: recommended.length,
+    items: recommended.slice(0, 100).map(({ id, recommended_qty }) => ({
+      id, recommended_qty, unit: units.get(id),
+    })),
+  };
+}
+
 export function registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService, readForecast }) {
   async function loadStock() {
     const rows = await db.material.findMany({ orderBy: { id: 'asc' } });
@@ -61,6 +80,7 @@ export function registerAIRoutes(app, { db, requireGM, json, sendError, material
         userId: res.locals.actorId,
         endpoint,
         inputSummary,
+        outputSummary: summarizeOutput(endpoint, result, failure, payload),
         detectedIntent: result?.intent ?? null,
         confidence: result?.confidence ?? null,
         modelVersion: result?.model_version ?? null,
@@ -80,12 +100,10 @@ export function registerAIRoutes(app, { db, requireGM, json, sendError, material
     return res.json(result);
   }
 
-  app.post('/api/v1/assistant/chat', requireGM, json, async (req, res) => {
-    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+  app.post('/api/v1/assistant/chat', requireGM, json,
+    validateBody(schemas.chat, sendError, 'Isi pertanyaan dengan 1 sampai 1.000 karakter.'), async (req, res) => {
+    const text = req.body.text.trim();
     const length = [...text].length;
-    if (!length || length > 1000) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Isi pertanyaan dengan 1 sampai 1.000 karakter.');
-    }
 
     const stock = await loadStock();
     const snapshot = stock.map(({ id, name, unit, current_stock, minimum_stock, status }) => ({

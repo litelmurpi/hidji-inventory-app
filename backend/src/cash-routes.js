@@ -1,8 +1,8 @@
+import { schemas, validateBody } from './request-validation.js';
 import { tomorrowInJakarta, validForecastDate } from './forecast.js';
 
 const withdrawalPath = '/api/v1/cash/withdrawals';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const maxAmount = 2_147_483_647;
 const jakartaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' });
 
 async function readLedger(db, start, end) {
@@ -124,14 +124,9 @@ export function registerCashRoutes(app, { db, requireGM, json, sendError, materi
     return res.json({ status: 'success', data, next_cursor: rows.length > limit ? data.at(-1).id : null });
   });
 
-  app.post(withdrawalPath, requireGM, json, async (req, res) => {
-    const body = req.body ?? {};
-    const { client_request_id, amount } = body;
-    if (typeof client_request_id !== 'string' || !uuid.test(client_request_id) ||
-        !Number.isInteger(amount) || amount <= 0 || amount > maxAmount ||
-        Object.keys(body).some((key) => !['client_request_id', 'amount'].includes(key))) {
-      return sendError(res, 422, 'VALIDATION_ERROR', 'Masukkan nominal rupiah yang valid.');
-    }
+  app.post(withdrawalPath, requireGM, json,
+    validateBody(schemas.withdrawal, sendError, 'Masukkan nominal rupiah yang valid.'), async (req, res) => {
+    const { client_request_id, amount } = req.body;
     const key = { actorId: res.locals.actorId, clientRequestId: client_request_id.toLowerCase() };
     const result = await recordWithdrawal(db, key, amount);
     if (result.status === 409) {

@@ -1,7 +1,5 @@
-const codePattern = /^[A-Z][A-Z0-9_-]{0,31}$/;
-const isCode = (value) => typeof value === 'string' && codePattern.test(value);
-const validPrice = (value) => Number.isInteger(value) && value > 0 && value <= 2_147_483_647;
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+import { schemas, variantUpdate, validationError } from './request-validation.js';
+
 const details = { variants: { include: { recipe: { orderBy: { materialId: 'asc' } } }, orderBy: { code: 'asc' } } };
 
 function variantData(variant, includeRecipe) {
@@ -25,29 +23,12 @@ function menuData(menu, includeRecipe) {
   };
 }
 
-export function registerMenuRoutes(app, { db, requireGM, requireReader, json, sendError, hasText, validQuantity }) {
+export function registerMenuRoutes(app, { db, requireGM, requireReader, json, sendError }) {
   const path = '/api/v1/menus';
   const invalid = (res) => sendError(res, 422, 'VALIDATION_ERROR', 'Data menu, varian, atau resep tidak valid.');
 
   function variantFields(body, isNew) {
-    if (!isObject(body)) return null;
     const { code, label, price, active, recipe, recipe_verified } = body;
-    const allowed = ['label', 'price', 'active', 'recipe', 'recipe_verified'];
-    if (isNew) allowed.push('code');
-    if (
-      !Object.keys(body).length || Object.keys(body).some((key) => !allowed.includes(key)) ||
-      (isNew && (!isCode(code) || !hasText(label) || !validPrice(price))) ||
-      (label !== undefined && !hasText(label)) ||
-      (price !== undefined && !validPrice(price)) ||
-      (active !== undefined && typeof active !== 'boolean') ||
-      (recipe_verified !== undefined &&
-        (typeof recipe_verified !== 'boolean' || !Array.isArray(recipe) || (recipe_verified && !recipe.length))) ||
-      (recipe !== undefined && (!Array.isArray(recipe) || recipe.length > 100 ||
-        recipe.some((item) => !isObject(item) || !isCode(item.material_id) ||
-          !validQuantity(item.quantity) || item.quantity === 0) ||
-        new Set(recipe.map((item) => item.material_id)).size !== recipe.length))
-    ) return null;
-
     const data = {};
     if (isNew) data.code = code;
     if (label !== undefined) data.label = label.trim();
@@ -80,12 +61,10 @@ export function registerMenuRoutes(app, { db, requireGM, requireReader, json, se
   });
 
   app.post(path, requireGM, json, async (req, res) => {
-    const { id, name, category, variants } = req.body ?? {};
-    if (!isCode(id) || !hasText(name) || !hasText(category) ||
-        !Array.isArray(variants) || !variants.length || variants.length > 24) return invalid(res);
+    if (validationError(schemas.menuCreate, req.body ?? {})) return invalid(res);
+    const { id, name, category, variants } = req.body;
     const entries = variants.map((variant) => variantFields(variant, true));
-    if (entries.some((entry) => !entry) || new Set(entries.map(({ code }) => code)).size !== entries.length ||
-        !(await validRecipes(entries))) return invalid(res);
+    if (!(await validRecipes(entries))) return invalid(res);
     try {
       const row = await db.menu.create({
         data: { id, name: name.trim(), category: category.trim(), variants: { create: entries } },
@@ -99,12 +78,8 @@ export function registerMenuRoutes(app, { db, requireGM, requireReader, json, se
   });
 
   app.patch(path + '/:id', requireGM, json, async (req, res) => {
-    const body = req.body ?? {};
-    const { name, category, active } = body;
-    if (!isObject(body) || !Object.keys(body).length ||
-        Object.keys(body).some((key) => !['name', 'category', 'active'].includes(key)) ||
-        (name !== undefined && !hasText(name)) || (category !== undefined && !hasText(category)) ||
-        (active !== undefined && typeof active !== 'boolean')) return invalid(res);
+    if (validationError(schemas.menuUpdate, req.body ?? {})) return invalid(res);
+    const { name, category, active } = req.body;
     try {
       const row = await db.menu.update({
         where: { id: req.params.id }, data: { name: name?.trim(), category: category?.trim(), active },
@@ -118,8 +93,9 @@ export function registerMenuRoutes(app, { db, requireGM, requireReader, json, se
   });
 
   app.patch(path + '/:id/variants/:code', requireGM, json, async (req, res) => {
+    if (validationError(variantUpdate, req.body ?? {})) return invalid(res);
     const data = variantFields(req.body, false);
-    if (!data || !(await validRecipes([data]))) return invalid(res);
+    if (!(await validRecipes([data]))) return invalid(res);
     const { recipe, ...fields } = data;
     const key = { menuId: req.params.id, code: req.params.code };
     const where = { menuId_code: key };
