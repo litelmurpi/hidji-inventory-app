@@ -114,12 +114,15 @@ def test_restock_advice_gemini_timeout_falls_back(monkeypatch):
     monkeypatch.setattr(settings, "llm_timeout_seconds", 0.05)
 
     def _slow_gemini(_prompt: str) -> dict:
-        time.sleep(0.2)
+        time.sleep(0.3)
         return {"summary": "late", "drafts": {}}
 
     monkeypatch.setattr(gemini_drafter, "_call_gemini_json", _slow_gemini)
+    start = time.monotonic()
     res = client.post("/v1/restock/advice", json=_single_item_payload())
+    elapsed = time.monotonic() - start
     assert res.status_code == 200
+    assert elapsed < 0.25
     body = res.json()
     assert body["fallback_used"] is True
     assert body["fallback_reason"] == "llm_timeout"
@@ -250,3 +253,87 @@ def test_restock_advice_validation_error_and_internal_auth(monkeypatch):
         headers={"X-Internal-Key": "secret-internal-key"},
     )
     assert res_ok.status_code == 200
+
+
+def test_restock_advice_numeric_guardrail_regressions(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    # 1) Supplier A8 with recommended_qty=8, but draft omits quantity 8 -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok Susu UHT 8 liter.",
+            "drafts": {"SUPP-01": "Halo Supplier A8, pesan Susu UHT."},
+        },
+    )
+    res_omitted = client.post(
+        "/v1/restock/advice",
+        json=_single_item_payload(supplier_name="Supplier A8"),
+    )
+    assert res_omitted.status_code == 200
+    assert res_omitted.json()["fallback_used"] is True
+    assert res_omitted.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # 2) Wrong decimal quantities ('8,5 liter' with name 'Susu UHT 5', and '8.8 liter') -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok Susu UHT 5 sebanyak 8 liter.",
+            "drafts": {"SUPP-01": "Halo, pesan Susu UHT 5 sebanyak 8,5 liter."},
+        },
+    )
+    res_comma_dec = client.post(
+        "/v1/restock/advice",
+        json=_single_item_payload(name="Susu UHT 5"),
+    )
+    assert res_comma_dec.status_code == 200
+    assert res_comma_dec.json()["fallback_used"] is True
+    assert res_comma_dec.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok Susu UHT sebanyak 8 liter.",
+            "drafts": {"SUPP-01": "Halo, pesan Susu UHT sebanyak 8.8 liter."},
+        },
+    )
+    res_dot_dec = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_dot_dec.status_code == 200
+    assert res_dot_dec.json()["fallback_used"] is True
+    assert res_dot_dec.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # 3) Supplier name contains '250000' but draft adds 'harga Rp250000' -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok Susu UHT sebanyak 8 liter.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier 250000, pesan Susu UHT 8 liter harga Rp250000."
+            },
+        },
+    )
+    res_dup_num = client.post(
+        "/v1/restock/advice",
+        json=_single_item_payload(supplier_name="Supplier 250000"),
+    )
+    assert res_dup_num.status_code == 200
+    assert res_dup_num.json()["fallback_used"] is True
+    assert res_dup_num.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # 4) Summary hallucinates numbers even when draft is valid -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT 999 liter, biaya Rp250000.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_bad_summary = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_bad_summary.status_code == 200
+    assert res_bad_summary.json()["fallback_used"] is True
+    assert res_bad_summary.json()["fallback_reason"] == "numeric_guardrail_triggered"
