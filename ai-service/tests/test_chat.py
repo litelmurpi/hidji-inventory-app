@@ -1,5 +1,11 @@
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from fastapi.testclient import TestClient
+from app.config import settings
 from app.main import app
+from app.routers import chat as chat_router
+from app.schemas import IntentResponse, IntentScore
+from app.services import rag_chat
+from app.services.intent_baseline import get_active_intent_model_version
 
 client = TestClient(app)
 
@@ -60,3 +66,89 @@ def test_chat_rejects_twelve_out_of_context_questions():
         assert body["intent"] == "di_luar_konteks", f"Wrong intent for '{question}': {body['intent']}"
         assert body["actions"] == [], f"Unexpected actions for: {question}"
         assert "Hidji Coffee & Matcha" in body["answer"], f"Unexpected answer for: {question}"
+
+
+def test_chat_reports_active_intent_model_version():
+    expected_version = get_active_intent_model_version()
+    assert expected_version == "tfidf-logreg-v1.1"
+    res = client.post("/v1/chat", json={"text": "kalau sirup karamel habis, menu apa yang kena?"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["model_version"] == expected_version
+
+
+def test_chat_rag_retrieval_for_sop_and_kb_parameters():
+    res_pink = client.post("/v1/chat", json={"text": "perisa pink matcha pakai sirup apa?"})
+    assert res_pink.status_code == 200
+    body_pink = res_pink.json()
+    assert body_pink["intent"] == "tanya_resep_sop"
+    assert len(body_pink["sources"]) > 0
+    assert any(src.startswith("SOP:") for src in body_pink["sources"])
+    assert "strawberry" in body_pink["answer"].lower()
+
+    res_addon = client.post("/v1/chat", json={"text": "add-on apa saja yang dipakai pelanggan?"})
+    assert res_addon.status_code == 200
+    body_addon = res_addon.json()
+    assert body_addon["intent"] == "tanya_resep_sop"
+    assert len(body_addon["sources"]) > 0
+    assert "oat milk" in body_addon["answer"].lower()
+
+
+def test_chat_rag_fallback_when_gemini_errors_or_times_out(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-test-key-for-fallback")
+
+    def _raise_error(_prompt: str) -> str:
+        raise RuntimeError("429 quota exceeded")
+
+    monkeypatch.setattr(rag_chat, "_call_gemini_text", _raise_error)
+    res_err = client.post("/v1/chat", json={"text": "perisa pink matcha pakai sirup apa?"})
+    assert res_err.status_code == 200
+    body_err = res_err.json()
+    assert body_err["fallback_used"] is True
+    assert "strawberry" in body_err["answer"].lower()
+    assert len(body_err["sources"]) > 0
+
+    def _raise_timeout(_prompt: str) -> str:
+        raise FuturesTimeoutError("simulated timeout")
+
+    monkeypatch.setattr(rag_chat, "_call_gemini_text", _raise_timeout)
+    res_timeout = client.post("/v1/chat", json={"text": "add-on apa saja yang dipakai pelanggan?"})
+    assert res_timeout.status_code == 200
+    body_timeout = res_timeout.json()
+    assert body_timeout["fallback_used"] is True
+    assert "oat milk" in body_timeout["answer"].lower()
+    assert len(body_timeout["sources"]) > 0
+
+
+def test_chat_needs_clarification_returns_polite_prompt(monkeypatch):
+    def _low_conf_classify(text: str, top_k: int = 3) -> IntentResponse:
+        return IntentResponse(
+            intent="cek_stok",
+            confidence=0.38,
+            needs_clarification=True,
+            normalized_text=text.lower(),
+            entities=[],
+            top_k=[
+                IntentScore(intent="cek_stok", confidence=0.38),
+                IntentScore(intent="tanya_resep_sop", confidence=0.32),
+                IntentScore(intent="minta_rekomendasi", confidence=0.30),
+            ],
+            model_version="tfidf-logreg-v1.1",
+            latency_ms=1.0,
+        )
+
+    monkeypatch.setattr(chat_router, "classify_intent", _low_conf_classify)
+    res = client.post("/v1/chat", json={"text": "gimana ya ini bahan"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["confidence"] < 0.50
+    assert body["sources"] == []
+    assert body["actions"] == []
+    assert body["model_version"] == get_active_intent_model_version()
+    answer_lower = body["answer"].lower()
+    assert "perjelas" in answer_lower
+    assert "stok" in answer_lower
+    assert "restock" in answer_lower
+    assert "supplier" in answer_lower
+    assert "resep" in answer_lower or "sop" in answer_lower
+    assert "kendala" in answer_lower

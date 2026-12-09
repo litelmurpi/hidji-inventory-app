@@ -2,6 +2,7 @@ import json
 import re
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from app.config import settings
+from app.prompts.templates import build_restock_advice_prompt
 from app.schemas import RestockItemAdvice, RestockItemInput, WhatsAppDraft
 from app.services.fallback_drafter import (
     build_fallback_drafts,
@@ -60,13 +61,7 @@ def generate_summary_and_drafts(
             for sid, data in grouped.items()
         ]
     }
-    prompt = (
-        "Anda adalah asisten operasional Hidji Coffee & Matcha (Farmasi UGM). "
-        "Buat ringkasan singkat restok (key 'summary') dan draf pesan WhatsApp sopan per supplier "
-        "(key 'drafts': map supplier_id -> string pesan). "
-        "ATURAN KERAS: Jangan mengubah angka recommended_qty yang diberikan. "
-        f"Data pesanan: {json.dumps(prompt_payload, ensure_ascii=False)}"
-    )
+    prompt = build_restock_advice_prompt(prompt_payload)
 
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
