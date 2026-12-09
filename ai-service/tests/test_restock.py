@@ -397,3 +397,90 @@ def test_restock_advice_summary_and_currency_guardrail_regressions(monkeypatch):
     assert res_valid.status_code == 200
     assert res_valid.json()["fallback_used"] is False
     assert res_valid.json()["fallback_reason"] is None
+
+
+def test_restock_advice_item_qty_binding_and_summary_count(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    # 1) Wrong item count in summary even when number equals recommended_qty (8) -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Terdapat 8 bahan yang perlu dipesan.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_bad_count = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_bad_count.status_code == 200
+    assert res_bad_count.json()["fallback_used"] is True
+    assert res_bad_count.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # 2) Two items on same supplier: Susu UHT (qty=8) and Sirup Karamel (qty=4)
+    two_items_payload = {
+        "date": "2026-11-23",
+        "items": [
+            _single_item_payload(supplier_name="Supplier A")["items"][0],
+            {
+                "id": "KOP15",
+                "name": "Sirup Karamel",
+                "unit": "botol",
+                "current_stock": 0.0,
+                "minimum_stock": 2.0,
+                "forecast_next_day": 2.0,
+                "lead_time_days": 1,
+                "pack_size": 1,
+                "supplier_id": "SUPP-01",
+                "supplier_name": "Supplier A",
+                "supplier_phone": "6281234567890",
+            },
+        ],
+    }
+
+    # Swapped quantities in draft -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT 8 liter dan Sirup Karamel 4 botol.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A, pesan Susu UHT 4 liter dan Sirup Karamel 8 botol."
+            },
+        },
+    )
+    res_swapped_draft = client.post("/v1/restock/advice", json=two_items_payload)
+    assert res_swapped_draft.status_code == 200
+    assert res_swapped_draft.json()["fallback_used"] is True
+    assert res_swapped_draft.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # Swapped quantities in summary even with valid draft -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT 4 liter dan Sirup Karamel 8 botol.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A, pesan Susu UHT 8 liter dan Sirup Karamel 4 botol."
+            },
+        },
+    )
+    res_swapped_summary = client.post("/v1/restock/advice", json=two_items_payload)
+    assert res_swapped_summary.status_code == 200
+    assert res_swapped_summary.json()["fallback_used"] is True
+    assert res_swapped_summary.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # Correctly bound quantities in both summary and draft -> allowed
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Perlu restock 2 bahan ke 1 supplier: Susu UHT 8 liter dan Sirup Karamel 4 botol.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A, pesan Susu UHT 8 liter dan Sirup Karamel 4 botol."
+            },
+        },
+    )
+    res_valid_two = client.post("/v1/restock/advice", json=two_items_payload)
+    assert res_valid_two.status_code == 200
+    assert res_valid_two.json()["fallback_used"] is False
+    assert res_valid_two.json()["fallback_reason"] is None
