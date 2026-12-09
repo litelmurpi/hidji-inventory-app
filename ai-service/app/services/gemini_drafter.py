@@ -27,13 +27,25 @@ def _extract_numbers(text: str) -> list[str]:
     return re.findall(r"\d+(?:[.,]\d+)*", text)
 
 
+_CURRENCY_PATTERNS = (
+    re.compile(r"\b(?:rp\.?|idr)\s*\d", re.IGNORECASE),
+    re.compile(r"\d\s*(?:rupiah|rb|ribu|jt|juta)\b", re.IGNORECASE),
+)
+
+
+def _has_currency_pattern(cleaned_text: str) -> bool:
+    return any(pattern.search(cleaned_text) for pattern in _CURRENCY_PATTERNS)
+
+
 def _passes_numeric_guardrail(
     text: str,
     expected_quantities: list[int],
     literal_names: list[str] | None = None,
 ) -> bool:
-    """Verify every server-computed recommended_qty appears verbatim and no foreign numbers exist."""
+    """Verify every server-computed recommended_qty appears verbatim and no foreign/currency numbers exist."""
     cleaned = _strip_literal_names(text, literal_names)
+    if _has_currency_pattern(cleaned):
+        return False
     numbers_in_text = set(_extract_numbers(cleaned))
     expected_strs = {str(qty) for qty in expected_quantities}
     return numbers_in_text == expected_strs
@@ -41,13 +53,27 @@ def _passes_numeric_guardrail(
 
 def _passes_summary_guardrail(
     summary: str,
-    allowed_numbers: set[str],
+    expected_quantities: set[str],
+    item_count: int,
+    supplier_count: int,
     literal_names: list[str] | None = None,
 ) -> bool:
-    """Verify summary does not contain hallucinated numbers outside allowed quantities/counts."""
+    """Verify summary has no currency patterns and only allowed quantities or contextual counts."""
     cleaned = _strip_literal_names(summary, literal_names)
-    numbers_in_summary = set(_extract_numbers(cleaned))
-    return numbers_in_summary.issubset(allowed_numbers)
+    if _has_currency_pattern(cleaned):
+        return False
+
+    for match in re.finditer(r"(\d+(?:[.,]\d+)*)(?:\s+([a-zA-Z]+))?", cleaned):
+        num_str = match.group(1)
+        next_word = (match.group(2) or "").lower()
+        if next_word in {"bahan", "item"} and num_str == str(item_count):
+            continue
+        if next_word == "supplier" and num_str == str(supplier_count):
+            continue
+        if num_str not in expected_quantities:
+            return False
+
+    return True
 
 
 def _call_gemini_json(prompt: str) -> dict:
@@ -135,14 +161,16 @@ def generate_summary_and_drafts(
         *(data["supplier_name"] for data in grouped.values()),
         *(it.name for it in order_items),
     ]
-    allowed_summary_numbers = {
-        *(str(it.recommended_qty) for it in order_items),
-        str(len(order_items)),
-        str(len(grouped)),
-    }
+    expected_summary_quantities = {str(it.recommended_qty) for it in order_items}
 
     summary = str(parsed.get("summary", "")).strip() or build_fallback_summary(advices)
-    if not _passes_summary_guardrail(summary, allowed_summary_numbers, all_literal_names):
+    if not _passes_summary_guardrail(
+        summary,
+        expected_summary_quantities,
+        item_count=len(order_items),
+        supplier_count=len(grouped),
+        literal_names=all_literal_names,
+    ):
         return (
             build_fallback_summary(advices),
             build_fallback_drafts(inputs, advices),

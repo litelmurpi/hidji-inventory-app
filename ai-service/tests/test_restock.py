@@ -337,3 +337,63 @@ def test_restock_advice_numeric_guardrail_regressions(monkeypatch):
     assert res_bad_summary.status_code == 200
     assert res_bad_summary.json()["fallback_used"] is True
     assert res_bad_summary.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+
+def test_restock_advice_summary_and_currency_guardrail_regressions(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    # a) 1 item (recommended_qty=8), 1 supplier: summary says "1 liter" -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT sebanyak 1 liter.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_wrong_unit_qty = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_wrong_unit_qty.status_code == 200
+    assert res_wrong_unit_qty.json()["fallback_used"] is True
+    assert res_wrong_unit_qty.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # b) Summary uses currency prefix with allowed digit ("Rp8") -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT 8 liter dengan harga Rp8.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_summary_currency = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_summary_currency.status_code == 200
+    assert res_summary_currency.json()["fallback_used"] is True
+    assert res_summary_currency.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # c) Draft uses currency prefix with allowed digit ("Rp8") -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Perlu restock 1 bahan ke 1 supplier: Susu UHT 8 liter.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter, total Rp8."},
+        },
+    )
+    res_draft_currency = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_draft_currency.status_code == 200
+    assert res_draft_currency.json()["fallback_used"] is True
+    assert res_draft_currency.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # d) Summary with contextual counts ("1 bahan", "1 supplier") and qty 8 -> allowed
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Perlu restock 1 bahan ke 1 supplier: Susu UHT 8 liter.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_valid = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_valid.status_code == 200
+    assert res_valid.json()["fallback_used"] is False
+    assert res_valid.json()["fallback_reason"] is None
