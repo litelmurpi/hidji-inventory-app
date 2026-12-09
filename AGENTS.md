@@ -4,6 +4,7 @@ Aturan bersama untuk seluruh agen AI (`kiro-cli`, `agy`, `codex`) dan anggota ti
 
 ## 1. Konteks Proyek & Batasan Inti
 - **Single Source of Truth (SSOT) Konteks & Progres:** Jika butuh konteks lengkap bisnis UMKM Hidji Coffee & Matcha, timeline, pembagian tim (Matchamind `A26-CS111`), atau riwayat keputusan arsitektur, baca `/home/azfa/web_projects/asah/capstone_project/CAPSTONE_CONTEXT_PROGRESS.md`.
+- **Dokumen Project Plan Resmi (Acuan Scope & UAT):** `/home/azfa/web_projects/asah/capstone_project/submissions/[Asah 2026] Project Plan -A26-CS111 fix.docx`.
 - **Fokus Teknis Next-Gen AI Saat Ini:** Model intent `tfidf-logreg-v1.1` (threshold `0.50`) sudah terlatih; prioritas berikutnya adalah implementasi **RAG ringan** (`hidji_knowledge_base.json`) di `/v1/chat`, adopsi bundle DS v2 (`Random Forest`) bila diperlukan, deploy publik `ai-service/`, dan integrasi end-to-end dengan Backend Express.
 - **API Contract v1.0 (`docs/api-contract.md`):** Bersifat **beku**. Jangan mengubah endpoint, nama field JSON request/response, atau kode error tanpa persetujuan Planner & tim Full-Stack.
 - **Privasi Data UMKM:** Jangan pernah memasukkan data keuangan sensitif (omzet, HPP, rekening, nomor HP/kontak pribadi, `.env`, API key) ke kode atau commit.
