@@ -35,7 +35,7 @@ _SPECIFIC_TOPIC_KEYWORDS = {
     "membersihkan", "bersihkan", "cuci", "mencuci", "sterilisasi", "sanitasi",
     "kalibrasi", "maintenance", "perawatan", "servis",
     "garansi", "supplier", "vendor", "distributor",
-    "seragam", "shift", "absensi", "lembur", "cuti",
+    "seragam", "absensi", "lembur", "cuti", "istirahat",
 }
 
 
@@ -43,8 +43,7 @@ _OPERATIONAL_SYNONYMS: dict[str, set[str]] = {
     "buka": {"operasional", "jadwal", "buka"},
     "tutup": {"operasional", "closing", "tutup"},
     "operasional": {"buka", "tutup", "jadwal", "operasional"},
-    "closing": {"tutup", "shift", "closing"},
-    "shift": {"closing", "shift"},
+    "closing": {"tutup", "closing"},
 }
 
 
@@ -101,9 +100,6 @@ def _is_relevant_to_question(
     for tok in meaningful_tokens:
         if tok in _SPECIFIC_TOPIC_KEYWORDS and tok not in expanded_doc_tokens:
             return False
-
-    if top_score >= 0.25:
-        return True
 
     overlap_count = sum(1 for tok in meaningful_tokens if tok in expanded_doc_tokens)
     if overlap_count == 0:

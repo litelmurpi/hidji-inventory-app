@@ -198,3 +198,18 @@ def test_chat_rag_local_fallback_answers_operational_sop_questions(monkeypatch):
     assert "16.40" in body_closing["answer"]
     assert "closing" in body_closing["answer"].lower()
     assert "SOP:jadwal_closing" in body_closing["sources"]
+
+
+def test_chat_rag_local_fallback_rejects_unbacked_operational_sop_questions(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+
+    for question in (
+        "bagaimana SOP jam istirahat?",
+        "bagaimana SOP pergantian shift barista?",
+    ):
+        res = client.post("/v1/chat", json={"text": question})
+        assert res.status_code == 200, f"Failed status for: {question}"
+        body = res.json()
+        assert body["fallback_used"] is True
+        assert "belum tersedia" in body["answer"].lower(), f"Expected no-match for: {question}"
+
