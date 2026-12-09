@@ -1,5 +1,8 @@
+import time
 from fastapi.testclient import TestClient
+from app.config import settings
 from app.main import app
+from app.services import gemini_drafter
 
 client = TestClient(app)
 
@@ -50,3 +53,200 @@ def test_restock_advice_deterministic_and_local_fallback():
     assert len(body["drafts"]) == 2
     assert body["drafts"][0]["wa_link"].startswith("https://wa.me/")
     assert body["fallback_used"] is True
+
+
+def _single_item_payload(
+    *,
+    item_id: str = "KOP03",
+    name: str = "Susu UHT",
+    unit: str = "liter",
+    current_stock: float = 1.5,
+    minimum_stock: float = 3.0,
+    forecast_next_day: float = 4.5,
+    supplier_id: str = "SUPP-01",
+    supplier_name: str = "Supplier Susu Diamond",
+) -> dict:
+    return {
+        "date": "2026-11-23",
+        "items": [
+            {
+                "id": item_id,
+                "name": name,
+                "unit": unit,
+                "current_stock": current_stock,
+                "minimum_stock": minimum_stock,
+                "forecast_next_day": forecast_next_day,
+                "lead_time_days": 1,
+                "pack_size": 1,
+                "supplier_id": supplier_id,
+                "supplier_name": supplier_name,
+                "supplier_phone": "6281234567890",
+            }
+        ],
+    }
+
+
+def test_restock_advice_gemini_success(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    def _mock_gemini(_prompt: str) -> dict:
+        return {
+            "summary": "Perlu restok Susu UHT sebanyak 8 liter segera.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier Susu Diamond, mohon kirim Susu UHT sebanyak 8 liter. Terima kasih!"
+            },
+        }
+
+    monkeypatch.setattr(gemini_drafter, "_call_gemini_json", _mock_gemini)
+    res = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res.status_code == 200
+    body = res.json()
+    assert body["fallback_used"] is False
+    assert body["fallback_reason"] is None
+    assert body["model_version"] == settings.gemini_model
+    assert len(body["drafts"]) == 1
+    assert "8 liter" in body["drafts"][0]["message"]
+    assert body["drafts"][0]["wa_link"].startswith("https://wa.me/6281234567890?text=")
+
+
+def test_restock_advice_gemini_timeout_falls_back(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+    monkeypatch.setattr(settings, "llm_timeout_seconds", 0.05)
+
+    def _slow_gemini(_prompt: str) -> dict:
+        time.sleep(0.2)
+        return {"summary": "late", "drafts": {}}
+
+    monkeypatch.setattr(gemini_drafter, "_call_gemini_json", _slow_gemini)
+    res = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res.status_code == 200
+    body = res.json()
+    assert body["fallback_used"] is True
+    assert body["fallback_reason"] == "llm_timeout"
+    assert body["model_version"] == "local-template-v1.0"
+    assert len(body["drafts"]) == 1
+
+
+def test_restock_advice_gemini_quota_exceeded_falls_back(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    for err_msg in ("429 Too Many Requests", "RESOURCE_EXHAUSTED: quota exceeded"):
+        def _raise_quota(_prompt: str, msg: str = err_msg) -> dict:
+            raise RuntimeError(msg)
+
+        monkeypatch.setattr(gemini_drafter, "_call_gemini_json", _raise_quota)
+        res = client.post("/v1/restock/advice", json=_single_item_payload())
+        assert res.status_code == 200
+        body = res.json()
+        assert body["fallback_used"] is True
+        assert body["fallback_reason"] == "llm_quota_exceeded"
+        assert body["model_version"] == "local-template-v1.0"
+
+
+def test_restock_advice_numeric_guardrail(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    # (a) LLM alters recommended_qty (8 -> 10)
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok",
+            "drafts": {"SUPP-01": "Halo, pesan Susu UHT sebanyak 10 liter ya."},
+        },
+    )
+    res_altered = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_altered.status_code == 200
+    assert res_altered.json()["fallback_used"] is True
+    assert res_altered.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # (b) LLM injects foreign price/number (250000)
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok",
+            "drafts": {"SUPP-01": "Halo, pesan Susu UHT 8 liter total harga Rp 250000."},
+        },
+    )
+    res_foreign = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_foreign.status_code == 200
+    assert res_foreign.json()["fallback_used"] is True
+    assert res_foreign.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # (c) Item/supplier name contains numbers ('Plastik takeaway 2 cup', 'Supplier A3') with qty=5 -> allowed
+    # max(2*2, 3*(1+1)) - 1 = 6 - 1 = 5
+    payload_with_nums = _single_item_payload(
+        item_id="BAR14",
+        name="Plastik takeaway 2 cup",
+        unit="pack",
+        current_stock=1.0,
+        minimum_stock=2.0,
+        forecast_next_day=3.0,
+        supplier_name="Supplier A3",
+    )
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Restok plastik takeaway.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A3, pesan Plastik takeaway 2 cup sebanyak 5 pack."
+            },
+        },
+    )
+    res_allowed = client.post("/v1/restock/advice", json=payload_with_nums)
+    assert res_allowed.status_code == 200
+    body_allowed = res_allowed.json()
+    assert body_allowed["fallback_used"] is False
+    assert body_allowed["fallback_reason"] is None
+
+
+def test_restock_advice_malformed_gemini_response_falls_back(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "fake-gemini-key")
+
+    for bad_response in (["not", "a", "dict"], {"summary": "ok", "drafts": ["bad"]}):
+        monkeypatch.setattr(gemini_drafter, "_call_gemini_json", lambda _p, r=bad_response: r)
+        res = client.post("/v1/restock/advice", json=_single_item_payload())
+        assert res.status_code == 200
+        body = res.json()
+        assert body["fallback_used"] is True
+        assert body["fallback_reason"] == "llm_error"
+        assert body["model_version"] == "local-template-v1.0"
+
+
+def test_restock_advice_validation_error_and_internal_auth(monkeypatch):
+    # 422 on empty items
+    res_empty = client.post("/v1/restock/advice", json={"date": "2026-11-23", "items": []})
+    assert res_empty.status_code == 422
+    body_empty = res_empty.json()
+    assert body_empty["status"] == "error"
+    assert body_empty["error"]["code"] == "VALIDATION_ERROR"
+
+    # 422 on negative current_stock
+    res_neg = client.post("/v1/restock/advice", json=_single_item_payload(current_stock=-1.0))
+    assert res_neg.status_code == 422
+    assert res_neg.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    # 401 when ai_service_internal_key is set and header is missing/wrong; 200 when valid
+    monkeypatch.setattr(settings, "ai_service_internal_key", "secret-internal-key")
+    payload = _single_item_payload()
+
+    res_missing = client.post("/v1/restock/advice", json=payload)
+    assert res_missing.status_code == 401
+    assert res_missing.json()["error"]["code"] == "UNAUTHORIZED"
+
+    res_wrong = client.post(
+        "/v1/restock/advice",
+        json=payload,
+        headers={"X-Internal-Key": "wrong-key"},
+    )
+    assert res_wrong.status_code == 401
+    assert res_wrong.json()["error"]["code"] == "UNAUTHORIZED"
+
+    res_ok = client.post(
+        "/v1/restock/advice",
+        json=payload,
+        headers={"X-Internal-Key": "secret-internal-key"},
+    )
+    assert res_ok.status_code == 200
