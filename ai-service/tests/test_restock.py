@@ -484,3 +484,49 @@ def test_restock_advice_item_qty_binding_and_summary_count(monkeypatch):
     assert res_valid_two.status_code == 200
     assert res_valid_two.json()["fallback_used"] is False
     assert res_valid_two.json()["fallback_reason"] is None
+
+    # Ambiguous shared quantity in summary (Susu UHT has no own qty) -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan Susu UHT dan Sirup Karamel masing-masing sebanyak 4.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A, pesan Susu UHT 8 liter dan Sirup Karamel 4 botol."
+            },
+        },
+    )
+    res_shared_qty = client.post("/v1/restock/advice", json=two_items_payload)
+    assert res_shared_qty.status_code == 200
+    assert res_shared_qty.json()["fallback_used"] is True
+    assert res_shared_qty.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # Quantity number in summary without any item name -> rejected
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Pesan sebanyak 8 liter.",
+            "drafts": {"SUPP-01": "Halo Supplier Susu Diamond, pesan Susu UHT 8 liter."},
+        },
+    )
+    res_orphan_qty = client.post("/v1/restock/advice", json=_single_item_payload())
+    assert res_orphan_qty.status_code == 200
+    assert res_orphan_qty.json()["fallback_used"] is True
+    assert res_orphan_qty.json()["fallback_reason"] == "numeric_guardrail_triggered"
+
+    # Summary with only counts (no quantity numbers) -> allowed
+    monkeypatch.setattr(
+        gemini_drafter,
+        "_call_gemini_json",
+        lambda _p: {
+            "summary": "Perlu restock 2 bahan ke 1 supplier: Susu UHT dan Sirup Karamel.",
+            "drafts": {
+                "SUPP-01": "Halo Supplier A, pesan Susu UHT 8 liter dan Sirup Karamel 4 botol."
+            },
+        },
+    )
+    res_counts_only = client.post("/v1/restock/advice", json=two_items_payload)
+    assert res_counts_only.status_code == 200
+    assert res_counts_only.json()["fallback_used"] is False
+    assert res_counts_only.json()["fallback_reason"] is None

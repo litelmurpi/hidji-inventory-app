@@ -58,6 +58,7 @@ def _verify_item_quantity_bindings(
     items: list[RestockItemAdvice],
     require_all_items: bool,
     supplier_names: list[str] | None = None,
+    require_qty_for_mentioned: bool = False,
 ) -> bool:
     """Verify each mentioned item is bound to its own recommended_qty, not another item's."""
     sorted_items = sorted(
@@ -83,6 +84,8 @@ def _verify_item_quantity_bindings(
         found_indices = {entry[2] for entry in occurrences}
         if len(found_indices) != len(items):
             return False
+    elif require_qty_for_mentioned and not occurrences:
+        return False
 
     for idx, (start, end, _item_idx, item) in enumerate(occurrences):
         prev_end = occurrences[idx - 1][1] if idx > 0 else 0
@@ -98,7 +101,7 @@ def _verify_item_quantity_bindings(
             ignore_count_phrases=not require_all_items,
         )
         expected_set = {str(item.recommended_qty)}
-        if require_all_items:
+        if require_all_items or require_qty_for_mentioned:
             if set(seg_nums) != expected_set:
                 return False
         elif seg_nums and set(seg_nums) != expected_set:
@@ -146,6 +149,7 @@ def _passes_summary_guardrail(
     if _has_currency_pattern(cleaned):
         return False
 
+    has_quantity_number = False
     for match in re.finditer(r"(\d+(?:[.,]\d+)*)(?:\s+([a-zA-Z]+))?", cleaned):
         num_str = match.group(1)
         next_word = (match.group(2) or "").lower()
@@ -156,6 +160,7 @@ def _passes_summary_guardrail(
             if num_str != str(supplier_count):
                 return False
         else:
+            has_quantity_number = True
             if num_str not in expected_quantities:
                 return False
 
@@ -165,6 +170,7 @@ def _passes_summary_guardrail(
             items,
             require_all_items=False,
             supplier_names=supplier_names,
+            require_qty_for_mentioned=has_quantity_number,
         )
 
     return True
