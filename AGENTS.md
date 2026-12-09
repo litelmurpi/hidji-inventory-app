@@ -1,6 +1,6 @@
 # AGENTS.md — Matchamind (`A26-CS111`) Multi-Agent & Cross-Team Rules
 
-Aturan bersama untuk seluruh agen AI (`kiro-cli`, `agy`, `codex`) dan anggota tim (`FS`, `DS`, `AE`) pada repositori `hidji-inventory-app`:
+Aturan bersama untuk seluruh agen AI (`agy`, `codex`) dan anggota tim (`FS`, `DS`, `AE`) pada repositori `hidji-inventory-app`:
 
 ## 1. Konteks Proyek & Batasan Inti
 - **Single Source of Truth (SSOT) Konteks & Progres:** Jika butuh konteks lengkap bisnis UMKM Hidji Coffee & Matcha, timeline, pembagian tim (Matchamind `A26-CS111`), atau riwayat keputusan arsitektur, baca `/home/azfa/web_projects/asah/capstone_project/CAPSTONE_CONTEXT_PROGRESS.md`.
@@ -12,9 +12,9 @@ Aturan bersama untuk seluruh agen AI (`kiro-cli`, `agy`, `codex`) dan anggota ti
 - **Pemisahan Scope:** Aplikasi ini khusus manajemen inventori & rekomendasi restock bahan baku Hidji Coffee & Matcha (bukan kasir POS atau payment gateway).
 
 ## 2. Pembagian Worktree Agen
-- `planner-kiro` (`agent/kiro-planner`): Perencanaan tugas & review spesifikasi.
-- `worker-agy` (`agent/agy-worker`): Implementasi fitur & bugfix `ai-service/`.
-- `tester-codex` (`agent/codex-tester`): Pengujian otomatis (`pytest`) & Cross-Team PR Reviewer.
+- `planner-agy` (`agent/agy-planner`): Perencanaan tugas (Neon High) & review spesifikasi.
+- `worker-agy` (`agent/agy-worker`): Implementasi fitur & bugfix `ai-service/` (Hydrogen Medium/High).
+- `tester-codex` (`agent/codex-tester`): Pengujian otomatis (`pytest`) & Cross-Team PR Reviewer (Codex Sol 6.1 Medium).
 
 ## 3. Checklist PR Reviewer Lintas Tim (Sebelum Merge ke `dev`)
 - **Full-Stack (`frontend/`, `backend/`):**
@@ -30,9 +30,9 @@ Aturan bersama untuk seluruh agen AI (`kiro-cli`, `agy`, `codex`) dan anggota ti
   - Fallback lokal (`fallback_used: true`) berfungsi saat Gemini API tidak tersedia/timeout.
   - Wajib lulus `cd ai-service && .venv/bin/pytest -v` sebelum dinyatakan siap merge.
 
-## 4. Protokol Delegasi Otomatis (Khusus Planner `kiro-cli`)
-Saat user memberi prompt di worktree `planner-kiro`:
-1. Susun rencana singkat berisi file target, langkah kerja, dan bobot task (`medium` untuk rutin/docs/test, `high` untuk fitur kompleks seperti RAG/model adapter), lalu **tunggu persetujuan user** (jangan edit kode langsung di `planner-kiro`).
+## 4. Protokol Delegasi Otomatis (Khusus Planner `agy` di `planner-agy`)
+Saat user memberi prompt di worktree `planner-agy`:
+1. Susun rencana singkat berisi file target, langkah kerja, dan bobot task (`medium` untuk rutin/docs/test, `high` untuk fitur kompleks seperti RAG/model adapter), lalu **tunggu persetujuan user** (jangan edit kode langsung di `planner-agy`).
 2. Begitu user menyetujui rencana, **langsung jalankan perintah delegasi otomatis** via shell:
    ```bash
    python3 /home/azfa/web_projects/asah/capstone_project/scripts/orchestrator/orchestrate.py dispatch --tier <medium|high> "<instruksi tugas lengkap>"
