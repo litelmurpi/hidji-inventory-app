@@ -1,20 +1,101 @@
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import re
 from app.config import settings
 from app.prompts.templates import build_rag_chat_prompt
+from app.services.intent_baseline import normalize_text
 
 
 NO_MATCH_ANSWER = (
-    "Maaf, informasi tersebut belum ditemukan di knowledge base Hidji Coffee & Matcha. "
+    "Maaf, informasi tersebut belum tersedia di knowledge base Hidji Coffee & Matcha. "
     "Silakan sebutkan nama menu, bahan baku, atau topik SOP operasional yang lebih spesifik."
 )
 
+_QUERY_STOPWORDS = {
+    "apa", "apakah", "siapa", "kapan", "dimana", "di", "mana", "kemana", "dari",
+    "bagaimana", "gimana", "berapa", "kenapa", "mengapa", "yang", "dan", "atau",
+    "untuk", "buat", "ke", "pada", "dalam", "dengan", "sesuai", "jika", "kalau",
+    "bila", "saat", "ketika", "ada", "adalah", "itu", "ini", "saja", "aja",
+    "ya", "dong", "nih", "sih", "kah", "nya", "pakai", "memakai", "gunakan",
+    "menggunakan", "dipakai", "digunakan", "hidji", "tolong", "info", "informasi",
+    "tanya", "jelaskan", "sebutkan", "kasih", "tau", "tahu", "tentang", "mengenai",
+    "soal", "terkait", "antara", "paling", "lebih", "selain", "harus", "wajib",
+    "bisa", "boleh", "perlu", "biasa", "sudah", "belum", "akan",
+}
 
-def build_local_rag_answer(retrieved_docs: list[dict], stock_context: str = "") -> str:
+_SPECIFIC_TOPIC_KEYWORDS = {
+    "suhu", "temperatur", "derajat", "celcius", "celsius",
+    "penyimpanan", "menyimpan", "simpan", "kulkas", "chiller", "freezer",
+    "kelembaban", "kelembapan",
+    "harga", "tarif", "biaya", "nominal", "rp", "rupiah", "modal", "hpp",
+    "omzet", "profit", "laba", "gaji", "diskon", "promo",
+    "kalori", "nutrisi", "gizi", "kafein", "alergi",
+    "telepon", "telp", "hp", "whatsapp", "kontak", "email", "rekening",
+    "alamat", "lokasi", "cabang", "outlet", "gudang",
+    "pemilik", "owner", "pendiri", "founder",
+    "membersihkan", "bersihkan", "cuci", "mencuci", "sterilisasi", "sanitasi",
+    "kalibrasi", "maintenance", "perawatan", "servis",
+    "garansi", "supplier", "vendor", "distributor",
+    "seragam", "shift", "absensi", "lembur", "cuti",
+}
+
+
+def _extract_tokens(text: str) -> list[str]:
+    normalized = normalize_text(text)
+    return re.findall(r"[a-z0-9]+", normalized)
+
+
+def _is_relevant_to_question(
+    question: str,
+    normalized_text: str,
+    top_doc: dict,
+) -> bool:
+    """Verify that the top retrieved chunk actually addresses the question's specific topic."""
+    raw_query = (question or normalized_text).strip()
+    if not raw_query:
+        return True
+
+    query_tokens = _extract_tokens(raw_query)
+    meaningful_tokens = [
+        tok for tok in query_tokens if tok not in _QUERY_STOPWORDS and len(tok) > 1
+    ]
+    top_score = float(top_doc.get("score", 0.0))
+    if not meaningful_tokens:
+        return top_score >= 0.15
+
+    doc_text = f"{top_doc.get('title', '')} {top_doc.get('content', '')}"
+    doc_tokens = set(_extract_tokens(doc_text))
+
+    for tok in meaningful_tokens:
+        if tok in _SPECIFIC_TOPIC_KEYWORDS and tok not in doc_tokens:
+            return False
+
+    overlap_count = sum(1 for tok in meaningful_tokens if tok in doc_tokens)
+    if overlap_count == 0:
+        return False
+
+    overlap_ratio = overlap_count / len(meaningful_tokens)
+    if len(meaningful_tokens) >= 3 and overlap_ratio < 0.45:
+        return False
+    if top_score < 0.18 and overlap_ratio < 0.60:
+        return False
+
+    return True
+
+
+def build_local_rag_answer(
+    retrieved_docs: list[dict],
+    stock_context: str = "",
+    question: str = "",
+    normalized_text: str = "",
+) -> str:
     """Build a deterministic Indonesian answer from top retrieved KB chunks."""
     if not retrieved_docs:
         return NO_MATCH_ANSWER
 
     top_doc = retrieved_docs[0]
+    if not _is_relevant_to_question(question, normalized_text, top_doc):
+        return NO_MATCH_ANSWER
+
     top_score = float(top_doc.get("score", 0.0))
     selected_contents: list[str] = [str(top_doc.get("content", "")).strip()]
 
@@ -53,10 +134,14 @@ def synthesize_rag_answer(
     Returns:
         (answer, fallback_used, fallback_reason)
     """
-    _ = normalized_text  # Reserved for caller consistency and telemetry/extensions
-    local_answer = build_local_rag_answer(retrieved_docs, stock_context=stock_context)
+    local_answer = build_local_rag_answer(
+        retrieved_docs,
+        stock_context=stock_context,
+        question=question,
+        normalized_text=normalized_text,
+    )
 
-    if not retrieved_docs:
+    if not retrieved_docs or local_answer == NO_MATCH_ANSWER:
         if not settings.is_llm_configured:
             return local_answer, True, "llm_not_configured"
         return local_answer, True, "no_kb_match"

@@ -152,3 +152,28 @@ def test_chat_needs_clarification_returns_polite_prompt(monkeypatch):
     assert "supplier" in answer_lower
     assert "resep" in answer_lower or "sop" in answer_lower
     assert "kendala" in answer_lower
+
+
+def test_chat_rag_local_fallback_rejects_unbacked_sop_or_attribute_questions(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+
+    res_temp = client.post("/v1/chat", json={"text": "berapa suhu penyimpanan susu sesuai SOP?"})
+    assert res_temp.status_code == 200
+    body_temp = res_temp.json()
+    assert body_temp["fallback_used"] is True
+    assert "belum tersedia" in body_temp["answer"].lower()
+    assert "flavour latte" not in body_temp["answer"].lower()
+    assert "resep/bom" not in body_temp["answer"].lower()
+
+    res_price = client.post("/v1/chat", json={"text": "berapa harga jual cafe latte ice sesuai SOP?"})
+    assert res_price.status_code == 200
+    body_price = res_price.json()
+    assert body_price["fallback_used"] is True
+    assert "belum tersedia" in body_price["answer"].lower()
+    assert "resep/bom" not in body_price["answer"].lower()
+
+    res_ratio = client.post("/v1/chat", json={"text": "berapa rasio kopi dan susu untuk Cafe Latte Ice?"})
+    assert res_ratio.status_code == 200
+    body_ratio = res_ratio.json()
+    assert "biji kopi" in body_ratio["answer"].lower()
+    assert "susu uht" in body_ratio["answer"].lower()
