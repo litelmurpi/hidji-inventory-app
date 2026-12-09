@@ -177,3 +177,24 @@ def test_chat_rag_local_fallback_rejects_unbacked_sop_or_attribute_questions(mon
     body_ratio = res_ratio.json()
     assert "biji kopi" in body_ratio["answer"].lower()
     assert "susu uht" in body_ratio["answer"].lower()
+
+
+def test_chat_rag_local_fallback_answers_operational_sop_questions(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+
+    res_hours = client.post("/v1/chat", json={"text": "SOP jam buka Hidji?"})
+    assert res_hours.status_code == 200
+    body_hours = res_hours.json()
+    assert body_hours["intent"] == "tanya_resep_sop"
+    assert "belum tersedia" not in body_hours["answer"].lower()
+    assert "09.00-17.00" in body_hours["answer"]
+    assert "SOP:jam_operasional" in body_hours["sources"]
+
+    res_closing = client.post("/v1/chat", json={"text": "bagaimana SOP closing shift?"})
+    assert res_closing.status_code == 200
+    body_closing = res_closing.json()
+    assert body_closing["intent"] == "tanya_resep_sop"
+    assert "belum tersedia" not in body_closing["answer"].lower()
+    assert "16.40" in body_closing["answer"]
+    assert "closing" in body_closing["answer"].lower()
+    assert "SOP:jadwal_closing" in body_closing["sources"]

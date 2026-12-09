@@ -90,6 +90,7 @@ class RAGIndex:
                     "category": doc.category,
                     "title": doc.title,
                     "content": doc.content,
+                    "search_text": doc.search_text,
                     "score": round(score, 4),
                 }
             )

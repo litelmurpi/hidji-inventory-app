@@ -39,9 +39,28 @@ _SPECIFIC_TOPIC_KEYWORDS = {
 }
 
 
+_OPERATIONAL_SYNONYMS: dict[str, set[str]] = {
+    "buka": {"operasional", "jadwal", "buka"},
+    "tutup": {"operasional", "closing", "tutup"},
+    "operasional": {"buka", "tutup", "jadwal", "operasional"},
+    "closing": {"tutup", "shift", "closing"},
+    "shift": {"closing", "shift"},
+}
+
+
 def _extract_tokens(text: str) -> list[str]:
     normalized = normalize_text(text)
     return re.findall(r"[a-z0-9]+", normalized)
+
+
+def _stringify_doc_field(value: object) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, dict):
+        return " ".join(str(v) for v in value.values() if v is not None)
+    if isinstance(value, (list, tuple, set)):
+        return " ".join(str(v) for v in value if v is not None)
+    return str(value)
 
 
 def _is_relevant_to_question(
@@ -62,14 +81,31 @@ def _is_relevant_to_question(
     if not meaningful_tokens:
         return top_score >= 0.15
 
-    doc_text = f"{top_doc.get('title', '')} {top_doc.get('content', '')}"
+    doc_text = " ".join(
+        part
+        for part in (
+            _stringify_doc_field(top_doc.get("title")),
+            _stringify_doc_field(top_doc.get("content")),
+            _stringify_doc_field(top_doc.get("search_text")),
+            _stringify_doc_field(top_doc.get("keywords")),
+            _stringify_doc_field(top_doc.get("metadata")),
+        )
+        if part
+    )
     doc_tokens = set(_extract_tokens(doc_text))
+    expanded_doc_tokens = set(doc_tokens)
+    for tok in doc_tokens:
+        if tok in _OPERATIONAL_SYNONYMS:
+            expanded_doc_tokens.update(_OPERATIONAL_SYNONYMS[tok])
 
     for tok in meaningful_tokens:
-        if tok in _SPECIFIC_TOPIC_KEYWORDS and tok not in doc_tokens:
+        if tok in _SPECIFIC_TOPIC_KEYWORDS and tok not in expanded_doc_tokens:
             return False
 
-    overlap_count = sum(1 for tok in meaningful_tokens if tok in doc_tokens)
+    if top_score >= 0.25:
+        return True
+
+    overlap_count = sum(1 for tok in meaningful_tokens if tok in expanded_doc_tokens)
     if overlap_count == 0:
         return False
 
