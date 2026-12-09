@@ -1,8 +1,24 @@
 import re
 import time
+from functools import lru_cache
+import joblib
 from app.config import settings
 from app.schemas import IntentLabel, IntentResponse, IntentScore
 from app.services.kb_loader import get_knowledge_base
+
+
+@lru_cache(maxsize=1)
+def _load_intent_bundle() -> dict | None:
+    if settings.intent_bundle_path.is_file():
+        return joblib.load(settings.intent_bundle_path)
+    return None
+
+
+def get_active_intent_model_version() -> str:
+    bundle = _load_intent_bundle()
+    if bundle is not None:
+        return str(bundle.get("model_version", "tfidf-logreg-v1.1"))
+    return settings.intent_model_version
 
 
 SLANG_MAP: dict[str, str] = {
@@ -108,10 +124,33 @@ def normalize_text(raw_text: str) -> str:
 
 def classify_intent(text: str, top_k: int = 3) -> IntentResponse:
     started = time.perf_counter()
-    normalized = normalize_text(text)
+    bundle = _load_intent_bundle()
+    merged_slang = {**SLANG_MAP, **(bundle.get("slang_map", {}) if bundle else {})}
+    cleaned = re.sub(r"[^\w\s]", " ", text.lower())
+    normalized = " ".join(merged_slang.get(tok, tok) for tok in cleaned.split())
+
     kb = get_knowledge_base()
     entities = kb.find_materials_in_text(normalized)
     menus = kb.find_menus_in_text(normalized)
+
+    if bundle is not None:
+        probs_arr = bundle["pipeline"].predict_proba([normalized])[0]
+        labels = bundle["labels"]
+        ranked = sorted(zip(labels, probs_arr), key=lambda kv: float(kv[1]), reverse=True)
+        top_intent = ranked[0][0]
+        top_conf = round(float(ranked[0][1]), 2)
+        top_scores = [IntentScore(intent=lbl, confidence=round(float(sc), 2)) for lbl, sc in ranked[:top_k]]
+        elapsed_ms = round((time.perf_counter() - started) * 1000.0, 2)
+        return IntentResponse(
+            intent=top_intent,
+            confidence=top_conf,
+            needs_clarification=top_conf < settings.intent_confidence_threshold,
+            normalized_text=normalized,
+            entities=entities,
+            top_k=top_scores,
+            model_version=str(bundle.get("model_version", "tfidf-logreg-v1.1")),
+            latency_ms=elapsed_ms,
+        )
 
     raw_scores: dict[IntentLabel, float] = {}
     for label, patterns in INTENT_PATTERNS.items():

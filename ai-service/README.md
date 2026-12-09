@@ -53,12 +53,14 @@ Pengujian otomatis pada `tests/test_chat.py` (`test_chat_rejects_twelve_out_of_c
 
 ## 5. Perbandingan Model Klasifikasi Intent (Main Quest)
 
-> *Bagian ini akan diperbarui setelah pelatihan dan evaluasi `intent_dataset_v1.csv` selesai pada Sprint 2.*
+Evaluasi dilakukan pada `data/intent_dataset_v1.csv` (360 baris, 6 kelas seimbang, split anti-leakage berbasis `group_id` via `StratifiedGroupKFold`):
 
-| Model | Preprocessing | Macro-F1 | Accuracy | Latensi Inferensi | Ukuran Model |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **Model A:** TF-IDF (char 2–5) + Logistic Regression | Normalisasi slang + lowercase | *TBD* | *TBD* | *TBD* | *TBD* |
-| **Model B:** Keras Embedding + BiLSTM | Normalisasi slang + tokenisasi + padding | *TBD* | *TBD* | *TBD* | *TBD* |
+| Model | Group 5-Fold CV Macro-F1 | Holdout Macro-F1 | Latensi (Median) | Ukuran Model |
+| :--- | :---: | :---: | :---: | :---: |
+| **Model A:** TF-IDF (`char_wb`) + LogisticRegression | **`0.834 ± 0.060`** | **`0.889`** | **`1.17 ms`** | **`252.9 KB`** (bundle `406 KB`) |
+| **Model B:** Keras Embedding + BiLSTM (dari nol) | `0.771 ± 0.026` | `0.856` | `160.44 ms` | `824.3 KB` (+ TensorFlow) |
+
+**Model terpilih untuk deployment:** **Model A (`tfidf-logreg-v1.1`)** karena unggul `+0.063` di Group 5-Fold CV, ~137× lebih cepat, dan tidak memerlukan runtime TensorFlow sehingga ringan di hosting *free-tier*. Pada pengujian 11 kalimat asli staf Hidji (data baru di luar dataset), Model A menjawab tepat **8/9** pertanyaan operasional.
 
 ---
 

@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     kb_path: Path = BASE_DIR / "data" / "hidji_knowledge_base.json"
     forecast_bundle_path: Path = BASE_DIR / "app" / "ml_forecast" / "hidji_ridge_bundle_v1.joblib"
     forecast_master_path: Path = BASE_DIR / "app" / "ml_forecast" / "master_bahan_ref.json"
+    intent_bundle_path: Path = BASE_DIR / "app" / "ml_intent" / "intent_tfidf_logreg_v1.joblib"
+    intent_confidence_threshold: float = 0.50
     intent_model_version: str = "rule-baseline-v0.1"
     llm_timeout_seconds: float = 8.0
 
