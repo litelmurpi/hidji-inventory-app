@@ -78,3 +78,40 @@ pytest -v
 # Jalankan server lokal
 uvicorn app.main:app --reload --port 8000
 ```
+
+---
+
+## 7. Deploy Publik (Render Free Tier)
+
+### Uji Image Docker Secara Lokal
+
+```bash
+docker build -t hidji-ai-service ai-service
+docker run --rm -p 8000:8000 -e PORT=8000 hidji-ai-service
+```
+
+Setelah container berjalan, periksa `http://localhost:8000/health`.
+
+### Langkah Deploy ke Render
+
+1. **Opsi Blueprint (direkomendasikan):** Hubungkan repositori ke Render sebagai **Blueprint** — Render otomatis membaca `render.yaml` di root repo (`hidji-ai-service`, runtime Docker, plan `free`).
+2. **Opsi Manual:** Buat **Web Service** baru, atur **Root Directory** ke `ai-service`, **Runtime** ke `Docker`, **Plan** ke `Free`, dan **Health Check Path** ke `/health`.
+3. Isi environment variables berikut di dashboard Render:
+
+| Variabel | Nilai | Keterangan |
+| :--- | :--- | :--- |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Cek ulang nama model aktif di changelog Gemini API sebelum deploy. |
+| `GEMINI_API_KEY` | `<isi di dashboard>` | API key Gemini (opsional; jika kosong, otomatis pakai fallback lokal). |
+| `AI_SERVICE_INTERNAL_KEY` | `<isi di dashboard>` | Kunci autentikasi internal untuk header `X-Internal-Key` dari Backend Express. |
+
+> **Peringatan Keamanan:** Jangan pernah melakukan commit file `.env` atau API key/secret apa pun ke repositori Git.
+
+### Catatan Cold Start Free Tier
+
+Instance Render Free Tier masuk mode tidur (*sleep*) setelah **15 menit** idle, dengan waktu bangun (*cold start*) sekitar **1 menit**. Disarankan melakukan ping ke endpoint `GET /health` sebelum sesi demo/UAT atau menggunakan layanan *uptime pinger* gratis.
+
+### Verifikasi Pasca Deploy
+
+1. `GET /health` mengembalikan `200 OK` dengan `"model_loaded": true` dan `"model_version": "tfidf-logreg-v1.1"`.
+2. `GET /docs` dapat diakses untuk dokumentasi OpenAPI interaktif.
+3. Endpoint `POST /v1/*` mewajibkan header `X-Internal-Key` yang sesuai apabila `AI_SERVICE_INTERNAL_KEY` diisi di dashboard.
