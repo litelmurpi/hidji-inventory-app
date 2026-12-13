@@ -4,15 +4,15 @@ import { Check, UserCheck, Users, X } from 'lucide-react';
 const STATUS_META = {
   pending: {
     label: 'Menunggu',
-    badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
+    badgeClass: 'bg-warning-bg text-mocha border border-warning/40',
   },
   approved: {
     label: 'Aktif',
-    badgeClass: 'bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30',
+    badgeClass: 'bg-success-bg text-sage border border-success/30',
   },
   rejected: {
     label: 'Ditolak',
-    badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
+    badgeClass: 'bg-error-bg text-error border border-error/30',
   },
 };
 
@@ -48,25 +48,25 @@ export default function BaristaApprovalPanel({
   return (
     <section
       id="approvals-section"
-      className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4"
+      className="bg-surface border border-line rounded-lg p-4 sm:p-5 shadow-sm space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[#4A1C12]/10 text-[#4A1C12] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-md bg-espresso/10 text-espresso flex items-center justify-center shrink-0">
             <Users className="w-4 h-4" aria-hidden="true" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-semibold text-[#291D1A]">
+              <h2 className="text-base font-semibold text-ink">
                 Persetujuan Akun Barista
               </h2>
               {pendingCount > 0 && (
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-warning-bg text-mocha border border-warning/40">
                   {pendingCount} menunggu
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#6E625E]">
+            <p className="text-xs text-muted">
               Tinjau pengajuan akun baru sebelum Barista dapat masuk ke aplikasi.
             </p>
           </div>
@@ -82,8 +82,8 @@ export default function BaristaApprovalPanel({
                 onClick={() => setStatusFilter(filter.key)}
                 className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#4A1C12] text-[#FAF8F5] border-[#4A1C12]'
-                    : 'bg-[#FAF8F5] text-[#291D1A] border-[#E7E2DC] hover:border-[#4A1C12]'
+                    ? 'bg-espresso text-on-primary border-espresso'
+                    : 'bg-cream text-ink border-line hover:bg-surface-warm'
                 }`}
               >
                 {filter.label}
@@ -98,30 +98,30 @@ export default function BaristaApprovalPanel({
           {[1, 2].map((idx) => (
             <div
               key={idx}
-              className="h-16 rounded-xl bg-[#FAF8F5] animate-pulse"
+              className="h-16 rounded-md bg-cream animate-pulse"
             />
           ))}
         </div>
       ) : isError ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-md border border-error/30 bg-error-bg p-4 text-sm text-error flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <span>{errorMessage || 'Gagal memuat daftar pengajuan akun.'}</span>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#4A1C12] text-[#FAF8F5] text-xs font-semibold cursor-pointer"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-md bg-espresso text-on-primary text-xs font-semibold cursor-pointer"
             >
               Muat Ulang
             </button>
           )}
         </div>
       ) : visibleUsers.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-[#E7E2DC] p-5 text-center">
+        <div className="rounded-md border border-dashed border-line p-5 text-center">
           <UserCheck
-            className="w-7 h-7 text-[#4A7C59] mx-auto mb-1.5"
+            className="w-7 h-7 text-sage mx-auto mb-1.5"
             aria-hidden="true"
           />
-          <p className="text-sm font-medium text-[#291D1A]">
+          <p className="text-sm font-medium text-ink">
             {statusFilter === 'pending'
               ? 'Tidak ada pengajuan akun yang menunggu persetujuan'
               : 'Belum ada akun untuk filter status ini'}
@@ -132,7 +132,7 @@ export default function BaristaApprovalPanel({
           {visibleUsers.map((account) => {
             const statusInfo = STATUS_META[account.status] || {
               label: account.status,
-              badgeClass: 'bg-[#FAF8F5] text-[#6E625E] border border-[#E7E2DC]',
+              badgeClass: 'bg-cream text-muted border border-line',
             };
             const isPending =
               account.status === 'pending' && account.role === 'barista';
@@ -141,14 +141,14 @@ export default function BaristaApprovalPanel({
             return (
               <li
                 key={account.id}
-                className="rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="rounded-md border border-line bg-cream/60 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-[#291D1A] truncate">
+                    <span className="text-sm font-semibold text-ink truncate">
                       {account.username}
                     </span>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white border border-[#E7E2DC] text-[#6E625E] uppercase">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface border border-line text-muted uppercase">
                       {account.role}
                     </span>
                     <span
@@ -157,7 +157,7 @@ export default function BaristaApprovalPanel({
                       {statusInfo.label}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#6E625E]">
+                  <p className="text-[11px] text-muted">
                     {account.reviewedAt
                       ? `Ditinjau: ${new Date(account.reviewedAt).toLocaleString('id-ID')}`
                       : 'Menunggu keputusan GM'}
@@ -171,7 +171,7 @@ export default function BaristaApprovalPanel({
                       disabled={Boolean(busyUserId)}
                       onClick={() => onReject?.(account.id)}
                       aria-label={`Tolak akun ${account.username}`}
-                      className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 disabled:opacity-50 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-2 rounded-md border border-error/30 bg-surface hover:bg-error-bg text-error disabled:opacity-50 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
                       Tolak
@@ -181,7 +181,7 @@ export default function BaristaApprovalPanel({
                       disabled={Boolean(busyUserId)}
                       onClick={() => onApprove?.(account.id)}
                       aria-label={`Setujui akun ${account.username}`}
-                      className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-2 rounded-xl bg-[#4A7C59] hover:bg-[#3d684a] text-white disabled:opacity-50 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-2 rounded-md bg-sage hover:bg-sage-dark text-on-primary disabled:opacity-50 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" aria-hidden="true" />
                       {isBusy ? 'Memproses...' : 'Setujui'}

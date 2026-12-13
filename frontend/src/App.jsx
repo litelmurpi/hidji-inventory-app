@@ -23,28 +23,28 @@ function BaristaWorkspacePlaceholder() {
   const logout = useAuthStore((state) => state.logout);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white border border-[#E7E2DC] rounded-2xl p-6 shadow-sm">
+    <div className="min-h-screen bg-cream text-ink flex items-center justify-center px-4">
+      <div className="w-full max-w-md bg-surface border border-line rounded-lg p-6 shadow-sm">
         <div className="flex items-center justify-between gap-3 mb-4">
           <img
             src={hidjiLogo}
             alt="Hidji Coffee & Matcha"
             className="h-10 w-auto object-contain mix-blend-multiply"
           />
-          <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30">
+          <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-success-bg text-sage border border-success/30">
             Role: Barista
           </span>
         </div>
-        <h1 className="text-xl font-bold text-[#291D1A]">
+        <h1 className="text-xl font-bold text-ink">
           Halo, {user?.name || user?.username || 'Barista'}
         </h1>
-        <p className="text-sm text-[#6E625E] mt-2 leading-relaxed">
-          Area operasional Barista (Catat Penjualan &amp; Closing Stok) siap disambungkan dengan modul pada folder <code className="text-[#4A1C12]">pages/barista/</code>.
+        <p className="text-sm text-muted mt-2 leading-relaxed">
+          Area operasional Barista (Catat Penjualan &amp; Closing Stok) siap disambungkan dengan modul pada folder <code className="text-espresso">pages/barista/</code>.
         </p>
         <button
           type="button"
           onClick={logout}
-          className="mt-5 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#4A1C12] hover:bg-[#36130C] text-[#FAF8F5] text-sm font-semibold transition-colors cursor-pointer"
+          className="mt-5 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md bg-espresso hover:bg-espresso-dark text-on-primary text-sm font-semibold transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           Keluar
@@ -64,14 +64,15 @@ export default function App() {
         <Route path="/pending-approval" element={<PendingApprovalPage />} />
 
         <Route element={<ProtectedRoute allowedRoles={['gm']} />}>
-          <Route path="/gm" element={<GMDashboardPage />} />
+          <Route path="/gm" element={<GMDashboardPage activeTab="ringkasan" />} />
           <Route
             path="/gm/restock"
-            element={<GMDashboardPage initialSection="restock" />}
+            element={<GMDashboardPage activeTab="ringkasan" focusRestock />}
           />
+          <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
           <Route
             path="/gm/approvals"
-            element={<GMDashboardPage initialSection="approvals" />}
+            element={<GMDashboardPage activeTab="approvals" />}
           />
           <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
         </Route>

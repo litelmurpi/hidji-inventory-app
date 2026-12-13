@@ -1,9 +1,18 @@
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  resolve: {
+    // Alias gaya shadcn: import dari '@/components/ui/...'
+    alias: { '@': path.resolve(import.meta.dirname, 'src') },
+  },
+  server: {
+    // Izinkan akses lewat tunnel ngrok (subdomain acak berganti tiap sesi)
+    allowedHosts: ['.ngrok-free.dev', '.ngrok-free.app'],
+  },
   plugins: [
     react(),
     tailwindcss(),

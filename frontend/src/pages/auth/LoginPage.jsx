@@ -92,7 +92,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] flex flex-col justify-center px-4 py-8">
+    <div className="min-h-screen bg-cream text-ink flex flex-col justify-center px-4 py-8">
       <div className="w-full max-w-md mx-auto">
         <div className="mb-6 text-center">
           <img
@@ -100,17 +100,17 @@ export default function LoginPage() {
             alt="Hidji Coffee & Matcha"
             className="h-16 w-auto mx-auto object-contain mix-blend-multiply mb-2"
           />
-          <p className="text-sm text-[#6E625E]">
+          <p className="text-sm text-muted">
             Sistem Manajemen Persediaan &amp; Smart Restock Advisor
           </p>
         </div>
 
-        <div className="bg-white border border-[#E7E2DC] rounded-2xl shadow-sm p-6">
+        <div className="bg-surface border border-line rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between gap-2 mb-5">
-            <h1 className="text-lg font-semibold text-[#291D1A]">Masuk Akun</h1>
+            <h1 className="text-lg font-semibold text-ink">Masuk Akun</h1>
             {mockActive && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4A7C59]" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-success-bg text-sage border border-success/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-sage" />
                 Mode Mock
               </span>
             )}
@@ -119,12 +119,12 @@ export default function LoginPage() {
           {rejectedNotice && (
             <div
               role="alert"
-              className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-3 text-sm text-rose-900 flex items-start gap-2.5"
+              className="mb-4 rounded-md bg-error-bg border border-error/30 px-3.5 py-3 text-sm text-error flex items-start gap-2.5"
             >
-              <AlertTriangle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">Pendaftaran Ditolak</p>
-                <p className="text-xs mt-0.5 text-rose-800">{rejectedNotice}</p>
+                <p className="text-xs mt-0.5 text-error">{rejectedNotice}</p>
               </div>
             </div>
           )}
@@ -132,7 +132,7 @@ export default function LoginPage() {
           {errorMessage && (
             <div
               role="alert"
-              className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-800"
+              className="mb-4 rounded-md bg-error-bg border border-error/30 px-3.5 py-2.5 text-sm text-error"
             >
               {errorMessage}
             </div>
@@ -142,13 +142,13 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-username"
-                className="block text-sm font-medium text-[#291D1A] mb-1.5"
+                className="block text-label text-ink mb-1.5"
               >
                 Username
               </label>
               <div className="relative">
                 <User
-                  className="w-4 h-4 text-[#6E625E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -158,7 +158,7 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Contoh: masyasa atau barista-demo"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59] focus:border-[#4A7C59]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
             </div>
@@ -166,13 +166,13 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="login-password"
-                className="block text-sm font-medium text-[#291D1A] mb-1.5"
+                className="block text-label text-ink mb-1.5"
               >
                 Password
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-[#6E625E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -182,13 +182,13 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan password"
-                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59] focus:border-[#4A7C59]"
+                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[#6E625E] hover:text-[#291D1A]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -202,39 +202,39 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] rounded-xl bg-[#4A1C12] hover:bg-[#36130C] disabled:opacity-60 text-[#FAF8F5] text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full min-h-[44px] rounded-md bg-espresso hover:bg-espresso-dark disabled:opacity-60 text-on-primary text-sm font-semibold transition-colors cursor-pointer"
             >
               {isSubmitting ? 'Memproses...' : 'Masuk'}
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-[#6E625E]">
+          <p className="mt-4 text-center text-xs text-muted">
             Barista baru?{' '}
             <Link
               to="/register"
-              className="font-semibold text-[#4A1C12] hover:underline"
+              className="font-semibold text-espresso hover:underline"
             >
               Ajukan pendaftaran akun
             </Link>
           </p>
 
           {mockActive && (
-            <div className="mt-5 pt-4 border-t border-[#E7E2DC]">
-              <p className="text-xs text-[#6E625E] mb-2.5">
+            <div className="mt-5 pt-4 border-t border-line">
+              <p className="text-xs text-muted mb-2.5">
                 Uji cepat peran (mode simulasi):
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => fillMockAccount('masyasa')}
-                  className="min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border border-[#E7E2DC] bg-[#FAF8F5] hover:border-[#4A1C12] text-[#291D1A] transition-colors cursor-pointer"
+                  className="min-h-[40px] px-3 py-2 text-xs font-medium rounded-md border border-line bg-cream hover:bg-surface-warm text-ink transition-colors cursor-pointer"
                 >
                   Isi Akun GM
                 </button>
                 <button
                   type="button"
                   onClick={() => fillMockAccount('barista-demo')}
-                  className="min-h-[40px] px-3 py-2 text-xs font-medium rounded-xl border border-[#E7E2DC] bg-[#FAF8F5] hover:border-[#4A7C59] text-[#291D1A] transition-colors cursor-pointer"
+                  className="min-h-[40px] px-3 py-2 text-xs font-medium rounded-md border border-line bg-cream hover:border-sage text-ink transition-colors cursor-pointer"
                 >
                   Isi Akun Barista
                 </button>

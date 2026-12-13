@@ -2,20 +2,20 @@ export const STOCK_STATUS_CONFIG = {
   aman: {
     key: 'aman',
     label: 'Aman',
-    badgeClass: 'bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30',
-    dotClass: 'bg-[#4A7C59]',
+    badgeClass: 'bg-success-bg text-sage border border-success/30',
+    dotClass: 'bg-sage',
   },
   menipis: {
     key: 'menipis',
     label: 'Menipis',
-    badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200',
-    dotClass: 'bg-amber-500',
+    badgeClass: 'bg-warning-bg text-mocha border border-warning/40',
+    dotClass: 'bg-warning-bg0',
   },
   habis: {
     key: 'habis',
     label: 'Habis',
-    badgeClass: 'bg-rose-100 text-rose-800 border border-rose-200',
-    dotClass: 'bg-rose-500',
+    badgeClass: 'bg-error-bg text-error border border-error/30',
+    dotClass: 'bg-error-bg0',
   },
 };
 

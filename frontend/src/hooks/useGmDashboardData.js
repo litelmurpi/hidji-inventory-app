@@ -31,6 +31,13 @@ export function useGmDashboardData({
       }),
   });
 
+  // Seluruh bahan tanpa filter — dipakai untuk melengkapi detail item restok
+  // (sisa stok vs batas minimum). Berbagi cache dengan materialsQuery saat filter "Semua".
+  const allMaterialsQuery = useQuery({
+    queryKey: ['materials', 'all', ''],
+    queryFn: () => getMaterials({ status: 'all', search: '' }),
+  });
+
   const restockQuery = useQuery({
     queryKey: [
       'restock-recommendations',
@@ -71,6 +78,7 @@ export function useGmDashboardData({
   return {
     summaryQuery,
     materialsQuery,
+    allMaterialsQuery,
     restockQuery,
     usersQuery,
     approvalMutation,

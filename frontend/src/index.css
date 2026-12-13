@@ -1,23 +1,135 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --color-espresso: #4A1C12;
-  --color-espresso-dark: #36130C;
-  --color-sage: #4A7C59;
-  --color-cream: #FAF8F5;
-  --color-ink: #291D1A;
-  --color-muted: #6E625E;
-  --color-border-warm: #E7E2DC;
+/*
+ * Hidji Design System v1.0 (lihat hidji-design-system.md).
+ * globals.css dimuat di layer "base" supaya kelas utilitas Tailwind tetap bisa
+ * menimpa gaya dasar (mis. ukuran h1–h4 bawaan design system).
+ *
+ * Catatan: globals.css ikut mendefinisikan --radius-* dan --shadow-*, yang juga
+ * dipakai Tailwind. Akibatnya kelas Tailwind mengikuti skala design system:
+ *   rounded-sm = 4px (checkbox)   rounded-md = 8px  (button, input, tab, alert)
+ *   rounded-lg = 12px (card, modal) rounded-xl = 16px (section besar)
+ *   shadow-sm / shadow-md / shadow-lg = bayangan bernuansa espresso
+ */
+@import "./styles/globals.css" layer(base);
+
+/*
+ * Peta token → kelas Tailwind. Semua merujuk ke SEMANTIC token, sehingga
+ * mode gelap ([data-theme="dark"]) otomatis ikut berubah.
+ * Contoh: bg-espresso, text-ink, text-muted, border-line, bg-warning-bg.
+ */
+@theme inline {
+  /* Nilai font sama dengan globals.css (ditulis ulang karena namanya sama) */
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+
+  /* Brand & aksi */
+  --color-espresso: var(--action-primary);
+  --color-espresso-dark: var(--action-primary-hover);
+  --color-espresso-pressed: var(--action-primary-pressed);
+  --color-sage: var(--action-secondary);
+  --color-sage-dark: var(--action-secondary-hover);
+  --color-on-primary: var(--text-on-primary);
+
+  /* Latar */
+  --color-cream: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-surface-warm: var(--bg-surface-warm);
+  --color-surface-disabled: var(--bg-surface-disabled);
+  --color-inverse: var(--bg-inverse);
+
+  /* Teks */
+  --color-ink: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-link: var(--text-link);
+  --color-disabled: var(--text-disabled);
+  --color-on-inverse: var(--text-inverse);
+  --color-mocha: var(--coffee-mocha);
+
+  /* Garis */
+  --color-line: var(--border-default);
+  --color-line-subtle: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-focus: var(--border-focus);
+
+  /* Status (selalu dipadukan dengan ikon/teks, bukan warna saja) */
+  --color-success: var(--status-success);
+  --color-success-bg: var(--status-success-bg);
+  --color-warning: var(--status-warning);
+  --color-warning-bg: var(--status-warning-bg);
+  --color-error: var(--status-error);
+  --color-error-bg: var(--status-error-bg);
+  --color-info: var(--status-info);
+  --color-info-bg: var(--status-info-bg);
 }
 
-@layer base {
-  html,
-  body {
-    font-family: var(--font-sans);
-    background-color: #FAF8F5;
-    color: #291D1A;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+/*
+ * Token shadcn → Hidji. Komponen di src/components/ui (gaya shadcn) memakai
+ * nama token shadcn; nilainya diarahkan ke semantic token Hidji agar tetap
+ * satu design system (termasuk mode gelap).
+ */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --background: var(--bg-page);
+  --foreground: var(--text-primary);
+  --card: var(--bg-surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-inverse); /* Tooltip DS: Roast + teks Cream */
+  --popover-foreground: var(--text-inverse);
+  --muted: var(--bg-surface-warm);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--bg-surface-warm);
+  --accent-foreground: var(--text-primary);
+  --border: var(--border-default);
+  --input: var(--border-strong);
+  --ring: var(--border-focus);
+
+  /* Skala chart: warna mengikuti seri (urutan tetap), bukan peringkat */
+  --chart-1: var(--action-primary); /* espresso */
+  --chart-2: var(--action-secondary); /* sage */
+  --chart-3: var(--coffee-mocha);
+  --chart-4: var(--matcha-moss);
+  --chart-5: var(--status-info);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  /* Sengaja TIDAK memetakan --color-muted: di Hidji "text-muted" = teks sekunder.
+     Untuk latar muted gaya shadcn pakai bg-surface-warm. */
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Alias dashboard-reference (shadcn) → semantic token Hidji */
+  --color-primary: var(--action-primary);
+  --color-primary-foreground: var(--text-on-primary);
+  --color-secondary: var(--bg-surface-warm);
+  --color-secondary-foreground: var(--text-primary);
+  --color-destructive: var(--status-error);
+
+  /* Brand + status stok (aman/menipis/habis → success/warning/error) */
+  --color-brand: var(--action-secondary);
+  --color-brand-foreground: var(--text-on-primary);
+  --color-brand-soft: var(--status-success-bg);
+  --color-aman: var(--status-success);
+  --color-aman-soft: var(--status-success-bg);
+  --color-menipis: var(--coffee-mocha); /* warning #B7791F hanya 3.43:1, teks pakai Mocha */
+  --color-menipis-soft: var(--status-warning-bg);
+  --color-habis: var(--status-error);
+  --color-habis-soft: var(--status-error-bg);
+
+  /* Radius & tap target dari referensi, disesuaikan skala design system */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --spacing-tap: 48px;
 }

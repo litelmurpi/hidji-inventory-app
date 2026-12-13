@@ -72,7 +72,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A] flex flex-col justify-center px-4 py-8">
+    <div className="min-h-screen bg-cream text-ink flex flex-col justify-center px-4 py-8">
       <div className="w-full max-w-md mx-auto">
         <div className="mb-6 text-center">
           <img
@@ -80,20 +80,20 @@ export default function RegisterPage() {
             alt="Hidji Coffee & Matcha"
             className="h-16 w-auto mx-auto object-contain mix-blend-multiply mb-2"
           />
-          <p className="text-sm text-[#6E625E]">
+          <p className="text-sm text-muted">
             Pendaftaran Akun Barista Hidji Coffee &amp; Matcha
           </p>
         </div>
 
-        <div className="bg-white border border-[#E7E2DC] rounded-2xl shadow-sm p-6">
+        <div className="bg-surface border border-line rounded-lg shadow-sm p-6">
           <div className="flex items-center justify-between gap-2 mb-5">
-            <h1 className="text-lg font-semibold text-[#291D1A] flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[#4A1C12]" aria-hidden="true" />
+            <h1 className="text-lg font-semibold text-ink flex items-center gap-2">
+              <UserPlus className="w-5 h-5 text-espresso" aria-hidden="true" />
               Daftar Akun Barista
             </h1>
             {mockActive && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-[#4A7C59]/15 text-[#4A7C59] border border-[#4A7C59]/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#4A7C59]" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-success-bg text-sage border border-success/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-sage" />
                 Mode Mock
               </span>
             )}
@@ -102,7 +102,7 @@ export default function RegisterPage() {
           {errorMessage && (
             <div
               role="alert"
-              className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-sm text-rose-800"
+              className="mb-4 rounded-md bg-error-bg border border-error/30 px-3.5 py-2.5 text-sm text-error"
             >
               {errorMessage}
             </div>
@@ -112,13 +112,13 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-username"
-                className="block text-sm font-medium text-[#291D1A] mb-1.5"
+                className="block text-label text-ink mb-1.5"
               >
                 Username
               </label>
               <div className="relative">
                 <User
-                  className="w-4 h-4 text-[#6E625E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -130,10 +130,10 @@ export default function RegisterPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Contoh: budi.barista"
                   aria-describedby="reg-username-hint"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59] focus:border-[#4A7C59]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
-              <p id="reg-username-hint" className="text-[11px] text-[#6E625E] mt-1">
+              <p id="reg-username-hint" className="text-[11px] text-muted mt-1">
                 3–64 karakter: huruf, angka, titik (.), garis bawah (_), atau tanda hubung (-).
               </p>
             </div>
@@ -141,13 +141,13 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-password"
-                className="block text-sm font-medium text-[#291D1A] mb-1.5"
+                className="block text-label text-ink mb-1.5"
               >
                 Kata Sandi
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-[#6E625E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -158,13 +158,13 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 12 karakter"
                   aria-describedby="reg-password-hint"
-                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59] focus:border-[#4A7C59]"
+                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-[#6E625E] hover:text-[#291D1A]"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -173,7 +173,7 @@ export default function RegisterPage() {
                   )}
                 </button>
               </div>
-              <p id="reg-password-hint" className="text-[11px] text-[#6E625E] mt-1">
+              <p id="reg-password-hint" className="text-[11px] text-muted mt-1">
                 Minimal 12 karakter dan maksimal 72 byte.
               </p>
             </div>
@@ -181,13 +181,13 @@ export default function RegisterPage() {
             <div>
               <label
                 htmlFor="reg-confirm-password"
-                className="block text-sm font-medium text-[#291D1A] mb-1.5"
+                className="block text-label text-ink mb-1.5"
               >
                 Konfirmasi Kata Sandi
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-[#6E625E] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -197,7 +197,7 @@ export default function RegisterPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5]/60 text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59] focus:border-[#4A7C59]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
             </div>
@@ -205,17 +205,17 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full min-h-[44px] rounded-xl bg-[#4A1C12] hover:bg-[#36130C] disabled:opacity-60 text-[#FAF8F5] text-sm font-semibold transition-colors cursor-pointer"
+              className="w-full min-h-[44px] rounded-md bg-espresso hover:bg-espresso-dark disabled:opacity-60 text-on-primary text-sm font-semibold transition-colors cursor-pointer"
             >
               {isSubmitting ? 'Mengirim Pengajuan...' : 'Ajukan Pendaftaran'}
             </button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-[#6E625E]">
+          <p className="mt-5 text-center text-xs text-muted">
             Sudah punya akun aktif?{' '}
             <Link
               to="/login"
-              className="font-semibold text-[#4A1C12] hover:underline"
+              className="font-semibold text-espresso hover:underline"
             >
               Masuk di sini
             </Link>

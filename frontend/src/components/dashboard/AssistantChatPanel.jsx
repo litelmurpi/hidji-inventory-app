@@ -72,16 +72,16 @@ export default function AssistantChatPanel({
   }
 
   return (
-    <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col">
+    <section className="bg-surface border border-line rounded-lg p-4 sm:p-5 shadow-sm flex flex-col">
       <div className="flex items-center gap-2.5 mb-3">
-        <div className="w-9 h-9 rounded-xl bg-[#4A1C12] text-[#FAF8F5] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-md bg-espresso text-on-primary flex items-center justify-center shrink-0">
           <Bot className="w-4 h-4" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-[#291D1A]">
+          <h2 className="text-base font-semibold text-ink">
             Asisten Stok Hidji
           </h2>
-          <p className="text-xs text-[#6E625E]">
+          <p className="text-xs text-muted">
             NLP Intent Classifier &amp; RAG Resep/SOP
           </p>
         </div>
@@ -94,14 +94,14 @@ export default function AssistantChatPanel({
             type="button"
             disabled={isSending}
             onClick={() => submitQuery(prompt)}
-            className="text-xs px-2.5 py-1.5 rounded-full border border-[#E7E2DC] bg-[#FAF8F5] hover:border-[#4A1C12] text-[#291D1A] transition-colors cursor-pointer"
+            className="text-xs px-2.5 py-1.5 rounded-full border border-line bg-cream hover:bg-surface-warm text-ink transition-colors cursor-pointer"
           >
             {prompt}
           </button>
         ))}
       </div>
 
-      <div className="flex-1 max-h-80 overflow-y-auto space-y-3 rounded-xl bg-[#FAF8F5] border border-[#E7E2DC] p-3 mb-3">
+      <div className="flex-1 max-h-80 overflow-y-auto space-y-3 rounded-md bg-cream border border-line p-3 mb-3">
         {messages.map((msg) => (
           <div
             key={msg.id}
@@ -110,20 +110,20 @@ export default function AssistantChatPanel({
             }`}
           >
             <div
-              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+              className={`max-w-[90%] rounded-lg px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
                 msg.sender === 'user'
-                  ? 'bg-[#4A1C12] text-[#FAF8F5]'
+                  ? 'bg-espresso text-on-primary'
                   : msg.isError
-                  ? 'bg-rose-50 border border-rose-200 text-rose-800'
-                  : 'bg-white border border-[#E7E2DC] text-[#291D1A]'
+                  ? 'bg-error-bg border border-error/30 text-error'
+                  : 'bg-surface border border-line text-ink'
               }`}
             >
               <p>{msg.text}</p>
 
               {msg.intent && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-[#6E625E]">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DC]">
-                    <Sparkles className="w-3 h-3 text-[#4A7C59]" />
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cream border border-line">
+                    <Sparkles className="w-3 h-3 text-sage" />
                     {msg.intent}
                     {typeof msg.confidence === 'number'
                       ? ` (${Math.round(msg.confidence * 100)}%)`
@@ -132,7 +132,7 @@ export default function AssistantChatPanel({
                   {msg.sources?.map((src) => (
                     <span
                       key={src}
-                      className="px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E7E2DC] font-mono"
+                      className="px-2 py-0.5 rounded-full bg-cream border border-line font-mono"
                     >
                       {src}
                     </span>
@@ -147,7 +147,7 @@ export default function AssistantChatPanel({
                       key={`${action.target}-${idx}`}
                       type="button"
                       onClick={() => onNavigateAction?.(action)}
-                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#4A7C59] hover:bg-[#3d684a] text-white text-xs font-semibold cursor-pointer"
+                      className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-sage hover:bg-sage-dark text-on-primary text-xs font-semibold cursor-pointer"
                     >
                       {action.label || 'Buka'}
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -160,7 +160,7 @@ export default function AssistantChatPanel({
         ))}
 
         {isSending && (
-          <div className="text-xs text-[#6E625E] italic px-1">
+          <div className="text-xs text-muted italic px-1">
             Asisten sedang memproses pertanyaan...
           </div>
         )}
@@ -172,13 +172,13 @@ export default function AssistantChatPanel({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Tanya stok bahan atau resep menu..."
-          className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm rounded-xl border border-[#E7E2DC] bg-[#FAF8F5] text-[#291D1A] placeholder:text-[#6E625E]/70 focus:outline-none focus:ring-2 focus:ring-[#4A7C59]"
+          className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus"
         />
         <button
           type="submit"
           disabled={isSending || !inputText.trim()}
           aria-label="Kirim pertanyaan ke asisten"
-          className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-[#4A1C12] hover:bg-[#36130C] disabled:opacity-50 text-[#FAF8F5] inline-flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer"
+          className="min-h-[44px] min-w-[44px] px-4 rounded-md bg-espresso hover:bg-espresso-dark disabled:opacity-50 text-on-primary inline-flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer"
         >
           <Send className="w-4 h-4" />
           <span className="hidden sm:inline">Kirim</span>
