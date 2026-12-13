@@ -1,0 +1,361 @@
+text,intent,source,group_id
+susu uht diamond sisa brp di kulkas?,cek_stok,team_paraphrase,cek_01
+"cek dong stok susu full cream, masih cukup sampe lusa?",cek_stok,team_paraphrase,cek_01
+susu uht di chiller tinggal berapa liter ya?,cek_stok,team_paraphrase,cek_01
+sisa susu uht sekarang masih ada brp kotak?,cek_stok,team_paraphrase,cek_01
+stok bubuk matcha masih aman buat besok ga?,cek_stok,team_paraphrase,cek_02
+stok bubuk matcha ceremonial tinggal berapa,cek_stok,team_paraphrase,cek_02
+bubuk matcha di bar sisa berapa gram ya?,cek_stok,team_paraphrase,cek_02
+matcha powder msh cukup ga buat operasional besok?,cek_stok,team_paraphrase,cek_02
+krimer kental manis kaleng ada berapa?,cek_stok,team_paraphrase,cek_03
+skm carnation di rak masih sisa brp kaleng?,cek_stok,team_paraphrase,cek_03
+stok skm carnation tinggal berapa?,cek_stok,team_paraphrase,cek_03
+cek jumlah kaleng skm yang belum dibuka dong,cek_stok,team_paraphrase,cek_03
+sedotan besar masih aman?,cek_stok,team_paraphrase,cek_04
+stok sedotan di laci bar tinggal brp pack?,cek_stok,team_paraphrase,cek_04
+sedotan hitam masih cukup ga buat hari ini?,cek_stok,team_paraphrase,cek_04
+sisa sedotan sekarang ada berapa pcs?,cek_stok,team_paraphrase,cek_04
+susu oat sisa berapa karton ya?,cek_stok,team_paraphrase,cek_05
+oat milk di kulkas tinggal brp liter?,cek_stok,team_paraphrase,cek_05
+stok oatside masih aman ga?,cek_stok,team_paraphrase,cek_05
+cek sisa oat milk sekarang dong,cek_stok,team_paraphrase,cek_05
+gula aren cair masih ada ga di bar?,cek_stok,team_paraphrase,cek_06
+sirup gula aren tinggal berapa botol?,cek_stok,team_paraphrase,cek_06
+cek stok gula aren di gudang dong,cek_stok,team_paraphrase,cek_06
+sisa sirup gula aren masih brp ml ya?,cek_stok,team_paraphrase,cek_06
+biji kopi house blend sisa brp kg?,cek_stok,team_paraphrase,cek_07
+stok biji kopi di hopper sama gudang tinggal berapa gram?,cek_stok,team_paraphrase,cek_07
+biji kopi masih cukup buat besok ga?,cek_stok,team_paraphrase,cek_07
+cek sisa beans kopi sekarang brp?,cek_stok,team_paraphrase,cek_07
+cup 12oz stok gudang tinggal brp pack?,cek_stok,team_paraphrase,cek_08
+cup reguler masih ada berapa slop ya?,cek_stok,team_paraphrase,cek_08
+tutup cup dome udah mau habis ga?,cek_stok,team_paraphrase,cek_08
+cek stok cup large sama tutup cup sekarang,cek_stok,team_paraphrase,cek_08
+sirup vanilla masih ada brp botol,cek_stok,team_paraphrase,cek_09
+sirup caramel sisa berapa ml di bar?,cek_stok,team_paraphrase,cek_09
+cek stok sirup butterscotch sama salted caramel,cek_stok,team_paraphrase,cek_09
+sirup rasa-rasa di rak tinggal brp botol ya?,cek_stok,team_paraphrase,cek_09
+es batu cukup ga buat weekend?,cek_stok,team_paraphrase,cek_10
+stok es batu di freezer masih ada brp plastik?,cek_stok,team_paraphrase,cek_10
+es kristal tinggal berapa kilo ya?,cek_stok,team_paraphrase,cek_10
+cek es batu sekarang masih aman ga,cek_stok,team_paraphrase,cek_10
+"coklat bubuk sisa brp, kemarin kayaknya udah tipis",cek_stok,team_paraphrase,cek_11
+bubuk red velvet di toples masih ada ga?,cek_stok,team_paraphrase,cek_11
+stok bubuk coklat tinggal brp gram?,cek_stok,team_paraphrase,cek_11
+bubuk minuman di bar yang masih banyak apa aja?,cek_stok,team_paraphrase,cek_11
+apa aja stok yang habis hari ini?,cek_stok,team_paraphrase,cek_12
+rekap pemakaian bahan hari ini dong,cek_stok,team_paraphrase,cek_12
+bahan apa aja yang stoknya nol sekarang?,cek_stok,team_paraphrase,cek_12
+tampilkan daftar sisa stok closing hari ini,cek_stok,team_paraphrase,cek_12
+oreo crumble sisa brp gram ya?,cek_stok,llm_augmented,cek_13
+stok oreo buat topping masih aman ga?,cek_stok,llm_augmented,cek_13
+caramel crumbs tinggal berapa pack?,cek_stok,llm_augmented,cek_13
+choco chip di bar masih ada sisa brp?,cek_stok,llm_augmented,cek_13
+mango puree di kulkas masih brp ml?,cek_stok,llm_augmented,cek_14
+strawberry puree tinggal berapa botol?,cek_stok,llm_augmented,cek_14
+stok hojicha powder masih ada ga?,cek_stok,llm_augmented,cek_14
+whipped cream sama orange juice sisa brp?,cek_stok,llm_augmented,cek_14
+air galon masih ada brp galon di belakang?,cek_stok,llm_augmented,cek_15
+krimer santos di gudang tinggal brp kg?,cek_stok,llm_augmented,cek_15
+gula cair sama saus caramel sisa brp ml?,cek_stok,llm_augmented,cek_15
+lemon kering sama sea salt msh ada stok?,cek_stok,llm_augmented,cek_15
+besok yg udah mepet dan harus dibeli apa aja?,minta_rekomendasi,team_paraphrase,rek_01
+"besok pagi belanja ke pasar, list yg habis apa aja?",minta_rekomendasi,team_paraphrase,rek_01
+bahan apa aja yang wajib dibeli besok pagi?,minta_rekomendasi,team_paraphrase,rek_01
+kasih daftar belanja prioritas buat besok dong,minta_rekomendasi,team_paraphrase,rek_01
+bahan apa yg udah di bawah batas minimum?,minta_rekomendasi,team_paraphrase,rek_02
+item mana aja yang stoknya udah kritis sekarang?,minta_rekomendasi,team_paraphrase,rek_02
+list bahan yang lewat reorder point dong,minta_rekomendasi,team_paraphrase,rek_02
+ada bahan yang hampir habis dan butuh restock ga?,minta_rekomendasi,team_paraphrase,rek_02
+"kalo hari jumat rame, perlu tambah stok apa?",minta_rekomendasi,team_paraphrase,rek_03
+apa yg harus dibeli buat stok weekend?,minta_rekomendasi,team_paraphrase,rek_03
+prediksi kebutuhan bahan buat besok apa aja ya?,minta_rekomendasi,team_paraphrase,rek_03
+persiapan stok buat besok yang paling aman gimana?,minta_rekomendasi,team_paraphrase,rek_03
+urutin dong bahan yg paling urgent dibeli,minta_rekomendasi,team_paraphrase,rek_04
+prioritas belanja hari ini mulai dari mana?,minta_rekomendasi,team_paraphrase,rek_04
+mana yang harus dibeli duluan sebelum buka?,minta_rekomendasi,team_paraphrase,rek_04
+kasih urutan urgensi restock bahan baku dong,minta_rekomendasi,team_paraphrase,rek_04
+kira2 minggu ini perlu belanja apa aja?,minta_rekomendasi,team_paraphrase,rek_05
+yg perlu direstock sebelum akhir bulan apa?,minta_rekomendasi,team_paraphrase,rek_05
+rekomendasi belanja mingguan hidji apa aja?,minta_rekomendasi,team_paraphrase,rek_05
+rencana restock buat beberapa hari ke depan dong,minta_rekomendasi,team_paraphrase,rek_05
+cup sama tutup perlu beli lagi ga minggu ini?,minta_rekomendasi,team_paraphrase,rek_06
+kira2 minggu ini perlu belanja biji kopi berapa kilo ya?,minta_rekomendasi,team_paraphrase,rek_06
+susu uht besok perlu beli berapa liter?,minta_rekomendasi,team_paraphrase,rek_06
+perlu nambah stok cup reguler ga buat besok?,minta_rekomendasi,team_paraphrase,rek_06
+matcha sama susu oat kapan kira2 harus restock?,minta_rekomendasi,team_paraphrase,rek_07
+bahan apa yg paling cepet habis minggu ini?,minta_rekomendasi,team_paraphrase,rek_07
+bubuk matcha perlu beli berapa pack buat aman?,minta_rekomendasi,team_paraphrase,rek_07
+saran jumlah beli oat milk minggu ini brp?,minta_rekomendasi,team_paraphrase,rek_07
+rekomendasi restock susu uht berapa dus?,minta_rekomendasi,llm_augmented,rek_08
+besok susu uht diamond butuh berapa liter ya?,minta_rekomendasi,llm_augmented,rek_08
+hitungin kebutuhan belanja susu sama kopi besok,minta_rekomendasi,llm_augmented,rek_08
+saran pembelian bahan kopi hari ini apa aja?,minta_rekomendasi,llm_augmented,rek_08
+sirup rasa apa yang paling mendesak buat dibeli?,minta_rekomendasi,llm_augmented,rek_09
+sirup caramel sama vanilla perlu restock berapa botol?,minta_rekomendasi,llm_augmented,rek_09
+puree mango sama strawberry aman atau perlu beli?,minta_rekomendasi,llm_augmented,rek_09
+cek apakah sirup gula aren perlu diorder ulang,minta_rekomendasi,llm_augmented,rek_09
+es batu buat besok kira2 butuh berapa plastik?,minta_rekomendasi,llm_augmented,rek_10
+air galon perlu pesan lagi berapa galon?,minta_rekomendasi,llm_augmented,rek_10
+sedotan sama tutup cup perlu dibeli berapa slop?,minta_rekomendasi,llm_augmented,rek_10
+rekomendasi restock kebutuhan bar buat besok,minta_rekomendasi,llm_augmented,rek_10
+krimer santos besok butuh belanja brp kg?,minta_rekomendasi,llm_augmented,rek_11
+bubuk coklat sama red velvet perlu restock ga?,minta_rekomendasi,llm_augmented,rek_11
+topping oreo sama caramel crumbs perlu nambah brp?,minta_rekomendasi,llm_augmented,rek_11
+whipped cream buat besok disarankan beli berapa liter?,minta_rekomendasi,llm_augmented,rek_11
+kenapa susu uht disarankan beli 3 liter?,minta_rekomendasi,llm_augmented,rek_12
+alasan rekomendasi restock biji kopi 2 kg apa?,minta_rekomendasi,llm_augmented,rek_12
+dasar perhitungan jumlah beli bubuk matcha dari mana?,minta_rekomendasi,llm_augmented,rek_12
+jelasin rekomendasi belanja hari ini dong,minta_rekomendasi,llm_augmented,rek_12
+"kalau hari ini tutup, besok bahan apa yang rawan kosong?",minta_rekomendasi,llm_augmented,rek_13
+deteksi bahan yang berisiko stockout besok,minta_rekomendasi,llm_augmented,rek_13
+bahan apa yang cuma cukup buat 1 hari lagi?,minta_rekomendasi,llm_augmented,rek_13
+peringatan dini stok menipis buat minggu ini apa aja?,minta_rekomendasi,llm_augmented,rek_13
+tolong kasih saran belanja hemat buat besok pagi,minta_rekomendasi,llm_augmented,rek_14
+daftar restock yang sudah disesuaikan sama sisa gudang,minta_rekomendasi,llm_augmented,rek_14
+berapa dus cup reguler yang harus dibeli minggu ini?,minta_rekomendasi,llm_augmented,rek_14
+saran order harian berdasarkan pemakaian kemarin,minta_rekomendasi,llm_augmented,rek_14
+perlu beli gula cair berapa botol buat stok 3 hari?,minta_rekomendasi,llm_augmented,rek_15
+orange juice sama lemon kering perlu restock ga?,minta_rekomendasi,llm_augmented,rek_15
+saus caramel perlu ditambah atau masih aman?,minta_rekomendasi,llm_augmented,rek_15
+ringkasan rekomendasi restock hari ini apa aja?,minta_rekomendasi,llm_augmented,rek_15
+"buatin chat ke supplier susu dong, pesan 4 karton",buat_draf_pesanan,team_paraphrase,drf_01
+"buatin chat ke supplier susu dong, pesan 6 karton",buat_draf_pesanan,team_paraphrase,drf_01
+tolong bikinin draf whatsapp order susu uht ke supplier,buat_draf_pesanan,team_paraphrase,drf_01
+susunin pesan order susu uht 5 liter ke supplier susu,buat_draf_pesanan,team_paraphrase,drf_01
+tolong bikinin pesan order biji kopi 3 kg buat supplier,buat_draf_pesanan,team_paraphrase,drf_02
+buatin chat order biji kopi 2 kg ke roastery,buat_draf_pesanan,team_paraphrase,drf_02
+bikinin format pesan whatsapp buat beli beans kopi,buat_draf_pesanan,team_paraphrase,drf_02
+draf pesan pemesanan biji kopi house blend 4 kg dong,buat_draf_pesanan,team_paraphrase,drf_02
+"tolong bikin pesan order sirup caramel sama vanilla, masing2 3 botol",buat_draf_pesanan,team_paraphrase,drf_03
+buatin chat supplier sirup buat pesan caramel dan butterscotch,buat_draf_pesanan,team_paraphrase,drf_03
+bikinin draf order sirup gula aren 2 botol ke supplier,buat_draf_pesanan,team_paraphrase,drf_03
+susunin wa pemesanan sirup vanilla 3 botol dong,buat_draf_pesanan,team_paraphrase,drf_03
+bikinin chat buat nanya supplier susu oat ready ga,buat_draf_pesanan,team_paraphrase,drf_04
+buatin pesan whatsapp tanya stok oat milk ke supplier,buat_draf_pesanan,team_paraphrase,drf_04
+tolong draf chat konfirmasi ketersediaan bubuk matcha,buat_draf_pesanan,team_paraphrase,drf_04
+bikinin pesan singkat nanya jadwal kirim supplier besok,buat_draf_pesanan,team_paraphrase,drf_04
+"chat ke supplier cup 16oz, pesan 2 dus ya",buat_draf_pesanan,team_paraphrase,drf_05
+buatin pesan order cup reguler sama tutup cup ke supplier kemasan,buat_draf_pesanan,team_paraphrase,drf_05
+bikinin wa pesanan cup large 3 slop dan sedotan 2 pack,buat_draf_pesanan,team_paraphrase,drf_05
+tolong buatin draf beli kemasan cup ke supplier,buat_draf_pesanan,team_paraphrase,drf_05
+"bantuin bikin pesan ke supplier es batu, minta antar tiap pagi",buat_draf_pesanan,team_paraphrase,drf_06
+buatin chat wa ke tukang es batu buat kirim 5 plastik besok,buat_draf_pesanan,team_paraphrase,drf_06
+bikinin draf order es batu sama air galon ke supplier,buat_draf_pesanan,team_paraphrase,drf_06
+tolong susun pesan pengiriman air galon 4 galon besok pagi,buat_draf_pesanan,team_paraphrase,drf_06
+"draftin pesan komplain ke supplier, kemarin kirimnya telat",buat_draf_pesanan,team_paraphrase,drf_07
+buatin chat ke supplier kalau kemasan kemarin ada yang bocor,buat_draf_pesanan,team_paraphrase,drf_07
+tolong bikinin pesan konfirmasi ulang pengiriman supplier,buat_draf_pesanan,team_paraphrase,drf_07
+draf pesan follow up pesanan yang belum datang ke supplier,buat_draf_pesanan,team_paraphrase,drf_07
+buatin draf whatsapp order bubuk matcha 500 gram,buat_draf_pesanan,llm_augmented,drf_08
+bikinin pesan beli bubuk matcha ceremonial ke supplier,buat_draf_pesanan,llm_augmented,drf_08
+susunin chat pesanan hojicha sama matcha powder dong,buat_draf_pesanan,llm_augmented,drf_08
+format pesan order bubuk coklat 2 kg dan red velvet 1 kg,buat_draf_pesanan,llm_augmented,drf_08
+siapin draf pesan order seluruh bahan kritis hari ini,buat_draf_pesanan,llm_augmented,drf_09
+generate chat whatsapp pemesanan buat semua supplier,buat_draf_pesanan,llm_augmented,drf_09
+bikinin teks wa belanja ke semua supplier sesuai rekomendasi,buat_draf_pesanan,llm_augmented,drf_09
+buatkan draf pesan order otomatis dari hasil restock hari ini,buat_draf_pesanan,llm_augmented,drf_09
+buatin pesan beli mango puree 2 botol sama strawberry puree 2 botol,buat_draf_pesanan,llm_augmented,drf_10
+draf chat order whipped cream 3 liter ke supplier bahan kue,buat_draf_pesanan,llm_augmented,drf_10
+bikinin wa order skm carnation 6 kaleng dan krimer santos 2 kg,buat_draf_pesanan,llm_augmented,drf_10
+tolong buat format pesan beli oreo crumble dan caramel crumbs,buat_draf_pesanan,llm_augmented,drf_10
+buatin link whatsapp ke supplier susu sekarang,buat_draf_pesanan,llm_augmented,drf_11
+kasih teks pesan order yang sopan buat dikirim ke supplier,buat_draf_pesanan,llm_augmented,drf_11
+bikinin pesan whatsapp resmi pakai nama hidji coffee,buat_draf_pesanan,llm_augmented,drf_11
+susun pesan pemesanan bahan biar tinggal klik kirim,buat_draf_pesanan,llm_augmented,drf_11
+buatin draf order gula cair 3 botol dan saus caramel 2 botol,buat_draf_pesanan,llm_augmented,drf_12
+bikinin chat pesan choco chip sama lemon kering ke supplier,buat_draf_pesanan,llm_augmented,drf_12
+draf order orange juice 2 botol buat besok pagi,buat_draf_pesanan,llm_augmented,drf_12
+tolong buatin pesan beli sirup strawberry 2 botol,buat_draf_pesanan,llm_augmented,drf_12
+revisi draf pesan ke supplier susu jadi pesan 8 liter,buat_draf_pesanan,llm_augmented,drf_13
+ubah jumlah order di chat supplier biji kopi jadi 5 kg,buat_draf_pesanan,llm_augmented,drf_13
+tambahin cup large 2 slop ke draf pesan supplier kemasan,buat_draf_pesanan,llm_augmented,drf_13
+rapihin lagi kalimat chat order ke supplier biar lebih sopan,buat_draf_pesanan,llm_augmented,drf_13
+buatin pesan wa buat repeat order pesanan minggu lalu,buat_draf_pesanan,llm_augmented,drf_14
+bikinin chat order mingguan rutin ke supplier bahan kopi,buat_draf_pesanan,llm_augmented,drf_14
+draf pesan ke supplier agar barang diantar sebelum jam 9 pagi,buat_draf_pesanan,llm_augmented,drf_14
+tolong siapkan teks konfirmasi orderan ke supplier utama,buat_draf_pesanan,llm_augmented,drf_14
+buatin pesan whatsapp order darurat susu oat 2 dus hari ini,buat_draf_pesanan,llm_augmented,drf_15
+bikinin chat cepat ke supplier minta kirim hari ini juga,buat_draf_pesanan,llm_augmented,drf_15
+draf pesan tanya estimasi sampai barang ke supplier,buat_draf_pesanan,llm_augmented,drf_15
+susunin pesan terima kasih dan konfirmasi barang sudah diterima,buat_draf_pesanan,llm_augmented,drf_15
+matcha latte pake bubuk matcha brp gram ya?,tanya_resep_sop,team_paraphrase,sop_01
+bubuk matcha buat 1 cup ukuran 16oz brp gram?,tanya_resep_sop,team_paraphrase,sop_01
+matcha latte iced takaran susunya brp ml?,tanya_resep_sop,team_paraphrase,sop_01
+resep matcha latte reguler takarannya gimana?,tanya_resep_sop,team_paraphrase,sop_01
+es kopi hidji pake gula aren berapa sdm?,tanya_resep_sop,team_paraphrase,sop_02
+takaran es kopi hidji gula arennya berapa ml?,tanya_resep_sop,team_paraphrase,sop_02
+komposisi es kopi hidji pakai susu uht brp ml?,tanya_resep_sop,team_paraphrase,sop_02
+resep es kopi hidji ukuran reguler apa aja bahannya?,tanya_resep_sop,team_paraphrase,sop_02
+es batunya brp scoop ya buat 16oz?,tanya_resep_sop,team_paraphrase,sop_03
+kalo pesen less sugar gulanya dikurangin jadi brp?,tanya_resep_sop,team_paraphrase,sop_03
+takaran es batu untuk cup large berapa gram?,tanya_resep_sop,team_paraphrase,sop_03
+"kalau upsize ke large, sirupnya nambah berapa ml?",tanya_resep_sop,team_paraphrase,sop_03
+sop closing bar urutannya apa aja?,tanya_resep_sop,team_paraphrase,sop_04
+jam buka sama closing hari juma'at jam berapa ya?,tanya_resep_sop,team_paraphrase,sop_04
+langkah-langkah input sisa stok pas closing gimana?,tanya_resep_sop,team_paraphrase,sop_04
+urutan kerja barista saat closing jam 16.40 apa aja?,tanya_resep_sop,team_paraphrase,sop_04
+cara simpan susu oat yg udah dibuka gimana?,tanya_resep_sop,team_paraphrase,sop_05
+berapa lama susu uht yg udah dibuka masih aman?,tanya_resep_sop,team_paraphrase,sop_05
+sop penyimpanan bubuk matcha biar ga menggumpal gimana?,tanya_resep_sop,team_paraphrase,sop_05
+suhu penyimpanan whipped cream sama puree di chiller brp?,tanya_resep_sop,team_paraphrase,sop_05
+cara ngecek beda stok sistem sama stok fisik gimana?,tanya_resep_sop,team_paraphrase,sop_06
+kalau mau stock opname sore prosedurnya gimana ya?,tanya_resep_sop,team_paraphrase,sop_06
+aturan batas minimum stok di sistem cara bacanya gimana?,tanya_resep_sop,team_paraphrase,sop_06
+panduan pakai aplikasi stok pas shift pagi gimana?,tanya_resep_sop,team_paraphrase,sop_06
+"kalau sirup caramel habis, menu apa aja yang kena?",tanya_resep_sop,llm_augmented,sop_07
+menu yang terdampak kalau bubuk matcha kosong apa aja?,tanya_resep_sop,llm_augmented,sop_07
+"kalau susu uht habis, minuman apa yang ga bisa dibuat?",tanya_resep_sop,llm_augmented,sop_07
+cek dampak menu kalau oat milk lagi kosong dong,tanya_resep_sop,llm_augmented,sop_07
+mango matcha latte pakai mango puree berapa ml?,tanya_resep_sop,llm_augmented,sop_08
+strawberry matcha takaran puree-nya brp ml?,tanya_resep_sop,llm_augmented,sop_08
+resep butterscotch sea salt latte komposisinya apa?,tanya_resep_sop,llm_augmented,sop_08
+hojicha latte pakai bubuk hojicha berapa gram?,tanya_resep_sop,llm_augmented,sop_08
+coklat iced pake bubuk coklat brp gram?,tanya_resep_sop,llm_augmented,sop_09
+red velvet latte takaran bubuknya berapa gram ya?,tanya_resep_sop,llm_augmented,sop_09
+caramel macchiato pakai saus caramel berapa ml?,tanya_resep_sop,llm_augmented,sop_09
+salted caramel latte resepnya pakai bahan apa aja?,tanya_resep_sop,llm_augmented,sop_09
+menu oreo shake atau cookies pakai oreo berapa gram?,tanya_resep_sop,llm_augmented,sop_10
+takaran krimer santos untuk es kopi susu berapa gram?,tanya_resep_sop,llm_augmented,sop_10
+americano orange pakai orange juice berapa ml?,tanya_resep_sop,llm_augmented,sop_10
+menu apa aja yang pakai whipped cream?,tanya_resep_sop,llm_augmented,sop_10
+daftar menu yang pakai sirup vanilla apa aja ya?,tanya_resep_sop,llm_augmented,sop_11
+gula aren cair dipakai di menu mana aja?,tanya_resep_sop,llm_augmented,sop_11
+sedotan sama cup reguler dipakai buat varian apa aja?,tanya_resep_sop,llm_augmented,sop_11
+menu apa yang menggunakan caramel crumbs sebagai topping?,tanya_resep_sop,llm_augmented,sop_11
+1 dus susu uht isinya berapa ml total?,tanya_resep_sop,llm_augmented,sop_12
+1 botol sirup caramel isinya berapa ml?,tanya_resep_sop,llm_augmented,sop_12
+1 plastik es batu berat standarnya berapa gram?,tanya_resep_sop,llm_augmented,sop_12
+1 slop cup reguler isinya berapa pcs?,tanya_resep_sop,llm_augmented,sop_12
+sop kebersihan grinder sebelum tutup gimana?,tanya_resep_sop,llm_augmented,sop_13
+standar waktu input stok closing maksimal berapa menit?,tanya_resep_sop,llm_augmented,sop_13
+prosedur terima barang dari supplier saat pagi gimana?,tanya_resep_sop,llm_augmented,sop_13
+siapa yang berhak ubah batas minimum stok di aplikasi?,tanya_resep_sop,llm_augmented,sop_13
+perbandingan espresso sama susu di kopi susu apa?,tanya_resep_sop,llm_augmented,sop_14
+takaran skm carnation di resep kopi susu berapa ml?,tanya_resep_sop,llm_augmented,sop_14
+gula cair untuk minuman teh atau non-kopi berapa ml?,tanya_resep_sop,llm_augmented,sop_14
+resep dirty matcha pakai espresso berapa shot?,tanya_resep_sop,llm_augmented,sop_14
+menu non-coffee yang paling banyak bahannya apa?,tanya_resep_sop,llm_augmented,sop_15
+apa bedanya resep cup reguler sama cup large?,tanya_resep_sop,llm_augmented,sop_15
+kapan waktu paling tepat buat cek sisa stok sore?,tanya_resep_sop,llm_augmented,sop_15
+bagaimana sop kalau ada barang datang dari kurir?,tanya_resep_sop,llm_augmented,sop_15
+sirup caramel pecah 1 botol pas beresin bar,lapor_kendala_stok,team_paraphrase,knd_01
+botol sirup vanilla jatuh dan pecah di meja bar,lapor_kendala_stok,team_paraphrase,knd_01
+lapor sirup butterscotch tumpah setengah botol,lapor_kendala_stok,team_paraphrase,knd_01
+sirup gula aren bocor pas baru nyampe dari supplier,lapor_kendala_stok,team_paraphrase,knd_01
+"susu oat basi 1 liter, perlu dicatat",lapor_kendala_stok,team_paraphrase,knd_02
+susu uht ada yang basi 2 kotak di kulkas,lapor_kendala_stok,team_paraphrase,knd_02
+lapor whipped cream udah kecut dan kadaluarsa,lapor_kendala_stok,team_paraphrase,knd_02
+"susu full cream menggumpal pas dibuka, ga bisa dipakai",lapor_kendala_stok,team_paraphrase,knd_02
+stok sirup vanilla di sistem 3 tapi fisiknya cuma 2,lapor_kendala_stok,team_paraphrase,knd_03
+"ada selisih stok susu uht, catat di mana ya?",lapor_kendala_stok,team_paraphrase,knd_03
+jumlah cup reguler di rak beda sama catatan aplikasi,lapor_kendala_stok,team_paraphrase,knd_03
+stok fisik bubuk matcha kurang 100 gram dari sistem,lapor_kendala_stok,team_paraphrase,knd_03
+cup 16oz sobek 5 biji pas buka dus,lapor_kendala_stok,team_paraphrase,knd_04
+tutup cup banyak yang penyok dan ga bisa dipakai,lapor_kendala_stok,team_paraphrase,knd_04
+1 pack sedotan basah kena tumpahan air,lapor_kendala_stok,team_paraphrase,knd_04
+cup large ada 10 pcs yang cacat produksi,lapor_kendala_stok,team_paraphrase,knd_04
+es batu habis duluan padahal masih sore,lapor_kendala_stok,team_paraphrase,knd_05
+air galon habis mendadak di tengah jam rame,lapor_kendala_stok,team_paraphrase,knd_05
+es batu di freezer mencair karena kulkas kurang dingin,lapor_kendala_stok,team_paraphrase,knd_05
+"stok es kristal kosong total, harus beli darurat",lapor_kendala_stok,team_paraphrase,knd_05
+"gula aren cair berjamur di botol, udah dibuang",lapor_kendala_stok,team_paraphrase,knd_06
+mango puree udah expired tanggalnya hari ini,lapor_kendala_stok,team_paraphrase,knd_06
+"strawberry puree berubah bau, terpaksa dibuang 500 ml",lapor_kendala_stok,team_paraphrase,knd_06
+lemon kering jamuran karena toples ga rapat,lapor_kendala_stok,team_paraphrase,knd_06
+bubuk coklat tumpah setengah pack pas dituang,lapor_kendala_stok,team_paraphrase,knd_07
+bubuk matcha tumpah sekitar 50 gram di meja racik,lapor_kendala_stok,team_paraphrase,knd_07
+krimer santos ketumpahan air 1 toples,lapor_kendala_stok,team_paraphrase,knd_07
+biji kopi tumpah dari hopper pas mau giling,lapor_kendala_stok,team_paraphrase,knd_07
+grinder macet pas jam rame,lapor_kendala_stok,team_paraphrase,knd_08
+timbangan digital bar error terus baterainya habis,lapor_kendala_stok,team_paraphrase,knd_08
+"chiller bawah kurang dingin, susu rawan cepat rusak",lapor_kendala_stok,team_paraphrase,knd_08
+mesin sealer atau tutup cup sering nyangkut,lapor_kendala_stok,team_paraphrase,knd_08
+lapor oreo melempem 1 bungkus karena plastik sobek,lapor_kendala_stok,llm_augmented,knd_09
+caramel crumbs menggumpal kena lembab,lapor_kendala_stok,llm_augmented,knd_09
+choco chip meleleh sebagian di gudang,lapor_kendala_stok,llm_augmented,knd_09
+bubuk red velvet kemasukan semut sekitar 100 gram,lapor_kendala_stok,llm_augmented,knd_09
+barang kiriman supplier susu kurang 1 karton dari nota,lapor_kendala_stok,llm_augmented,knd_10
+"supplier salah kirim varian sirup, harusnya caramel malah hazelnut",lapor_kendala_stok,llm_augmented,knd_10
+pengiriman es batu telat datang jam 11 siang,lapor_kendala_stok,llm_augmented,knd_10
+kemasan bubuk hojicha robek pas diantar kurir,lapor_kendala_stok,llm_augmented,knd_10
+tadi salah catat pemakaian susu uht pas closing,lapor_kendala_stok,llm_augmented,knd_11
+lupa input stok masuk biji kopi 2 kg kemarin,lapor_kendala_stok,llm_augmented,knd_11
+"ada minuman gagal bikin 2 cup, bahan kebuang",lapor_kendala_stok,llm_augmented,knd_11
+barista salah takar sirup jadi kebuang 1 porsi,lapor_kendala_stok,llm_augmented,knd_11
+skm carnation kalengnya penyok parah 2 buah,lapor_kendala_stok,llm_augmented,knd_12
+orange juice udah lewat batas simpan di kulkas,lapor_kendala_stok,llm_augmented,knd_12
+saus caramel menggumpal dan susah dipump,lapor_kendala_stok,llm_augmented,knd_12
+gula cair tumpah 300 ml pas mindahin ke botol pump,lapor_kendala_stok,llm_augmented,knd_12
+lapor kendala: stok sea salt hilang 1 bungkus di gudang,lapor_kendala_stok,llm_augmented,knd_13
+sirup salted caramel tumpah pas dibersihin,lapor_kendala_stok,llm_augmented,knd_13
+ada botol sirup retak di rak paling bawah,lapor_kendala_stok,llm_augmented,knd_13
+catatan waste hari ini: susu uht basi 500 ml,lapor_kendala_stok,llm_augmented,knd_13
+wifi tablet kasir mati jadi catat stok telat masuk,lapor_kendala_stok,llm_augmented,knd_14
+kemasan vacuum biji kopi bocor udara,lapor_kendala_stok,llm_augmented,knd_14
+tutup botol sirup rusak sehingga susah ditutup rapat,lapor_kendala_stok,llm_augmented,knd_14
+es batu dari supplier banyak yang hancur jadi air,lapor_kendala_stok,llm_augmented,knd_14
+tolong catat kehilangan 1 pack sedotan dari gudang,lapor_kendala_stok,llm_augmented,knd_15
+laporkan kerusakan 20 pcs cup reguler kena air,lapor_kendala_stok,llm_augmented,knd_15
+catat waste bubuk matcha kadaluarsa 100 gram,lapor_kendala_stok,llm_augmented,knd_15
+ada selisih 500 ml antara stok sistem dan kulkas,lapor_kendala_stok,llm_augmented,knd_15
+siapa presiden indonesia sekarang?,di_luar_konteks,llm_augmented,out_01
+kapan pemilu berikutnya dilaksanakan?,di_luar_konteks,llm_augmented,out_01
+berita politik terbaru hari ini apa?,di_luar_konteks,llm_augmented,out_01
+siapa nama menteri keuangan indonesia?,di_luar_konteks,llm_augmented,out_01
+prediksi cuaca yogyakarta hari ini?,di_luar_konteks,llm_augmented,out_02
+besok di sleman bakal hujan deras atau cerah?,di_luar_konteks,llm_augmented,out_02
+suhu udara di jogja malam ini berapa derajat?,di_luar_konteks,llm_augmented,out_02
+perkiraan cuaca minggu depan gimana?,di_luar_konteks,llm_augmented,out_02
+skor pertandingan bola semalam berapa?,di_luar_konteks,llm_augmented,out_03
+siapa pemenang piala dunia terakhir?,di_luar_konteks,llm_augmented,out_03
+jadwal liga inggris akhir pekan ini apa aja?,di_luar_konteks,llm_augmented,out_03
+timnas indonesia main lagi kapan?,di_luar_konteks,llm_augmented,out_03
+ajarin cara coding python loop dong,di_luar_konteks,llm_augmented,out_04
+gimana cara fix bug null pointer di javascript?,di_luar_konteks,llm_augmented,out_04
+bedanya react sama vue js apa ya?,di_luar_konteks,llm_augmented,out_04
+contoh query sql buat join dua tabel,di_luar_konteks,llm_augmented,out_04
+minta resep nasi goreng kampung yang enak,di_luar_konteks,llm_augmented,out_05
+cara masak rendang daging sapi biar empuk gimana?,di_luar_konteks,llm_augmented,out_05
+bumbu soto ayam lamongan apa aja?,di_luar_konteks,llm_augmented,out_05
+resep bikin martabak manis teflon di rumah,di_luar_konteks,llm_augmented,out_05
+berita gosip artis hari ini apa?,di_luar_konteks,llm_augmented,out_06
+rekomendasi film netflix terbaru dong,di_luar_konteks,llm_augmented,out_06
+judul lagu tulus yang paling populer apa?,di_luar_konteks,llm_augmented,out_06
+rekomendasi anime action yang seru buat ditonton,di_luar_konteks,llm_augmented,out_06
+harga bitcoin hari ini naik atau turun?,di_luar_konteks,llm_augmented,out_07
+kurs dolar ke rupiah sekarang berapa?,di_luar_konteks,llm_augmented,out_07
+rekomendasi saham bluechip buat jangka panjang,di_luar_konteks,llm_augmented,out_07
+harga emas antam 1 gram hari ini berapa?,di_luar_konteks,llm_augmented,out_07
+jadwal kereta api jogja ke jakarta jam berapa?,di_luar_konteks,llm_augmented,out_08
+rute transjogja ke malioboro naik jalur apa?,di_luar_konteks,llm_augmented,out_08
+harga tiket pesawat jogja bali bulan depan,di_luar_konteks,llm_augmented,out_08
+jarak tempuh jogja ke solo lewat tol berapa menit?,di_luar_konteks,llm_augmented,out_08
+berapa hasil 25 dikali 48?,di_luar_konteks,llm_augmented,out_09
+akar kuadrat dari 144 berapa?,di_luar_konteks,llm_augmented,out_09
+rumus luas lingkaran itu gimana?,di_luar_konteks,llm_augmented,out_09
+konversi 50 mil ke kilometer berapa?,di_luar_konteks,llm_augmented,out_09
+cara daftar cpns tahun ini gimana?,di_luar_konteks,llm_augmented,out_10
+syarat beasiswa lpdp apa aja?,di_luar_konteks,llm_augmented,out_10
+jadwal libur nasional bulan depan kapan?,di_luar_konteks,llm_augmented,out_10
+cara perpanjang sim online lewat aplikasi,di_luar_konteks,llm_augmented,out_10
+rekomendasi tempat wisata hits di bandung,di_luar_konteks,llm_augmented,out_11
+hotel murah dekat stasiun tugu jogja apa?,di_luar_konteks,llm_augmented,out_11
+tempat makan bakso paling enak di yogyakarta,di_luar_konteks,llm_augmented,out_11
+pantai di gunungkidul yang bagus buat sunset,di_luar_konteks,llm_augmented,out_11
+spesifikasi hp android 3 jutaan paling bagus,di_luar_konteks,llm_augmented,out_12
+rekomendasi laptop buat kuliah informatika,di_luar_konteks,llm_augmented,out_12
+cara mengatasi wifi laptop yang sering putus,di_luar_konteks,llm_augmented,out_12
+tips merawat baterai hp biar awet,di_luar_konteks,llm_augmented,out_12
+siapa penemu lampu pijar?,di_luar_konteks,llm_augmented,out_13
+ibukota negara jepang apa?,di_luar_konteks,llm_augmented,out_13
+berapa jumlah planet di tata surya?,di_luar_konteks,llm_augmented,out_13
+kapan perang dunia kedua berakhir?,di_luar_konteks,llm_augmented,out_13
+artinya kata procrastinate dalam bahasa indonesia apa?,di_luar_konteks,llm_augmented,out_14
+terjemahkan kalimat ini ke bahasa inggris dong,di_luar_konteks,llm_augmented,out_14
+sinonim kata efektif itu apa aja?,di_luar_konteks,llm_augmented,out_14
+buatkan pantun lucu buat temen ulang tahun,di_luar_konteks,llm_augmented,out_14
+"halo selamat pagi, lagi ngapain?",di_luar_konteks,llm_augmented,out_15
+ceritain dong lelucon bapak-bapak yang lucu,di_luar_konteks,llm_augmented,out_15
+kamu bisa main catur atau tebak-tebakan ga?,di_luar_konteks,llm_augmented,out_15
+tips diet sehat dalam seminggu gimana?,di_luar_konteks,llm_augmented,out_15

@@ -30,6 +30,7 @@ class KnowledgeBase:
         self.materials: dict[str, dict] = {m["id"]: m for m in raw.get("materials", [])}
         self.menus: dict[str, dict] = {m["id"]: m for m in raw.get("menus", [])}
         self.recipes: list[dict] = raw.get("recipes", [])
+        self.simulation_parameters: dict[str, dict] = raw.get("simulation_parameters", {})
         self._material_to_menus: dict[str, list[str]] = {}
         self._menu_recipes: dict[str, list[dict]] = {}
         self._build_indexes()

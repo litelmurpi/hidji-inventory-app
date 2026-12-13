@@ -12,11 +12,11 @@ def test_forecast_daily_ridge_with_liter_to_ml_conversion():
                 "material_id": "KOP03",
                 "unit": "liter",
                 "history": [
-                    {"date": "2026-11-18", "used_qty": 4.0},
-                    {"date": "2026-11-19", "used_qty": 4.5},
-                    {"date": "2026-11-20", "used_qty": 5.0},
-                    {"date": "2026-11-21", "used_qty": 4.2},
-                    {"date": "2026-11-23", "used_qty": 4.6},
+                    {"date": "2026-11-18", "used_qty": 2.0},
+                    {"date": "2026-11-19", "used_qty": 2.2},
+                    {"date": "2026-11-20", "used_qty": 2.5},
+                    {"date": "2026-11-21", "used_qty": 2.1},
+                    {"date": "2026-11-23", "used_qty": 2.3},
                 ],
             }
         ],
@@ -31,7 +31,7 @@ def test_forecast_daily_ridge_with_liter_to_ml_conversion():
     assert pred["unit"] == "liter"
     # Predicted liter demand must remain on liter scale (< 20), not ml scale
     assert 0.0 < pred["forecast_next_day"] <= 20.0
-    assert pred["baseline_ma7"] == 4.46
+    assert pred["baseline_ma7"] == 2.22
 
 
 def test_forecast_daily_short_history_falls_back_to_ma5():
