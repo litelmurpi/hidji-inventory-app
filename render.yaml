@@ -10,8 +10,10 @@ services:
     envVars:
       # Cek ulang nama model aktif di changelog Gemini API sebelum deploy.
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: GEMINI_API_KEY
         sync: false
       - key: AI_SERVICE_INTERNAL_KEY
-        sync: false
+        generateValue: true
+      - key: REQUIRE_INTERNAL_KEY
+        value: "true"

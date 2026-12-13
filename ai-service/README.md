@@ -100,9 +100,10 @@ Setelah container berjalan, periksa `http://localhost:8000/health`.
 
 | Variabel | Nilai | Keterangan |
 | :--- | :--- | :--- |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Cek ulang nama model aktif di changelog Gemini API sebelum deploy. |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Cek ulang nama model aktif di changelog Gemini API sebelum deploy. |
 | `GEMINI_API_KEY` | `<isi di dashboard>` | API key Gemini (opsional; jika kosong, otomatis pakai fallback lokal). |
-| `AI_SERVICE_INTERNAL_KEY` | `<isi di dashboard>` | Kunci autentikasi internal untuk header `X-Internal-Key` dari Backend Express. |
+| `AI_SERVICE_INTERNAL_KEY` | `<auto-generate / isi di dashboard>` | Wajib terisi di produksi (`generateValue: true` di Blueprint) untuk header `X-Internal-Key` dari Backend Express. |
+| `REQUIRE_INTERNAL_KEY` | `true` | Memastikan service gagal startup (*fail-fast*) bila `AI_SERVICE_INTERNAL_KEY` kosong di lingkungan publik. |
 
 > **Peringatan Keamanan:** Jangan pernah melakukan commit file `.env` atau API key/secret apa pun ke repositori Git.
 
@@ -114,4 +115,10 @@ Instance Render Free Tier masuk mode tidur (*sleep*) setelah **15 menit** idle, 
 
 1. `GET /health` mengembalikan `200 OK` dengan `"model_loaded": true` dan `"model_version": "tfidf-logreg-v1.1"`.
 2. `GET /docs` dapat diakses untuk dokumentasi OpenAPI interaktif.
-3. Endpoint `POST /v1/*` mewajibkan header `X-Internal-Key` yang sesuai apabila `AI_SERVICE_INTERNAL_KEY` diisi di dashboard.
+3. Endpoint `POST /v1/*` mewajibkan header `X-Internal-Key` yang sesuai apabila `AI_SERVICE_INTERNAL_KEY` diisi di dashboard. Pastikan request tanpa header mengembalikan HTTP `401`:
+
+```bash
+curl -i -X POST https://<service-url>/v1/intent \
+  -H "Content-Type: application/json" \
+  -d '{"text":"cek stok susu"}'
+```

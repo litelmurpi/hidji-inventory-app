@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,10 +17,20 @@ def verify_internal_key(x_internal_key: str | None = Header(default=None)) -> No
         )
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if settings.require_internal_key and not settings.ai_service_internal_key.strip():
+        raise RuntimeError(
+            "AI_SERVICE_INTERNAL_KEY wajib diisi saat REQUIRE_INTERNAL_KEY=true."
+        )
+    yield
+
+
 app = FastAPI(
     title="Matchamind x Hidji AI & Forecast Service",
     version="1.0.0",
     description="Microservice FastAPI untuk klasifikasi intent NLP, forecasting kebutuhan bahan (Ridge DS), dan restock advisor.",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
