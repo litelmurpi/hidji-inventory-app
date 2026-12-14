@@ -2,13 +2,11 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import GmLayout from './components/GmLayout.jsx';
 import CashPage from './pages/CashPage.jsx';
 import ClosingPage from './pages/ClosingPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MenusPage from './pages/MenusPage.jsx';
 import PosPage from './pages/PosPage.jsx';
 import StockInPage from './pages/StockInPage.jsx';
 import UsersPage from './pages/UsersPage.jsx';
-import AsistenPage from './pages/gm/AsistenPage';
 import GMDashboardPage from './pages/gm/GMDashboardPage';
 import MutasiPage from './pages/gm/MutasiPage';
 import { getHomePathByRole, useAuthStore } from './store/authStore';
@@ -45,33 +43,21 @@ export default function App() {
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
 
-        {/* GM Routes unified inside GmLayout (Hidji Design System.figcraft v2) */}
+        {/* GM Routes unified inside GmLayout (7-item sidebar + global Assistant drawer) */}
         <Route element={<ProtectedRoute allowedRoles={['gm']} />}>
           <Route element={<GmLayout />}>
-            <Route
-              path="/gm"
-              element={<GMDashboardPage activeTab="ringkasan" embedded />}
-            />
-            <Route
-              path="/gm/restock"
-              element={<GMDashboardPage activeTab="ringkasan" focusRestock embedded />}
-            />
-            <Route
-              path="/gm/stok"
-              element={<GMDashboardPage activeTab="stok" embedded />}
-            />
-            <Route
-              path="/gm/approvals"
-              element={<GMDashboardPage activeTab="approvals" embedded />}
-            />
-            <Route path="/gm/asisten" element={<AsistenPage />} />
+            <Route path="/gm" element={<GMDashboardPage activeTab="ringkasan" />} />
+            <Route path="/gm/restock" element={<GMDashboardPage activeTab="restock" />} />
+            <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
             <Route path="/gm/mutasi" element={<MutasiPage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/menus" element={<MenusPage />} />
             <Route path="/cash" element={<CashPage />} />
             <Route path="/users" element={<UsersPage />} />
           </Route>
+          <Route path="/dashboard" element={<Navigate to="/gm" replace />} />
           <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
+          <Route path="/gm/approvals" element={<Navigate to="/users" replace />} />
+          <Route path="/gm/asisten" element={<Navigate to="/gm" replace />} />
         </Route>
 
         {/* Barista Routes */}

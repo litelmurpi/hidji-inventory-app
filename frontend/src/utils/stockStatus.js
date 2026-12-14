@@ -8,14 +8,14 @@ export const STOCK_STATUS_CONFIG = {
   menipis: {
     key: 'menipis',
     label: 'Menipis',
-    badgeClass: 'bg-warning-bg text-mocha border border-warning/40',
-    dotClass: 'bg-warning-bg0',
+    badgeClass: 'bg-warning-bg text-menipis border border-warning/40',
+    dotClass: 'bg-menipis',
   },
   habis: {
     key: 'habis',
     label: 'Habis',
-    badgeClass: 'bg-error-bg text-error border border-error/30',
-    dotClass: 'bg-error-bg0',
+    badgeClass: 'bg-error-bg text-habis border border-error/30',
+    dotClass: 'bg-habis',
   },
 };
 

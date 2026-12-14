@@ -1,4 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import {
+  useIsFetching,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   ArrowDownToLine,
   Bot,
@@ -10,6 +16,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ReceiptText,
+  RefreshCw,
   ShoppingBag,
   Users,
   WalletCards,
@@ -17,9 +24,11 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { getRestockRecommendations, getUsers, postAssistantChat } from '../api/services';
 import { useAuth } from '../context/useAuth.js';
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
+import AssistantChatPanel from './dashboard/AssistantChatPanel';
 import ThemeToggle from './ThemeToggle.jsx';
 import HidjiMark from './ui/HidjiMark.jsx';
 
@@ -28,14 +37,14 @@ const links = [
     to: '/gm',
     end: true,
     label: 'Dasbor',
-    subtitle: 'Ringkasan hari operasional',
+    subtitle: 'Pendapatan POS, status stok, dan ringkasan harian',
     icon: LayoutDashboard,
     group: 'Operasional',
   },
   {
     to: '/gm/stok',
     label: 'Stok & Bahan',
-    subtitle: 'Stok fisik, yang ditahan pesanan, dan yang tersedia',
+    subtitle: 'Stok fisik, filter status, dan proyeksi bahan baku',
     icon: Package,
     group: 'Operasional',
   },
@@ -45,13 +54,7 @@ const links = [
     subtitle: 'Jumlah dihitung sistem, draf pesan disusun asisten',
     icon: ShoppingBag,
     group: 'Operasional',
-  },
-  {
-    to: '/gm/asisten',
-    label: 'Asisten',
-    subtitle: 'Tanya stok, resep, dan draf pesanan',
-    icon: Bot,
-    group: 'Operasional',
+    badgeKey: 'restock',
   },
   {
     to: '/menus',
@@ -80,6 +83,7 @@ const links = [
     subtitle: 'Persetujuan pendaftaran akun barista dan daftar akun',
     icon: Users,
     group: 'Akun',
+    badgeKey: 'pendingUsers',
   },
 ];
 
@@ -96,8 +100,48 @@ function GmLayout() {
   const { user, logout } = useAuth();
   const isOnline = useOnlineStatus();
   const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const isFetching = useIsFetching();
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  const restockQuery = useQuery({
+    queryKey: ['restock-recommendations', undefined, false, false],
+    queryFn: () => getRestockRecommendations({}),
+    staleTime: 60 * 1000,
+  });
+
+  const usersQuery = useQuery({
+    queryKey: ['users'],
+    queryFn: getUsers,
+    staleTime: 60 * 1000,
+  });
+
+  const chatMutation = useMutation({
+    mutationFn: ({ text }) => postAssistantChat({ text }),
+  });
+
+  useEffect(() => {
+    if (!isAssistantOpen) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setIsAssistantOpen(false);
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAssistantOpen]);
+
+  const restockCount = restockQuery.data?.items?.length || 0;
+  const pendingUsersCount = (usersQuery.data || []).filter(
+    (u) => u.role === 'barista' && u.status === 'pending'
+  ).length;
+
+  const badgeCounts = {
+    restock: restockCount,
+    pendingUsers: pendingUsersCount,
+  };
 
   const currentPage =
     links.find((item) =>
@@ -126,6 +170,20 @@ function GmLayout() {
     minute: '2-digit',
   }).format(new Date());
 
+  function handleRefreshAll() {
+    queryClient.invalidateQueries();
+  }
+
+  function handleAssistantAction(action) {
+    if (action?.type !== 'navigate' || !action?.target) return;
+    setIsAssistantOpen(false);
+    if (action.target.includes('restock')) {
+      navigate('/gm/restock');
+      return;
+    }
+    navigate(action.target);
+  }
+
   function renderNavigation(isCompact = false) {
     return groups.map((group) => (
       <div className="mb-4" key={group}>
@@ -137,25 +195,43 @@ function GmLayout() {
         <div className="grid gap-1">
           {links
             .filter((item) => item.group === group)
-            .map(({ to, end, label, icon: Icon }) => (
-              <NavLink
-                className={({ isActive }) =>
-                  `flex min-h-10 items-center ${isCompact ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-[10px] text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                  }`
-                }
-                end={end}
-                key={to}
-                onClick={() => setDrawerOpen(false)}
-                title={isCompact ? label : undefined}
-                to={to}
-              >
-                <Icon aria-hidden="true" className="size-4 shrink-0" />
-                {!isCompact && <span className="truncate">{label}</span>}
-              </NavLink>
-            ))}
+            .map(({ to, end, label, icon: Icon, badgeKey }) => {
+              const badgeCount = badgeKey ? badgeCounts[badgeKey] : 0;
+              return (
+                <NavLink
+                  className={({ isActive }) =>
+                    `flex min-h-10 items-center ${isCompact ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-[10px] text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`
+                  }
+                  end={end}
+                  key={to}
+                  onClick={() => setDrawerOpen(false)}
+                  title={isCompact ? label : undefined}
+                  to={to}
+                >
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  {!isCompact && (
+                    <>
+                      <span className="truncate flex-1">{label}</span>
+                      {badgeCount > 0 && (
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                            badgeKey === 'pendingUsers'
+                              ? 'bg-menipis-soft text-menipis'
+                              : 'bg-brand-soft text-brand'
+                          }`}
+                        >
+                          {badgeCount}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
         </div>
       </div>
     ));
@@ -272,13 +348,17 @@ function GmLayout() {
               </button>
               <div className="min-w-0">
                 <p className="truncate text-[11px] text-muted-foreground">
-                  {greeting}, <span className="font-medium text-foreground">{user?.name || 'General Manager'}</span> · {today}
+                  {greeting},{' '}
+                  <span className="font-medium text-foreground">
+                    {user?.name || 'General Manager'}
+                  </span>{' '}
+                  · {today}
                 </p>
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                   <h1 className="truncate text-lg sm:text-xl font-semibold tracking-tight text-foreground">
                     {currentPage.label}
                   </h1>
-                  <span className="hidden truncate text-xs text-muted-foreground lg:inline">
+                  <span className="hidden truncate text-xs text-muted-foreground xl:inline">
                     {currentPage.subtitle}
                   </span>
                 </div>
@@ -291,6 +371,29 @@ function GmLayout() {
                   Demo lokal
                 </span>
               )}
+              <button
+                aria-controls="global-assistant-drawer"
+                aria-expanded={isAssistantOpen}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border border-brand/40 bg-brand-soft px-3 text-xs font-semibold text-foreground transition-colors hover:border-brand"
+                onClick={() => setIsAssistantOpen(true)}
+                type="button"
+              >
+                <Bot aria-hidden="true" className="size-4 text-brand" />
+                <span className="hidden sm:inline">Asisten Stok</span>
+              </button>
+              <button
+                aria-label="Muat ulang data"
+                className="hidden min-h-10 items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted lg:inline-flex"
+                disabled={isFetching > 0}
+                onClick={handleRefreshAll}
+                type="button"
+              >
+                <RefreshCw
+                  aria-hidden="true"
+                  className={`size-3.5 ${isFetching > 0 ? 'animate-spin' : ''}`}
+                />
+                <span>Muat Ulang</span>
+              </button>
               <span className="hidden sm:inline-flex">
                 <ThemeToggle />
               </span>
@@ -313,10 +416,51 @@ function GmLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-5 md:pb-8">
+        <main className="w-full flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-5 md:pb-8">
           <Outlet />
         </main>
       </div>
+
+      {/* Global Asisten Stok Drawer */}
+      <div
+        aria-hidden="true"
+        className={`fixed inset-0 z-40 bg-black/40 transition-opacity ${
+          isAssistantOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setIsAssistantOpen(false)}
+      />
+      <aside
+        aria-label="Asisten Stok Hidji"
+        aria-modal="true"
+        className={`fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-background shadow-2xl transition-transform duration-200 sm:w-[420px] ${
+          isAssistantOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+        id="global-assistant-drawer"
+        inert={!isAssistantOpen}
+        role="dialog"
+      >
+        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
+          <div className="flex items-center gap-2">
+            <Bot aria-hidden="true" className="size-4 text-brand" />
+            <span className="text-sm font-semibold text-foreground">Asisten Stok Hidji</span>
+          </div>
+          <button
+            aria-label="Tutup asisten stok"
+            className="inline-flex size-9 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
+            onClick={() => setIsAssistantOpen(false)}
+            type="button"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto p-3">
+          <AssistantChatPanel
+            isSending={chatMutation.isPending}
+            onNavigateAction={handleAssistantAction}
+            onSendMessage={(text) => chatMutation.mutateAsync({ text })}
+          />
+        </div>
+      </aside>
 
       {drawerOpen && (
         <div

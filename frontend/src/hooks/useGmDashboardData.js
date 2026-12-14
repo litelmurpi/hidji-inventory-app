@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '../services/api.js';
 import {
   getDashboardSummary,
   getMaterials,
@@ -20,6 +21,11 @@ export function useGmDashboardData({
   const summaryQuery = useQuery({
     queryKey: ['dashboard-summary', selectedDate],
     queryFn: () => getDashboardSummary({ date: selectedDate }),
+  });
+
+  const posSummaryQuery = useQuery({
+    queryKey: ['pos-dashboard-summary'],
+    queryFn: () => apiRequest('/dashboard/summary'),
   });
 
   const materialsQuery = useQuery({
@@ -77,6 +83,7 @@ export function useGmDashboardData({
 
   return {
     summaryQuery,
+    posSummaryQuery,
     materialsQuery,
     allMaterialsQuery,
     restockQuery,

@@ -15,7 +15,36 @@ function initialData() {
     salesCash: 412000,
     salesQr: 538000,
     transactionCount: 43,
-    sales: [],
+    sales: [
+      {
+        id: 'POS-0143',
+        sold_at: new Date(today.getTime() - 12 * 60000).toISOString(),
+        payment_method: 'qris',
+        amount: 47000,
+        items: [{ menu_name: 'Matcha Latte (R)', quantity: 1 }, { menu_name: 'Butterscotch Seasalt Cream (R)', quantity: 1 }],
+      },
+      {
+        id: 'POS-0142',
+        sold_at: new Date(today.getTime() - 28 * 60000).toISOString(),
+        payment_method: 'cash',
+        amount: 40000,
+        items: [{ menu_name: 'Aren Latte (R)', quantity: 2 }],
+      },
+      {
+        id: 'POS-0141',
+        sold_at: new Date(today.getTime() - 52 * 60000).toISOString(),
+        payment_method: 'qris',
+        amount: 43000,
+        items: [{ menu_name: 'Butterscotch Seasalt Cream (R)', quantity: 1 }, { menu_name: 'Butter Croissant', quantity: 1 }],
+      },
+      {
+        id: 'POS-0140',
+        sold_at: new Date(today.getTime() - 95 * 60000).toISOString(),
+        payment_method: 'cash',
+        amount: 22000,
+        items: [{ menu_name: 'Matcha Latte (R)', quantity: 1 }],
+      },
+    ],
     stockStatus: { out: 1, low: 3, safe: 9, total: 13 },
     criticalMaterials: [
       { id: 'm-1', name: 'Cup Reguler', stock: 0, unit: 'pcs', minimum: 200, status: 'Habis' },
@@ -77,8 +106,9 @@ function readData() {
       throw new Error('Data demo lokal tidak valid.')
     }
     let changed = false
-    if (!Array.isArray(data.sales)) {
-      data.sales = []
+    if (!Array.isArray(data.sales) || (!data.salesSeeded && data.sales.length === 0)) {
+      data.sales = initialData().sales
+      data.salesSeeded = true
       changed = true
     }
     if (!data.historySeeded) {
@@ -162,6 +192,7 @@ export async function mockApiRequest(endpoint, options = {}) {
         cash_withdrawn_today: data.withdrawals.filter((item) => item.created_at.slice(0, 10) === dayOffset(0)).reduce((sum, item) => sum + item.amount, 0),
       },
       forecast,
+      recent_sales: (data.sales || []).slice(0, 8),
       top_menus: data.menus.slice(0, 4).map((menu, index) => ({ name: menu.name, units_sold: [32, 27, 21, 14][index] || 10, revenue: menu.price * ([32, 27, 21, 14][index] || 10) })),
       recent_withdrawals: data.withdrawals.slice(0, 5),
     }

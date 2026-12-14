@@ -104,49 +104,65 @@ export default function MutasiPage() {
   }, [movements, searchQuery, typeFilter]);
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            {TYPE_FILTERS.map((filter) => {
-              const active = typeFilter === filter.key;
-              return (
-                <button
-                  key={filter.key}
-                  type="button"
-                  onClick={() => setTypeFilter(filter.key)}
-                  className={`min-h-10 rounded-[10px] px-3.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {filter.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="relative w-full sm:w-64">
+    <div className="flex flex-col gap-5 text-foreground">
+      {/* Filter & Search bar matching /gm/stok */}
+      <section className="rounded-[16px] border border-border bg-card p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="relative flex-1 sm:max-w-sm">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari bahan atau catatan..."
+              placeholder="Cari bahan atau catatan mutasi..."
               aria-label="Cari bahan atau catatan mutasi"
-              className="h-10 w-full rounded-[10px] border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="w-full min-h-11 pl-10 pr-3.5 py-2 text-sm rounded-[10px] border border-input bg-background text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
+
+          <p className="text-xs text-muted-foreground">
+            Menampilkan <strong className="text-foreground">{filtered.length}</strong> catatan mutasi
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {TYPE_FILTERS.map((filter) => {
+            const active = typeFilter === filter.key;
+            return (
+              <button
+                key={filter.key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTypeFilter(filter.key)}
+                className={`min-h-10 px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-background text-foreground border-border hover:bg-muted'
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Table card matching /gm/stok */}
+      <section className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">Riwayat Mutasi Stok</h2>
+          <p className="text-xs text-muted-foreground">
+            Catatan perubahan stok dari penerimaan barang, pemakaian POS, dan closing shift
+          </p>
         </div>
 
         {loading ? (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-12 rounded-[10px] bg-muted animate-pulse" />
+              <div key={i} className="h-14 rounded-[10px] bg-muted animate-pulse" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -155,47 +171,38 @@ export default function MutasiPage() {
             Tidak ada riwayat mutasi yang sesuai filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="py-2.5 pr-4">Waktu</th>
-                  <th className="py-2.5 pr-4">Bahan</th>
-                  <th className="py-2.5 pr-4">Jenis</th>
-                  <th className="py-2.5 pr-4">Perubahan</th>
-                  <th className="py-2.5 pr-4">Stok setelah</th>
-                  <th className="py-2.5 pr-4">Oleh</th>
-                  <th className="py-2.5">Catatan</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filtered.map((row) => {
-                  const badge = TYPE_BADGE_MAP[row.type] || {
-                    label: row.type,
-                    cls: 'bg-muted text-foreground',
-                  };
-                  const deltaNum = Number(row.delta || 0);
-                  const deltaPrefix = deltaNum > 0 ? '+' : '';
-                  return (
-                    <tr key={row.id} className="hover:bg-muted/50">
-                      <td className="py-3 pr-4 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                        {formatDate(row.created_at)}, {formatTime(row.created_at)}
-                      </td>
-                      <td className="py-3 pr-4">
-                        <div className="font-medium text-foreground">{row.material_name}</div>
-                        <div className="text-[11px] font-mono text-muted-foreground">
-                          {row.material_code}
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4">
-                        <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badge.cls}`}
-                        >
-                          {badge.label}
+          <>
+            <div className="space-y-2.5 md:hidden">
+              {filtered.map((row) => {
+                const badge = TYPE_BADGE_MAP[row.type] || {
+                  label: row.type,
+                  cls: 'bg-muted text-foreground',
+                };
+                const deltaNum = Number(row.delta || 0);
+                const deltaPrefix = deltaNum > 0 ? '+' : '';
+                return (
+                  <div
+                    key={row.id}
+                    className="rounded-[10px] border border-border bg-background p-3.5 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[11px] font-mono text-muted-foreground">
+                          {row.material_code} · {formatDate(row.created_at)}, {formatTime(row.created_at)}
                         </span>
-                      </td>
-                      <td
-                        className={`py-3 pr-4 font-semibold whitespace-nowrap tabular-nums ${
+                        <h3 className="text-sm font-semibold text-foreground truncate">
+                          {row.material_name}
+                        </h3>
+                      </div>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
+                      >
+                        {badge.label}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-border">
+                      <span
+                        className={`font-semibold tabular-nums ${
                           deltaNum > 0
                             ? 'text-aman'
                             : deltaNum < 0
@@ -205,20 +212,86 @@ export default function MutasiPage() {
                       >
                         {deltaPrefix}
                         {formatQty(deltaNum)} {row.unit}
-                      </td>
-                      <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-foreground">
-                        {formatQty(row.stock_after)} {row.unit}
-                      </td>
-                      <td className="py-3 pr-4 text-xs text-muted-foreground">
-                        @{row.actor_username || '-'}
-                      </td>
-                      <td className="py-3 text-xs text-muted-foreground">{row.note || '-'}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                      <span className="text-muted-foreground tabular-nums">
+                        Stok akhir: <strong className="text-foreground">{formatQty(row.stock_after)} {row.unit}</strong>
+                      </span>
+                    </div>
+                    {row.note && (
+                      <p className="text-xs text-muted-foreground">
+                        {row.note} · @{row.actor_username || '-'}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-border text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <th className="py-2.5 pr-4">Waktu</th>
+                    <th className="py-2.5 pr-4">Bahan</th>
+                    <th className="py-2.5 pr-4">Jenis</th>
+                    <th className="py-2.5 pr-4">Perubahan</th>
+                    <th className="py-2.5 pr-4">Stok setelah</th>
+                    <th className="py-2.5 pr-4">Oleh</th>
+                    <th className="py-2.5">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border text-sm">
+                  {filtered.map((row) => {
+                    const badge = TYPE_BADGE_MAP[row.type] || {
+                      label: row.type,
+                      cls: 'bg-muted text-foreground',
+                    };
+                    const deltaNum = Number(row.delta || 0);
+                    const deltaPrefix = deltaNum > 0 ? '+' : '';
+                    return (
+                      <tr key={row.id} className="hover:bg-muted/50">
+                        <td className="py-3 pr-4 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                          {formatDate(row.created_at)}, {formatTime(row.created_at)}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <div className="font-medium text-foreground">{row.material_name}</div>
+                          <div className="text-[11px] font-mono text-muted-foreground">
+                            {row.material_code}
+                          </div>
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}
+                          >
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td
+                          className={`py-3 pr-4 font-semibold whitespace-nowrap tabular-nums ${
+                            deltaNum > 0
+                              ? 'text-aman'
+                              : deltaNum < 0
+                                ? 'text-habis'
+                                : 'text-foreground'
+                          }`}
+                        >
+                          {deltaPrefix}
+                          {formatQty(deltaNum)} {row.unit}
+                        </td>
+                        <td className="py-3 pr-4 whitespace-nowrap tabular-nums text-foreground">
+                          {formatQty(row.stock_after)} {row.unit}
+                        </td>
+                        <td className="py-3 pr-4 text-xs text-muted-foreground">
+                          @{row.actor_username || '-'}
+                        </td>
+                        <td className="py-3 text-xs text-muted-foreground">{row.note || '-'}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>
