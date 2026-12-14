@@ -15,7 +15,7 @@ const prisma = new PrismaClient();
 try {
   const passwordHash = await bcrypt.hash(password, 12);
   const user = await prisma.user.create({
-    data: { username, role, passwordHash },
+    data: { username, role, passwordHash, status: 'approved' },
     select: { username: true, role: true },
   });
   console.log(`Akun ${user.username} (${user.role}) dibuat.`);

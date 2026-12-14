@@ -32,9 +32,14 @@ def run_daily_forecast(payload: ForecastDailyRequest) -> ForecastDailyResponse:
 
     for mat in payload.materials:
         if mat.material_id not in forecaster.master_bahan:
+            if payload.allow_partial:
+                continue
             raise ValueError(f"Material ID '{mat.material_id}' tidak terdaftar di master_bahan_ref.json")
 
         meta = forecaster.master_bahan[mat.material_id]
+        known_units = {str(meta[key]).strip().lower() for key in ("Satuan_Baku", "Satuan_di_Lembar")}
+        if payload.allow_partial and mat.unit.strip().lower() not in known_units:
+            continue
         scale = _scale_factor_to_base(meta, mat.unit)
 
         sorted_history = sorted(mat.history, key=lambda h: h.date)
@@ -46,6 +51,7 @@ def run_daily_forecast(payload: ForecastDailyRequest) -> ForecastDailyResponse:
         # HidjiRestockForecaster requires sisa_stok_closing_baku; 0.0 is neutral for demand prediction
         ds_result = forecaster.predict_item({
             "id_bahan": mat.material_id,
+            "target_tanggal_operasional": payload.target_date,
             "sisa_stok_closing_baku": 0.0,
             "riwayat_pemakaian": ds_history,
         })
