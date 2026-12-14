@@ -1,57 +1,41 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { LogOut } from 'lucide-react';
-import hidjiLogo from './assets/logo hidji.jpeg';
-import LoginPage from './pages/auth/LoginPage';
-import PendingApprovalPage from './pages/auth/PendingApprovalPage';
-import ProtectedRoute from './pages/auth/ProtectedRoute';
-import RegisterPage from './pages/auth/RegisterPage';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import GmLayout from './components/GmLayout.jsx';
+import CashPage from './pages/CashPage.jsx';
+import ClosingPage from './pages/ClosingPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import MenusPage from './pages/MenusPage.jsx';
+import PosPage from './pages/PosPage.jsx';
+import StockInPage from './pages/StockInPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
+import AsistenPage from './pages/gm/AsistenPage';
 import GMDashboardPage from './pages/gm/GMDashboardPage';
+import MutasiPage from './pages/gm/MutasiPage';
 import { getHomePathByRole, useAuthStore } from './store/authStore';
 
 function RootRedirect() {
-  const token = useAuthStore((state) => state.token);
-  const role = useAuthStore((state) => state.user?.role);
+  const user = useAuthStore((state) => state.user);
 
-  if (!token || !role) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
-  return <Navigate to={getHomePathByRole(role)} replace />;
+  return <Navigate to={getHomePathByRole(user.role)} replace />;
 }
 
-function BaristaWorkspacePlaceholder() {
+function ProtectedRoute({ allowedRoles }) {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
+  const location = useLocation();
 
-  return (
-    <div className="min-h-screen bg-cream text-ink flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-surface border border-line rounded-lg p-6 shadow-sm">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <img
-            src={hidjiLogo}
-            alt="Hidji Coffee & Matcha"
-            className="h-10 w-auto object-contain mix-blend-multiply"
-          />
-          <span className="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-success-bg text-sage border border-success/30">
-            Role: Barista
-          </span>
-        </div>
-        <h1 className="text-xl font-bold text-ink">
-          Halo, {user?.name || user?.username || 'Barista'}
-        </h1>
-        <p className="text-sm text-muted mt-2 leading-relaxed">
-          Area operasional Barista (Catat Penjualan &amp; Closing Stok) siap disambungkan dengan modul pada folder <code className="text-espresso">pages/barista/</code>.
-        </p>
-        <button
-          type="button"
-          onClick={logout}
-          className="mt-5 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-md bg-espresso hover:bg-espresso-dark text-on-primary text-sm font-semibold transition-colors cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          Keluar
-        </button>
-      </div>
-    </div>
-  );
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  const role = user.role?.toLowerCase();
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to={getHomePathByRole(role)} replace />;
+  }
+
+  return <Outlet />;
 }
 
 export default function App() {
@@ -60,25 +44,45 @@ export default function App() {
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/pending-approval" element={<PendingApprovalPage />} />
 
+        {/* GM Routes unified inside GmLayout (Hidji Design System.figcraft v2) */}
         <Route element={<ProtectedRoute allowedRoles={['gm']} />}>
-          <Route path="/gm" element={<GMDashboardPage activeTab="ringkasan" />} />
-          <Route
-            path="/gm/restock"
-            element={<GMDashboardPage activeTab="ringkasan" focusRestock />}
-          />
-          <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
-          <Route
-            path="/gm/approvals"
-            element={<GMDashboardPage activeTab="approvals" />}
-          />
+          <Route element={<GmLayout />}>
+            <Route
+              path="/gm"
+              element={<GMDashboardPage activeTab="ringkasan" embedded />}
+            />
+            <Route
+              path="/gm/restock"
+              element={<GMDashboardPage activeTab="ringkasan" focusRestock embedded />}
+            />
+            <Route
+              path="/gm/stok"
+              element={<GMDashboardPage activeTab="stok" embedded />}
+            />
+            <Route
+              path="/gm/approvals"
+              element={<GMDashboardPage activeTab="approvals" embedded />}
+            />
+            <Route path="/gm/asisten" element={<AsistenPage />} />
+            <Route path="/gm/mutasi" element={<MutasiPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/menus" element={<MenusPage />} />
+            <Route path="/cash" element={<CashPage />} />
+            <Route path="/users" element={<UsersPage />} />
+          </Route>
           <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
         </Route>
 
+        {/* Barista Routes */}
         <Route element={<ProtectedRoute allowedRoles={['barista']} />}>
-          <Route path="/barista" element={<BaristaWorkspacePlaceholder />} />
+          <Route path="/barista" element={<Navigate to="/pos" replace />} />
+          <Route path="/pos" element={<PosPage />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['barista', 'gm']} />}>
+          <Route path="/stock-in" element={<StockInPage />} />
+          <Route path="/closing" element={<ClosingPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

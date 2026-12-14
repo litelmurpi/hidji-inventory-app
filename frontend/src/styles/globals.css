@@ -1,268 +1,202 @@
 /* ==========================================================================
-   Hidji Design System v1.0 — Global CSS
-   Coffee and Matcha · hangat, tenang, natural
-   Komponen hanya memakai SEMANTIC tokens (--bg-*, --text-*, --border-*, dst.)
+   Hidji Design System v2 — Global CSS (from Hidji Design System.figcraft)
+   Coffee & Matcha · hangat, tenang, natural (Terang & Gelap)
    ========================================================================== */
 
-/* Font (Fraunces, DM Sans, Barlow Condensed) dimuat lewat <link> di frontend/index.html agar tidak memblokir render. */
-
-/* --------------------------------------------------------------------------
-   1. Primitives
-   -------------------------------------------------------------------------- */
 :root {
-  /* Core */
-  --core-espresso: #4a1c12;
-  --core-espresso-dark: #36130c;
-  --core-sage: #4a7c59;
-  --core-cream: #faf8f5;
-  --core-ink: #291d1a;
-  --core-muted: #6e625e;
-  --core-border: #e7e2dc;
-  --core-border-subtle: #f0ece7;
-  --core-border-strong: #d6cec4;
-  --core-white: #ffffff;
-
-  /* Coffee */
-  --coffee-linen: #ddccb7;
-  --coffee-egg-shell: #ede7db;
-  --coffee-butter: #fefae0;
-  --coffee-latte: #a19379;
-  --coffee-mocha: #736046;
-  --coffee-mahogany: #4d342d;
-  --coffee-roast: #381d03;
-
-  /* Matcha */
-  --matcha-deep: #1c290d;
-  --matcha-moss: #676f53;
-  --matcha-olive: #9b9879;
-  --matcha-sage-light: #b3b49a;
-
-  /* Status */
-  --status-success-base: #4a7c59;
-  --status-success-bg-base: #e6efe8;
-  --status-warning-base: #b7791f; /* 3.43:1 — hanya ikon/border/teks besar */
-  --status-warning-bg-base: #fbf1de;
-  --status-error-base: #b23a2e;
-  --status-error-bg-base: #f8e4e1;
-  --status-info-base: #4f6d7a;
-  --status-info-bg-base: #e5ecef;
-
-  /* Espresso scale */
-  --espresso-50: #faefea;
-  --espresso-100: #f3ddd2;
-  --espresso-200: #e5b5a5;
-  --espresso-300: #d2937f;
-  --espresso-400: #b3644f;
-  --espresso-500: #4a1c12;
-  --espresso-600: #40170f;
-  --espresso-700: #36130c;
-  --espresso-800: #2e100a;
-  --espresso-900: #260d08;
-
-  /* Sage scale */
-  --sage-50: #e6efe8;
-  --sage-100: #d9e8dd;
-  --sage-200: #b7d3bf;
-  --sage-300: #99baa3;
-  --sage-400: #6e9a7a;
-  --sage-500: #4a7c59;
-  --sage-600: #3e674a;
-  --sage-700: #34533c;
-  --sage-800: #2a4431;
-  --sage-900: #1d3323;
-
-  /* Neutral scale */
-  --neutral-50: #faf8f5;
-  --neutral-100: #f0ece7;
-  --neutral-200: #e7e2dc;
-  --neutral-300: #d6cec4;
-  --neutral-400: #bdada4;
-  --neutral-500: #91837c;
-  --neutral-600: #6e625e;
-  --neutral-700: #544743;
-  --neutral-800: #3c2e28;
-  --neutral-900: #291d1a;
-
   /* ------------------------------------------------------------------------
-     Typography
+     1. Primitives (Hidji Design System.figcraft)
      ------------------------------------------------------------------------ */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --susu-0: #ffffff;
+  --susu-25: #fbf9f5;
+  --susu-50: #f5f1ea;
+  --susu-100: #ece6dc;
+  --susu-200: #ddd5c8;
+  --susu-300: #a39788;
+  --susu-400: #a39788;
+  --susu-600: #6e6257;
+  --susu-800: #3d332c;
 
-  --text-display: 3.5rem;  /* 56 */
-  --text-h1: 2.5rem;       /* 40 */
-  --text-h2: 2rem;         /* 32 */
-  --text-h3: 1.5rem;       /* 24 */
-  --text-h4: 1.25rem;      /* 20 */
-  --text-body-l: 1.125rem; /* 18 */
-  --text-body: 1rem;       /* 16 */
-  --text-body-s: 0.875rem; /* 14 */
-  --text-caption: 0.75rem; /* 12 */
-  --text-label: 0.75rem;   /* 12 */
-  --text-price: 1rem;      /* 16 */
+  --espresso-900: #2b211c;
+  --espresso-950: #1a1411;
 
-  --leading-heading: 1.2;
-  --leading-body: 1.5;
-  --tracking-label: 0.08em;
-  --tracking-price: 0.04em;
+  --matcha-50: #eff4e6;
+  --matcha-100: #dce8c5;
+  --matcha-500: #6e8b3d;
+  --matcha-600: #6e8b3d;
+  --matcha-700: #4a6328;
 
-  /* ------------------------------------------------------------------------
-     Spacing (basis 4px)
-     ------------------------------------------------------------------------ */
-  --space-0: 0;
+  --green-50: #e6f2e4;
+  --green-700: #1e6b34;
+
+  --amber-50: #fdf0d5;
+  --amber-500: #e0a023;
+  --amber-700: #8a5300;
+
+  --red-50: #fce5e2;
+  --red-600: #c8372d;
+  --red-700: #a4261b;
+
+  /* Legacy Coffee/Matcha aliases */
+  --coffee-linen: #ece6dc;
+  --coffee-egg-shell: var(--susu-50);
+  --coffee-butter: var(--amber-50);
+  --coffee-latte: var(--susu-300);
+  --coffee-mocha: var(--susu-600);
+  --coffee-mahogany: #2c231e;
+  --coffee-roast: #16110e;
+  --matcha-deep: #243018;
+  --matcha-moss: var(--matcha-600);
+  --matcha-olive: var(--matcha-500);
+  --matcha-sage-light: var(--matcha-100);
+
+  /* Typography */
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Dimensions */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --space-10: 40px;
   --space-12: 48px;
-  --space-16: 64px;
-  --space-20: 80px;
-  --space-24: 96px;
 
-  /* Radius */
-  --radius-none: 0;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
   --radius-xl: 16px;
   --radius-pill: 999px;
 
-  /* Elevation (bayangan bernuansa espresso) */
-  --shadow-sm: 0 1px 2px rgba(74, 28, 18, 0.06);
-  --shadow-md: 0 4px 12px rgba(74, 28, 18, 0.1);
-  --shadow-lg: 0 12px 32px rgba(74, 28, 18, 0.16);
-
-  /* Grid */
-  --grid-columns: 4;
-  --grid-margin: 16px;
-  --grid-gutter: 16px;
-  --container-max: 1440px;
-
-  /* Ikon */
-  --icon-sm: 16px;
-  --icon-md: 20px;
-  --icon-lg: 24px;
-  --icon-stroke: 1.5;
-
-  /* Lain-lain */
-  --focus-ring-width: 2px;
-  --touch-target: 44px;
+  --tap-min: 48px;
+  --tap-closing: 64px;
+  --touch-target: 48px;
   --transition-fast: 150ms ease;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(43, 33, 28, 0.05);
+  --shadow-md: 0 4px 12px rgba(43, 33, 28, 0.08);
+  --shadow-lg: 0 12px 32px rgba(43, 33, 28, 0.14);
+
+  --focus-ring-width: 2px;
+  --container-max: 1440px;
 }
 
 /* --------------------------------------------------------------------------
-   2. Semantic tokens — Light (default)
+   2. Semantic tokens — Terang (default)
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg-page: var(--core-cream);
-  --bg-surface: var(--core-white);
-  --bg-surface-warm: var(--coffee-egg-shell);
-  --bg-surface-disabled: var(--neutral-200);
-  --bg-inverse: var(--coffee-roast);
+  --bg-page: var(--susu-25);
+  --bg-surface: var(--susu-0);
+  --bg-surface-warm: var(--susu-50);
+  --bg-surface-disabled: var(--susu-100);
+  --bg-inverse: var(--espresso-900);
 
-  --text-primary: var(--core-ink);
-  --text-secondary: var(--core-muted);
-  --text-on-primary: var(--core-white);
-  --text-inverse: var(--core-cream);
-  --text-link: var(--core-espresso);
-  --text-disabled: var(--neutral-500);
+  --text-primary: var(--espresso-900);
+  --text-secondary: var(--susu-600);
+  --text-on-primary: var(--susu-0);
+  --text-inverse: var(--susu-0);
+  --text-link: var(--matcha-700);
+  --text-disabled: var(--susu-300);
 
-  --border-default: var(--core-border);
-  --border-subtle: var(--core-border-subtle);
-  --border-strong: var(--core-border-strong);
-  --border-focus: var(--core-espresso);
+  --border-default: var(--susu-200);
+  --border-subtle: var(--susu-100);
+  --border-strong: var(--susu-200);
+  --border-focus: var(--matcha-700);
 
-  --action-primary: var(--core-espresso);
-  --action-primary-hover: var(--core-espresso-dark);
-  --action-primary-pressed: var(--espresso-900);
-  --action-secondary: var(--core-sage);
-  --action-secondary-hover: var(--sage-600);
-  --action-secondary-pressed: var(--sage-700);
+  --action-primary: var(--espresso-900);
+  --action-primary-hover: var(--espresso-950);
+  --action-primary-pressed: var(--espresso-950);
+  --action-secondary: var(--matcha-700);
+  --action-secondary-hover: #3c5220;
+  --action-secondary-pressed: #314319;
 
-  --status-success: var(--status-success-base);
-  --status-success-bg: var(--status-success-bg-base);
-  --status-warning: var(--status-warning-base);
-  --status-warning-bg: var(--status-warning-bg-base);
-  --status-error: var(--status-error-base);
-  --status-error-bg: var(--status-error-bg-base);
-  --status-info: var(--status-info-base);
-  --status-info-bg: var(--status-info-bg-base);
+  --brand-accent: var(--matcha-700);
+  --brand-accent-soft: var(--matcha-50);
+  --brand-on-accent: var(--susu-0);
 
-  --category-coffee: var(--coffee-linen);
-  --category-matcha: var(--matcha-sage-light);
-  --category-promo: var(--coffee-butter);
-  --category-outlet: var(--status-info-bg-base);
+  --status-success: var(--green-700);
+  --status-success-bg: var(--green-50);
+  --status-warning: var(--amber-700);
+  --status-warning-bg: var(--amber-50);
+  --status-error: var(--red-700);
+  --status-error-bg: var(--red-50);
+  --status-danger: var(--red-600);
+  --status-info: #4f6d7a;
+  --status-info-bg: #e5ecef;
+
+  --chart-riwayat: var(--susu-600);
+  --chart-proyeksi: var(--matcha-700);
+  --chart-cash: var(--espresso-900);
+  --chart-qr: var(--matcha-600);
+  --chart-netral: var(--susu-300);
+
+  --login-panel: #243018;
 }
 
 /* --------------------------------------------------------------------------
-   3. Semantic tokens — Dark (usulan awal; status warning/error/info
-      masih memakai nilai light sampai kontrasnya ditetapkan)
+   3. Semantic tokens — Gelap (.dark & [data-theme="dark"])
    -------------------------------------------------------------------------- */
+.dark,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-page: var(--coffee-roast);
-  --bg-surface: var(--coffee-mahogany);
-  --bg-surface-warm: var(--neutral-800);
-  --bg-surface-disabled: var(--neutral-700);
-  --bg-inverse: var(--core-cream);
+  --bg-page: #16110e;
+  --bg-surface: #211a16;
+  --bg-surface-warm: #2c231e;
+  --bg-surface-disabled: #3d332c;
+  --bg-inverse: #f5f1ea;
 
-  --text-primary: var(--coffee-egg-shell);
-  --text-secondary: var(--neutral-300);
-  --text-on-primary: var(--core-white);
-  --text-inverse: var(--core-ink);
-  --text-link: var(--espresso-200);
-  --text-disabled: var(--neutral-500);
+  --text-primary: #f5f1ea;
+  --text-secondary: #b3a698;
+  --text-on-primary: #16110e;
+  --text-inverse: #2b211c;
+  --text-link: #a7c46f;
+  --text-disabled: #6e6257;
 
-  --border-default: var(--neutral-700);
-  --border-subtle: var(--neutral-800);
-  --border-strong: var(--neutral-600);
-  --border-focus: var(--espresso-200);
+  --border-default: #3d332c;
+  --border-subtle: #2c231e;
+  --border-strong: #4a3f37;
+  --border-focus: #a7c46f;
 
-  --action-primary: var(--espresso-200);
-  --action-primary-hover: var(--espresso-100);
-  --action-primary-pressed: var(--espresso-50);
-  --action-secondary: var(--sage-300);
-  --action-secondary-hover: var(--sage-200);
+  --action-primary: #f5f1ea;
+  --action-primary-hover: #ddd5c8;
+  --action-primary-pressed: #ddd5c8;
+  --action-secondary: #a7c46f;
+  --action-secondary-hover: #b8d186;
+  --action-secondary-pressed: #96b55b;
 
-  --status-success: var(--sage-300);
-  --status-success-bg: var(--sage-900);
+  --brand-accent: #a7c46f;
+  --brand-accent-soft: #243018;
+  --brand-on-accent: #16110e;
 
-  --category-coffee: var(--coffee-mocha);
-  --category-matcha: var(--matcha-moss);
-  --category-promo: var(--coffee-latte);
-  --category-outlet: var(--status-info-base);
+  --status-success: #8fd19e;
+  --status-success-bg: #17301e;
+  --status-warning: #f2c46b;
+  --status-warning-bg: #3a2a0c;
+  --status-error: #f4a097;
+  --status-error-bg: #3d1714;
+  --status-danger: #f07a6e;
+  --status-info: #8fb8c9;
+  --status-info-bg: #1a2c33;
+
+  --chart-riwayat: #b3a698;
+  --chart-proyeksi: #a7c46f;
+  --chart-cash: #f5f1ea;
+  --chart-qr: #8fb050;
+  --chart-netral: #6e6257;
+
+  --login-panel: #243018;
 }
 
 /* --------------------------------------------------------------------------
-   4. Grid per breakpoint
-   -------------------------------------------------------------------------- */
-@media (min-width: 768px) {
-  :root {
-    --grid-columns: 8;
-    --grid-margin: 32px;
-    --grid-gutter: 24px;
-  }
-}
-
-@media (min-width: 1440px) {
-  :root {
-    --grid-columns: 12;
-    --grid-margin: 80px;
-    --grid-gutter: 24px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   5. Reset & base
+   4. Base & Typography
    -------------------------------------------------------------------------- */
 *,
 *::before,
@@ -270,39 +204,31 @@
   box-sizing: border-box;
 }
 
-* {
-  margin: 0;
-}
-
 html {
+  background-color: var(--bg-page);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
+  min-width: 320px;
   min-height: 100vh;
+  margin: 0;
   background-color: var(--bg-page);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
+  font-size: 16px;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-img,
-picture,
-video,
-canvas,
-svg {
-  display: block;
-  max-width: 100%;
-}
-
-input,
 button,
-textarea,
-select {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -315,143 +241,11 @@ button:disabled {
   cursor: not-allowed;
 }
 
-p,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  overflow-wrap: break-word;
-}
-
-::selection {
-  background-color: var(--espresso-100);
-  color: var(--core-ink);
-}
-
-/* --------------------------------------------------------------------------
-   6. Tipografi
-   -------------------------------------------------------------------------- */
-h1,
-h2,
-h3,
-h4,
-.text-display,
-.text-h1,
-.text-h2,
-.text-h3,
-.text-h4 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: var(--leading-heading);
-  color: var(--text-primary);
-}
-
-.text-display { font-size: var(--text-display); }
-h1, .text-h1 { font-size: var(--text-h1); }
-h2, .text-h2 { font-size: var(--text-h2); }
-h3, .text-h3 { font-size: var(--text-h3); }
-h4, .text-h4 { font-size: var(--text-h4); }
-
-.text-body-l { font-size: var(--text-body-l); line-height: var(--leading-body); }
-.text-body   { font-size: var(--text-body);   line-height: var(--leading-body); }
-.text-body-s { font-size: var(--text-body-s); line-height: var(--leading-body); }
-.text-caption { font-size: var(--text-caption); line-height: var(--leading-body); }
-
-.text-label,
-.text-price {
-  font-family: var(--font-label);
-  font-weight: 600;
-  line-height: var(--leading-heading);
-  text-transform: uppercase;
-}
-
-.text-label {
-  font-size: var(--text-label);
-  letter-spacing: var(--tracking-label);
-}
-
-.text-price {
-  font-size: var(--text-price);
-  letter-spacing: var(--tracking-price);
-}
-
-.text-secondary { color: var(--text-secondary); }
-.text-link { color: var(--text-link); }
-
-a {
-  color: var(--text-link);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color var(--transition-fast);
-}
-
-a:hover {
-  color: var(--action-primary-hover);
-}
-
-/* --------------------------------------------------------------------------
-   7. Aksesibilitas
-   -------------------------------------------------------------------------- */
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--border-focus);
   outline-offset: 2px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   8. Layout
-   Catatan integrasi: di design system aslinya bernama .container dan .grid.
-   Di frontend diganti .ds-container / .ds-grid karena nama aslinya bentrok
-   dengan utility Tailwind (`grid`, `container`) dan merusak tata letak.
-   -------------------------------------------------------------------------- */
-.ds-container {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: var(--grid-margin);
-}
-
-.ds-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  gap: var(--grid-gutter);
-}
-
-/* Ikon outline: warna mengikuti teks */
-.icon {
-  width: var(--icon-md);
-  height: var(--icon-md);
-  flex-shrink: 0;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--icon-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
-.icon-lg { width: var(--icon-lg); height: var(--icon-lg); }

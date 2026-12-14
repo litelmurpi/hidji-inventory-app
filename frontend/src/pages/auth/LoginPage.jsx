@@ -100,7 +100,7 @@ export default function LoginPage() {
             alt="Hidji Coffee & Matcha"
             className="h-16 w-auto mx-auto object-contain mix-blend-multiply mb-2"
           />
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Sistem Manajemen Persediaan &amp; Smart Restock Advisor
           </p>
         </div>
@@ -148,7 +148,7 @@ export default function LoginPage() {
               </label>
               <div className="relative">
                 <User
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -158,7 +158,7 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Contoh: masyasa atau barista-demo"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
             </div>
@@ -172,7 +172,7 @@ export default function LoginPage() {
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -182,13 +182,13 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan password"
-                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
+                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-ink"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -208,7 +208,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-4 text-center text-xs text-muted">
+          <p className="mt-4 text-center text-xs text-muted-foreground">
             Barista baru?{' '}
             <Link
               to="/register"
@@ -220,7 +220,7 @@ export default function LoginPage() {
 
           {mockActive && (
             <div className="mt-5 pt-4 border-t border-line">
-              <p className="text-xs text-muted mb-2.5">
+              <p className="text-xs text-muted-foreground mb-2.5">
                 Uji cepat peran (mode simulasi):
               </p>
               <div className="grid grid-cols-2 gap-2">

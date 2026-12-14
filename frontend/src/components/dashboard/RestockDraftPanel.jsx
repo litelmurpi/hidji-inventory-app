@@ -270,7 +270,7 @@ export default function RestockDraftPanel({
         <h2 className="text-lg font-bold text-ink">
           Semua stok aman — tidak ada bahan yang perlu direstok
         </h2>
-        <p className="text-sm text-muted mt-1.5 max-w-lg mx-auto">
+        <p className="text-sm text-muted-foreground mt-1.5 max-w-lg mx-auto">
           {restockData?.summary ||
             'Seluruh bahan baku berada di atas batas minimum. Tidak perlu belanja untuk operasional besok.'}
         </p>
@@ -314,7 +314,7 @@ export default function RestockDraftPanel({
                 sebelum operasional besok pagi.
               </p>
               {restockData?.summary && (
-                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {restockData.summary}
                 </p>
               )}
@@ -344,7 +344,7 @@ export default function RestockDraftPanel({
                 <h2 className="text-base font-semibold text-ink">
                   Daftar Item yang Perlu Direstok
                 </h2>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Sesuaikan jumlah pesan bila perlu — draf WhatsApp ikut diperbarui.
                 </p>
               </div>
@@ -352,7 +352,7 @@ export default function RestockDraftPanel({
           </div>
 
           {activeFilter && (
-            <div className="mb-3 flex items-center gap-2 text-xs text-muted">
+            <div className="mb-3 flex items-center gap-2 text-xs text-muted-foreground">
               Menampilkan status:
               <button
                 type="button"
@@ -366,7 +366,7 @@ export default function RestockDraftPanel({
           )}
 
           {visibleItems.length === 0 ? (
-            <div className="rounded-md border border-dashed border-line p-5 text-center text-sm text-muted">
+            <div className="rounded-md border border-dashed border-line p-5 text-center text-sm text-muted-foreground">
               Tidak ada bahan berstatus{' '}
               {STATUS_FILTER_LABEL[activeFilter]?.toLowerCase()} yang perlu direstok.
             </div>
@@ -388,7 +388,7 @@ export default function RestockDraftPanel({
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[11px] font-mono text-muted">
+                        <span className="text-[11px] font-mono text-muted-foreground">
                           {item.id}
                         </span>
                         <h3 className="text-sm font-semibold text-ink">
@@ -400,7 +400,7 @@ export default function RestockDraftPanel({
 
                     <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                       <div className="rounded-md bg-cream border border-line px-2.5 py-1.5">
-                        <dt className="text-muted">Sisa / Minimum</dt>
+                        <dt className="text-muted-foreground">Sisa / Minimum</dt>
                         <dd className="font-semibold text-ink">
                           {current !== null && minimum !== null
                             ? `${current} / ${minimum} ${item.unit}`
@@ -408,13 +408,13 @@ export default function RestockDraftPanel({
                         </dd>
                       </div>
                       <div className="rounded-md bg-cream border border-line px-2.5 py-1.5">
-                        <dt className="text-muted">Proyeksi besok</dt>
+                        <dt className="text-muted-foreground">Proyeksi besok</dt>
                         <dd className="font-semibold text-ink">
                           {projection !== null ? `${projection} ${item.unit}` : '-'}
                         </dd>
                       </div>
                       <div className="col-span-2 sm:col-span-1 rounded-md bg-cream border border-line px-2.5 py-1.5">
-                        <dt className="text-muted">Menu terdampak</dt>
+                        <dt className="text-muted-foreground">Menu terdampak</dt>
                         <dd className="font-medium text-ink">
                           {item.affected_menus?.length
                             ? item.affected_menus.join(', ')
@@ -424,7 +424,7 @@ export default function RestockDraftPanel({
                     </dl>
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-line">
-                      <p className="text-xs text-muted leading-relaxed">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
                         {item.reason}
                       </p>
                       <div className="flex items-center gap-2 shrink-0">
@@ -467,7 +467,7 @@ export default function RestockDraftPanel({
               <h2 className="text-base font-semibold text-ink">
                 Draf Pesan WhatsApp
               </h2>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Dikelompokkan per supplier dan ikut berubah saat jumlah Pesan diedit. Periksa dulu sebelum dikirim.
               </p>
             </div>
@@ -535,7 +535,7 @@ export default function RestockDraftPanel({
                   <p className="text-sm font-semibold text-ink">
                     {draft.supplier_name}
                   </p>
-                  <span className="text-xs text-muted whitespace-nowrap">
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">
                     {draft.items.filter((i) => i.qty > 0).length} barang
                   </span>
                 </div>
@@ -573,7 +573,7 @@ export default function RestockDraftPanel({
                     aria-disabled={isEmptyDraft}
                     className={`min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md no-underline text-xs sm:text-sm font-semibold transition-colors ${
                       isEmptyDraft
-                        ? 'bg-line text-muted pointer-events-none'
+                        ? 'bg-line text-muted-foreground pointer-events-none'
                         : 'bg-sage hover:bg-sage-dark text-on-primary'
                     }`}
                   >

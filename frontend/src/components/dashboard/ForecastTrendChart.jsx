@@ -81,7 +81,7 @@ export default function ForecastTrendChart({
       {isLoading ? (
         <div className="h-72 rounded-md bg-surface-warm animate-pulse" />
       ) : !active ? (
-        <div className="h-52 rounded-md border border-dashed border-line flex items-center justify-center text-sm text-muted px-4 text-center">
+        <div className="h-52 rounded-md border border-dashed border-line flex items-center justify-center text-sm text-muted-foreground px-4 text-center">
           {isMissingForecast
             ? `Belum ada data proyeksi pemakaian untuk ${material?.name || selectedMaterialId}. Pilih bahan lain dari daftar.`
             : 'Data proyeksi pemakaian belum tersedia untuk tanggal yang dipilih.'}

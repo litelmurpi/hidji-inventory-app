@@ -80,7 +80,7 @@ export default function RegisterPage() {
             alt="Hidji Coffee & Matcha"
             className="h-16 w-auto mx-auto object-contain mix-blend-multiply mb-2"
           />
-          <p className="text-sm text-muted">
+          <p className="text-sm text-muted-foreground">
             Pendaftaran Akun Barista Hidji Coffee &amp; Matcha
           </p>
         </div>
@@ -118,7 +118,7 @@ export default function RegisterPage() {
               </label>
               <div className="relative">
                 <User
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -130,10 +130,10 @@ export default function RegisterPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Contoh: budi.barista"
                   aria-describedby="reg-username-hint"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
-              <p id="reg-username-hint" className="text-[11px] text-muted mt-1">
+              <p id="reg-username-hint" className="text-[11px] text-muted-foreground mt-1">
                 3–64 karakter: huruf, angka, titik (.), garis bawah (_), atau tanda hubung (-).
               </p>
             </div>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -158,13 +158,13 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 12 karakter"
                   aria-describedby="reg-password-hint"
-                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
+                  className="w-full min-h-[44px] pl-10 pr-11 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-ink"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-ink"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" />
@@ -173,7 +173,7 @@ export default function RegisterPage() {
                   )}
                 </button>
               </div>
-              <p id="reg-password-hint" className="text-[11px] text-muted mt-1">
+              <p id="reg-password-hint" className="text-[11px] text-muted-foreground mt-1">
                 Minimal 12 karakter dan maksimal 72 byte.
               </p>
             </div>
@@ -187,7 +187,7 @@ export default function RegisterPage() {
               </label>
               <div className="relative">
                 <Lock
-                  className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
@@ -197,7 +197,7 @@ export default function RegisterPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Ulangi kata sandi"
-                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-sm rounded-md border border-line-strong bg-cream/60 text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus focus:border-sage"
                 />
               </div>
             </div>
@@ -211,7 +211,7 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-muted">
+          <p className="mt-5 text-center text-xs text-muted-foreground">
             Sudah punya akun aktif?{' '}
             <Link
               to="/login"

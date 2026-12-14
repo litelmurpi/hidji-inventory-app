@@ -78,11 +78,11 @@ function CashWithdrawalForm({
   return (
     <form className={dark ? 'space-y-2' : 'space-y-2.5'} onSubmit={submit}>
       <div className="flex items-end justify-between gap-2">
-        <label className={`text-[10px] font-medium ${dark ? 'text-white/75' : 'text-muted-foreground'}`} htmlFor={dark ? 'quick-withdraw-amount' : 'withdraw-amount'}>{amountLabel}</label>
-        <span className={`text-[9px] ${dark ? 'text-white/65' : 'text-muted-foreground'}`}>Saldo {currency(balance)}</span>
+        <label className={`text-sm font-medium ${dark ? 'text-white/75' : 'text-muted-foreground'}`} htmlFor={dark ? 'quick-withdraw-amount' : 'withdraw-amount'}>{amountLabel}</label>
+        <span className={`text-xs ${dark ? 'text-white/65' : 'text-muted-foreground'}`}>Saldo {currency(balance)}</span>
       </div>
       <input
-        className={`${fieldClass} min-h-9 rounded-md px-2.5 text-xs ${darkInput}`}
+        className={`${fieldClass} min-h-11 rounded-md px-2.5 text-xs ${darkInput}`}
         id={dark ? 'quick-withdraw-amount' : 'withdraw-amount'}
         min="1"
         onChange={(event) => setAmount(event.target.value)}
@@ -93,16 +93,16 @@ function CashWithdrawalForm({
       {showPresets && (
         <div className="flex flex-wrap gap-1">
           {[50000, 100000, 200000].map((preset) => (
-            <button className={`rounded-full border px-2 py-1 text-[8px] ${dark ? 'border-white/20 text-white/80 hover:bg-white/10' : 'border-border text-muted-foreground hover:bg-muted'}`} key={preset} onClick={() => setAmount(String(preset))} type="button">{preset / 1000} rb</button>
+            <button className={`rounded-full border px-2 py-1 text-xs ${dark ? 'border-white/20 text-white/80 hover:bg-white/10' : 'border-border text-muted-foreground hover:bg-muted'}`} key={preset} onClick={() => setAmount(String(preset))} type="button">{preset / 1000} rb</button>
           ))}
-          <button className={`rounded-full border px-2 py-1 text-[8px] ${dark ? 'border-white/20 text-white/80 hover:bg-white/10' : 'border-border text-muted-foreground hover:bg-muted'}`} onClick={() => setAmount(String(balance))} type="button">Semua saldo</button>
+          <button className={`rounded-full border px-2 py-1 text-xs ${dark ? 'border-white/20 text-white/80 hover:bg-white/10' : 'border-border text-muted-foreground hover:bg-muted'}`} onClick={() => setAmount(String(balance))} type="button">Semua saldo</button>
         </div>
       )}
       {showNote && (
         <>
-          <label className={`block text-[10px] font-medium ${dark ? 'text-white/75' : 'text-muted-foreground'}`} htmlFor={dark ? 'quick-withdraw-note' : 'withdraw-note'}>Catatan / Keterangan</label>
+          <label className={`block text-sm font-medium ${dark ? 'text-white/75' : 'text-muted-foreground'}`} htmlFor={dark ? 'quick-withdraw-note' : 'withdraw-note'}>Catatan / Keterangan</label>
           <input
-            className={`${fieldClass} min-h-9 rounded-md px-2.5 text-xs ${darkInput}`}
+            className={`${fieldClass} min-h-11 rounded-md px-2.5 text-xs ${darkInput}`}
             id={dark ? 'quick-withdraw-note' : 'withdraw-note'}
             maxLength={160}
             onChange={(event) => setNote(event.target.value)}
@@ -112,7 +112,7 @@ function CashWithdrawalForm({
         </>
       )}
       {notice && <Notice notice={notice} onDismiss={() => setNotice(null)} />}
-      <button className={`flex min-h-8 w-full items-center justify-center gap-1.5 rounded-md px-3 text-[10px] font-semibold transition hover:opacity-90 disabled:opacity-50 ${
+      <button className={`flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md px-3 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50 ${
         dark ? 'bg-white text-[#2B1E16]' : 'bg-primary text-primary-foreground'
       }`} disabled={busy} type="submit">
         {showPresets ? <ReceiptText aria-hidden="true" className="size-3" /> : <ArrowDownToLine aria-hidden="true" className="size-3" />}

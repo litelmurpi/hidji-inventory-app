@@ -66,7 +66,7 @@ export default function BaristaApprovalPanel({
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted-foreground">
               Tinjau pengajuan akun baru sebelum Barista dapat masuk ke aplikasi.
             </p>
           </div>
@@ -132,7 +132,7 @@ export default function BaristaApprovalPanel({
           {visibleUsers.map((account) => {
             const statusInfo = STATUS_META[account.status] || {
               label: account.status,
-              badgeClass: 'bg-cream text-muted border border-line',
+              badgeClass: 'bg-cream text-muted-foreground border border-line',
             };
             const isPending =
               account.status === 'pending' && account.role === 'barista';
@@ -148,7 +148,7 @@ export default function BaristaApprovalPanel({
                     <span className="text-sm font-semibold text-ink truncate">
                       {account.username}
                     </span>
-                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface border border-line text-muted uppercase">
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface border border-line text-muted-foreground uppercase">
                       {account.role}
                     </span>
                     <span
@@ -157,7 +157,7 @@ export default function BaristaApprovalPanel({
                       {statusInfo.label}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted">
+                  <p className="text-[11px] text-muted-foreground">
                     {account.reviewedAt
                       ? `Ditinjau: ${new Date(account.reviewedAt).toLocaleString('id-ID')}`
                       : 'Menunggu keputusan GM'}

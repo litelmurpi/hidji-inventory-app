@@ -14,7 +14,7 @@ function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
-  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installPrompt, setInstallPrompt] = useState(() => window.__hidjiInstallPrompt || null)
   const [installError, setInstallError] = useState('')
   const { login, registerAccount, loginDemo, demoModeAvailable } = useAuth()
   const navigate = useNavigate()
@@ -22,10 +22,13 @@ function LoginPage() {
   useEffect(() => {
     function handleInstallAvailable(event) {
       event.preventDefault()
+      window.__hidjiInstallPrompt = event
       setInstallPrompt(event)
+      setInstallError('')
     }
 
     function handleAppInstalled() {
+      window.__hidjiInstallPrompt = null
       setInstallPrompt(null)
     }
 
@@ -39,9 +42,13 @@ function LoginPage() {
   }, [])
 
   async function handleInstall() {
-    if (!installPrompt) return
+    const prompt = installPrompt || window.__hidjiInstallPrompt
+    if (!prompt) {
+      setInstallError('Buka menu browser (⋮ / Bagikan) lalu pilih "Instal aplikasi" atau "Tambahkan ke Layar Utama".')
+      return
+    }
 
-    const prompt = installPrompt
+    window.__hidjiInstallPrompt = null
     setInstallPrompt(null)
     setInstallError('')
 
@@ -74,7 +81,7 @@ function LoginPage() {
         setRegistrationSuccess(true)
       } else {
         const user = await login(username, password)
-        navigate(user.role.toLowerCase() === 'gm' ? '/dashboard' : '/pos', { replace: true })
+        navigate(user.role.toLowerCase() === 'gm' ? '/gm' : '/pos', { replace: true })
       }
     } catch (submitError) {
       setError(submitError instanceof Error
@@ -100,7 +107,7 @@ function LoginPage() {
 
     try {
       const user = loginDemo('barista')
-      navigate(user.role === 'gm' ? '/dashboard' : '/pos', { replace: true })
+      navigate(user.role === 'gm' ? '/gm' : '/pos', { replace: true })
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : 'Mode demo gagal dimulai.')
     }
@@ -110,7 +117,7 @@ function LoginPage() {
     setError('')
     try {
       loginDemo('gm')
-      navigate('/dashboard', { replace: true })
+      navigate('/gm', { replace: true })
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : 'Mode demo GM gagal dimulai.')
     }
@@ -122,8 +129,7 @@ function LoginPage() {
         <HidjiMark className="h-10 w-auto sm:hidden" />
         <div className="flex items-center gap-2">
           <button
-            className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
-            disabled={!installPrompt}
+            className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             onClick={handleInstall}
             type="button"
           >

@@ -140,7 +140,7 @@ function MenusPage() {
         <Panel
           title="Daftar Menu"
           action={
-            <button aria-label="Tambah Menu" className="flex size-7 items-center justify-center rounded-md border border-border hover:bg-muted" onClick={() => setShowCreate(true)} type="button">
+            <button aria-label="Tambah Menu" className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-muted" onClick={() => setShowCreate(true)} type="button">
               <Plus className="size-3.5" />
             </button>
           }
@@ -148,52 +148,52 @@ function MenusPage() {
           <label className="relative mb-2 block">
             <Search aria-hidden="true" className="absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <span className="sr-only">Cari menu</span>
-            <input className={`${fieldClass} min-h-8 rounded-md py-1 pl-8 text-[10px]`} onChange={(event) => setSearch(event.target.value)} placeholder="Cari menu..." value={search} />
+            <input className={`${fieldClass} min-h-10 rounded-md py-1 pl-8 text-sm`} onChange={(event) => setSearch(event.target.value)} placeholder="Cari menu..." value={search} />
           </label>
           <div className="mb-2 flex gap-1 overflow-x-auto pb-1">
             {categories.map((item) => (
-              <button aria-pressed={category === item.value} className={`shrink-0 rounded-full px-2 py-1 text-[8px] ${category === item.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`} key={item.value} onClick={() => setCategory(item.value)} type="button">{item.label}</button>
+              <button aria-pressed={category === item.value} className={`shrink-0 rounded-full px-2 py-1 text-xs ${category === item.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`} key={item.value} onClick={() => setCategory(item.value)} type="button">{item.label}</button>
             ))}
           </div>
           <div className="max-h-[calc(100dvh-220px)] space-y-0.5 overflow-y-auto">
-            {loading && <p className="py-4 text-[10px] text-muted-foreground">Memuat menu...</p>}
+            {loading && <p className="py-4 text-sm text-muted-foreground">Memuat menu...</p>}
             {!loading && filteredMenus.map((menu) => {
               const status = menu.variants?.some((variant) => variant.verified) || menu.recipe_verified
               const variantCount = toVariants(menu).length
               return (
                 <button aria-pressed={selectedId === menu.id} className={`w-full rounded-md border px-2 py-2 text-left transition-colors ${selectedId === menu.id ? 'border-brand/30 bg-brand-soft/60' : 'border-transparent hover:bg-muted'}`} key={menu.id} onClick={() => chooseMenu(menu)} type="button">
                   <div className="flex items-start justify-between gap-1">
-                    <span className="text-[10px] font-semibold leading-tight">{menu.name}</span>
-                    <span className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[7px] ${status ? 'border-aman/30 text-aman' : 'border-menipis/30 text-menipis'}`}>{status ? '✓ Terverifikasi' : 'Draf resep'}</span>
+                    <span className="text-sm font-semibold leading-tight">{menu.name}</span>
+                    <span className={`shrink-0 rounded-full border px-1.5 py-0.5 text-sm ${status ? 'border-aman/30 text-aman' : 'border-menipis/30 text-menipis'}`}>{status ? '✓ Terverifikasi' : 'Draf resep'}</span>
                   </div>
-                  <p className="mt-1 text-[8px] text-muted-foreground">{menu.id} · {categoryName(menu.category)} · {variantCount} varian</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{menu.id} · {categoryName(menu.category)} · {variantCount} varian</p>
                 </button>
               )
             })}
-            {!loading && !filteredMenus.length && <p className="rounded-md bg-muted p-3 text-center text-[9px] text-muted-foreground">Menu tidak ditemukan.</p>}
+            {!loading && !filteredMenus.length && <p className="rounded-md bg-muted p-3 text-center text-xs text-muted-foreground">Menu tidak ditemukan.</p>}
           </div>
         </Panel>
 
         <div className="min-w-0">
           {!selected ? (
-            <Panel title="Resep / Bahan Baku"><p className="py-12 text-center text-[10px] text-muted-foreground">Pilih menu.</p></Panel>
+            <Panel title="Resep / Bahan Baku"><p className="py-12 text-center text-sm text-muted-foreground">Pilih menu.</p></Panel>
           ) : (
             <div className="space-y-2.5">
               <Panel
                 title={<span className="text-[13px]">{selected.name}</span>}
                 subtitle={`${selected.id || 'Menu baru'} · ${categoryName(selected.category)}`}
                 action={
-                  <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>Tampil di kasir</span>
                     <Toggle ariaLabel="Tampilkan menu di kasir" checked={selected.active !== false} disabled={saving === 'visibility'} onChange={toggleMenuVisibility} />
                   </div>
                 }
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-[9px] text-muted-foreground">Resep / Bahan Baku</p>
-                  <button className="flex min-h-7 items-center gap-1 rounded-md border border-border px-2 text-[9px] font-medium hover:bg-muted" onClick={() => setVariants((current) => [...current, { id: `variant-${Date.now()}`, code: String.fromCharCode(82 + current.length), label: 'Varian baru', price: selected.price || '', onSale: true, verified: false, recipe: [] }])} type="button"><Plus className="size-3" />Tambah Varian</button>
+                  <p className="text-xs text-muted-foreground">Resep / Bahan Baku</p>
+                  <button className="flex min-h-10 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted" onClick={() => setVariants((current) => [...current, { id: `variant-${Date.now()}`, code: String.fromCharCode(82 + current.length), label: 'Varian baru', price: selected.price || '', onSale: true, verified: false, recipe: [] }])} type="button"><Plus className="size-3" />Tambah Varian</button>
                 </div>
-                {variants.length === 0 && <p className="mb-2 rounded-md border border-dashed border-border p-3 text-center text-[9px] text-muted-foreground">Belum ada resep.</p>}
+                {variants.length === 0 && <p className="mb-2 rounded-md border border-dashed border-border p-3 text-center text-xs text-muted-foreground">Belum ada resep.</p>}
               </Panel>
               {variants.map((variant, index) => (
                 <VariantCard
@@ -230,44 +230,44 @@ function VariantCard({ variant, index, materials, errors, onChange, onIngredient
     <section className="rounded-lg border border-border bg-card p-3 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-[8px] font-bold">{variant.code || index + 1}</span>
-          <span className={`rounded-full border px-1.5 py-0.5 text-[7px] ${variant.verified ? 'border-aman/30 text-aman' : 'border-border border-dashed text-muted-foreground'}`}>{variant.verified ? <span className="inline-flex items-center gap-1"><CheckCircle2 className="size-2.5" />Terverifikasi</span> : 'Draf resep'}</span>
+          <span className="flex size-5 shrink-0 items-center justify-center rounded bg-muted text-xs font-bold">{variant.code || index + 1}</span>
+          <span className={`rounded-full border px-1.5 py-0.5 text-sm ${variant.verified ? 'border-aman/30 text-aman' : 'border-border border-dashed text-muted-foreground'}`}>{variant.verified ? <span className="inline-flex items-center gap-1"><CheckCircle2 className="size-2.5" />Terverifikasi</span> : 'Draf resep'}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[8px] text-muted-foreground">Dijual <Toggle ariaLabel={`Jual varian ${variant.label}`} checked={variant.onSale !== false} onChange={(checked) => onChange('onSale', checked)} /></div>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">Dijual <Toggle ariaLabel={`Jual varian ${variant.label}`} checked={variant.onSale !== false} onChange={(checked) => onChange('onSale', checked)} /></div>
       </div>
 
       <div className="mb-2 grid gap-2 sm:grid-cols-2">
-        <label className="text-[8px] font-medium text-muted-foreground">Nama Varian
-          <input className={`${fieldClass} mt-1 min-h-7 rounded-md px-2 py-1 text-[9px]`} onChange={(event) => onChange('label', event.target.value)} value={variant.label} />
+        <label className="text-xs font-medium text-muted-foreground">Nama Varian
+          <input className={`${fieldClass} mt-1 min-h-10 rounded-md px-2 py-1 text-xs`} onChange={(event) => onChange('label', event.target.value)} value={variant.label} />
         </label>
-        <label className="text-[8px] font-medium text-muted-foreground">Harga
-          <div className="relative mt-1"><span className="absolute left-2 top-1/2 -translate-y-1/2 text-[8px] text-muted-foreground">Rp</span><input className={`${fieldClass} min-h-7 rounded-md py-1 pl-7 pr-2 text-[9px]`} min="1" onChange={(event) => onChange('price', event.target.value)} step="1" type="number" value={variant.price} /></div>
+        <label className="text-xs font-medium text-muted-foreground">Harga
+          <div className="relative mt-1"><span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">Rp</span><input className={`${fieldClass} min-h-10 rounded-md py-1 pl-7 pr-2 text-xs`} min="1" onChange={(event) => onChange('price', event.target.value)} step="1" type="number" value={variant.price} /></div>
         </label>
       </div>
 
-      <p className="mb-1.5 text-[8px] text-muted-foreground">Resep / Bahan Baku</p>
+      <p className="mb-1.5 text-xs text-muted-foreground">Resep / Bahan Baku</p>
       <div className="space-y-1.5">
         {variant.recipe.map((ingredient, ingredientIndex) => (
           <div className="grid grid-cols-[minmax(0,1fr)_58px_44px_26px] gap-1 sm:grid-cols-[minmax(0,1fr)_68px_48px_28px]" key={`${variant.id}-${ingredientIndex}`}>
-            <select aria-label={`Bahan baku varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-7 rounded-md px-1.5 py-1 text-[8px]`} onChange={(event) => onIngredientChange(ingredientIndex, 'material', event.target.value)} value={ingredient.material}>
+            <select aria-label={`Bahan baku varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => onIngredientChange(ingredientIndex, 'material', event.target.value)} value={ingredient.material}>
               <option value="">Pilih bahan baku</option>
               {materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
             </select>
-            <input aria-label={`Takaran varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-7 rounded-md px-1.5 py-1 text-[8px]`} min="0" onChange={(event) => onIngredientChange(ingredientIndex, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={ingredient.qty} />
-            <select aria-label={`Satuan varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-7 rounded-md px-1 py-1 text-[8px]`} onChange={(event) => onIngredientChange(ingredientIndex, 'unit', event.target.value)} value={ingredient.unit}>
+            <input aria-label={`Takaran varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} min="0" onChange={(event) => onIngredientChange(ingredientIndex, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={ingredient.qty} />
+            <select aria-label={`Satuan varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} onChange={(event) => onIngredientChange(ingredientIndex, 'unit', event.target.value)} value={ingredient.unit}>
               <option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option>
             </select>
-            <button aria-label={`Hapus bahan varian ${index + 1} baris ${ingredientIndex + 1}`} className="flex min-h-7 items-center justify-center rounded-md text-muted-foreground hover:bg-habis-soft hover:text-habis" onClick={() => onRemoveIngredient(ingredientIndex)} type="button"><Trash2 className="size-3" /></button>
+            <button aria-label={`Hapus bahan varian ${index + 1} baris ${ingredientIndex + 1}`} className="flex min-h-10 items-center justify-center rounded-md text-muted-foreground hover:bg-habis-soft hover:text-habis" onClick={() => onRemoveIngredient(ingredientIndex)} type="button"><Trash2 className="size-3" /></button>
           </div>
         ))}
-        {!variant.recipe.length && <p className="rounded-md border border-dashed border-border p-3 text-center text-[9px] text-muted-foreground">Belum ada bahan.</p>}
+        {!variant.recipe.length && <p className="rounded-md border border-dashed border-border p-3 text-center text-xs text-muted-foreground">Belum ada bahan.</p>}
       </div>
 
-      <button className="mt-2 flex min-h-7 items-center gap-1 text-[9px] font-medium text-foreground hover:text-brand" onClick={onAddIngredient} type="button"><Plus className="size-3" />Tambah Bahan</button>
-      {errors && <p className="mt-1 text-[9px] text-habis">{errors}</p>}
+      <button className="mt-2 flex min-h-10 items-center gap-1 text-xs font-medium text-foreground hover:text-brand" onClick={onAddIngredient} type="button"><Plus className="size-3" />Tambah Bahan</button>
+      {errors && <p className="mt-1 text-xs text-habis">{errors}</p>}
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-        <span className="text-[8px] text-muted-foreground">{variant.verified ? 'Terverifikasi' : 'Draf resep'}</span>
-        <button className="min-h-7 rounded-md bg-primary px-3 text-[9px] font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={saving} onClick={onSave} type="button">{saving ? 'Menyimpan...' : 'Simpan Resep'}</button>
+        <span className="text-xs text-muted-foreground">{variant.verified ? 'Terverifikasi' : 'Draf resep'}</span>
+        <button className="min-h-10 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={saving} onClick={onSave} type="button">{saving ? 'Menyimpan...' : 'Simpan Resep'}</button>
       </div>
     </section>
   )
@@ -325,36 +325,36 @@ function CreateMenuModal({ materials, onClose, onCreated }) {
         </div>
         <form className="space-y-3" onSubmit={submit}>
           <div className="grid gap-2 sm:grid-cols-2">
-            <label className="text-[9px] font-medium">Nama Menu
-              <input autoFocus className={`${fieldClass} mt-1 min-h-8 rounded-md px-2 py-1 text-[10px]`} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Vanilla Matcha" value={name} />
-              {errors.name && <span className="mt-1 block text-[9px] text-habis">{errors.name}</span>}
+            <label className="text-xs font-medium">Nama Menu
+              <input autoFocus className={`${fieldClass} mt-1 min-h-10 rounded-md px-2 py-1 text-sm`} maxLength={100} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Vanilla Matcha" value={name} />
+              {errors.name && <span className="mt-1 block text-xs text-habis">{errors.name}</span>}
             </label>
-            <label className="text-[9px] font-medium">Kategori
-              <select className={`${fieldClass} mt-1 min-h-8 rounded-md px-2 py-1 text-[10px]`} onChange={(event) => setCategory(event.target.value)} value={category}>{categories.slice(1).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
+            <label className="text-xs font-medium">Kategori
+              <select className={`${fieldClass} mt-1 min-h-10 rounded-md px-2 py-1 text-sm`} onChange={(event) => setCategory(event.target.value)} value={category}>{categories.slice(1).map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
             </label>
-            <label className="text-[9px] font-medium sm:col-span-2">Harga Regular (Rp)
-              <input className={`${fieldClass} mt-1 min-h-8 rounded-md px-2 py-1 text-[10px]`} min="1" onChange={(event) => setPrice(event.target.value)} placeholder="25000" step="1" type="number" value={price} />
-              {errors.price && <span className="mt-1 block text-[9px] text-habis">{errors.price}</span>}
+            <label className="text-xs font-medium sm:col-span-2">Harga Regular (Rp)
+              <input className={`${fieldClass} mt-1 min-h-10 rounded-md px-2 py-1 text-sm`} min="1" onChange={(event) => setPrice(event.target.value)} placeholder="25000" step="1" type="number" value={price} />
+              {errors.price && <span className="mt-1 block text-xs text-habis">{errors.price}</span>}
             </label>
           </div>
           <div>
-            <div className="mb-1.5 flex items-center justify-between gap-2"><h3 className="text-[10px] font-semibold">Resep / Bahan Baku</h3><button className="text-[9px] font-semibold text-brand" onClick={() => setRecipe((current) => [...current, emptyIngredient()])} type="button">+ Tambah Bahan</button></div>
+            <div className="mb-1.5 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">Resep / Bahan Baku</h3><button className="text-xs font-semibold text-brand" onClick={() => setRecipe((current) => [...current, emptyIngredient()])} type="button">+ Tambah Bahan</button></div>
             <div className="space-y-1.5">
               {recipe.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_58px_48px_28px] gap-1" key={`new-bom-${index}`}>
-                <select aria-label={`Bahan baku baru ${index + 1}`} className={`${fieldClass} min-h-8 rounded-md px-1.5 py-1 text-[8px]`} onChange={(event) => updateRecipe(index, 'material', event.target.value)} value={item.material}>
+                <select aria-label={`Bahan baku baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => updateRecipe(index, 'material', event.target.value)} value={item.material}>
                   <option value="">Pilih bahan baku</option>{materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
                 </select>
-                <input aria-label={`Takaran baru ${index + 1}`} className={`${fieldClass} min-h-8 rounded-md px-1 py-1 text-[8px]`} min="0" onChange={(event) => updateRecipe(index, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={item.qty} />
-                <select aria-label={`Satuan baru ${index + 1}`} className={`${fieldClass} min-h-8 rounded-md px-1 py-1 text-[8px]`} onChange={(event) => updateRecipe(index, 'unit', event.target.value)} value={item.unit}><option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option></select>
-                <button aria-label={`Hapus baris bahan ${index + 1}`} className="flex min-h-8 items-center justify-center rounded-md hover:bg-habis-soft hover:text-habis" onClick={() => setRecipe((current) => current.filter((_, rowIndex) => rowIndex !== index))} type="button"><Trash2 className="size-3" /></button>
+                <input aria-label={`Takaran baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} min="0" onChange={(event) => updateRecipe(index, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={item.qty} />
+                <select aria-label={`Satuan baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} onChange={(event) => updateRecipe(index, 'unit', event.target.value)} value={item.unit}><option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option></select>
+                <button aria-label={`Hapus baris bahan ${index + 1}`} className="flex min-h-10 items-center justify-center rounded-md hover:bg-habis-soft hover:text-habis" onClick={() => setRecipe((current) => current.filter((_, rowIndex) => rowIndex !== index))} type="button"><Trash2 className="size-3" /></button>
               </div>)}
             </div>
-            {errors.recipe && <p className="mt-1 text-[9px] text-habis">{errors.recipe}</p>}
+            {errors.recipe && <p className="mt-1 text-xs text-habis">{errors.recipe}</p>}
           </div>
           {errors.submit && <Notice notice={{ type: 'error', message: errors.submit }} />}
           <div className="flex justify-end gap-2 border-t border-border pt-3">
-            <button className="min-h-8 rounded-md border border-border px-3 text-[9px] font-medium" onClick={onClose} type="button">Batal</button>
-            <button className="min-h-8 rounded-md bg-primary px-3 text-[9px] font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} type="submit">{busy ? 'Menyimpan...' : 'Simpan Menu'}</button>
+            <button className="min-h-10 rounded-md border border-border px-3 text-xs font-medium" onClick={onClose} type="button">Batal</button>
+            <button className="min-h-10 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground disabled:opacity-50" disabled={busy} type="submit">{busy ? 'Menyimpan...' : 'Simpan Menu'}</button>
           </div>
         </form>
       </section>

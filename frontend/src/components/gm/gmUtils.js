@@ -11,4 +11,4 @@ export const dateLabel = (value, options = { day: 'numeric', month: 'short' }) =
     : '—'
 }
 
-export const fieldClass = 'min-h-7 w-full rounded-md border border-input bg-card px-2 py-1 text-[9px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand'
+export const fieldClass = 'min-h-10 w-full rounded-[10px] border border-input bg-card px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-brand'

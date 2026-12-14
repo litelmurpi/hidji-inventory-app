@@ -18,21 +18,37 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      devOptions: {
+        enabled: true,
+      },
       manifest: {
-        name: 'Hidji Coffee & Matcha Inventory',
-        short_name: 'Hidji Stock',
-        description: 'Sistem Manajemen Persediaan dan POS Hidji Coffee & Matcha',
-        theme_color: '#4A7C59',
-        background_color: '#FAF8F5',
+        name: 'Hidji Coffee & Matcha',
+        short_name: 'Hidji',
+        description: 'Sistem Manajemen Persediaan & POS Hidji Coffee and Matcha',
+        theme_color: '#2B211C',
+        background_color: '#FBF9F5',
         display: 'standalone',
         icons: [
           {
-            src: '/vite.svg',
+            src: '/icons/hidji-192.svg',
             sizes: '192x192',
-            type: 'image/svg+xml'
-          }
-        ]
-      }
-    })
-  ]
+            type: 'image/svg+xml',
+            purpose: 'any',
+          },
+          {
+            src: '/icons/hidji-512.svg',
+            sizes: '512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable',
+          },
+          {
+            src: '/logo-hidji.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+        ],
+      },
+    }),
+  ],
 });

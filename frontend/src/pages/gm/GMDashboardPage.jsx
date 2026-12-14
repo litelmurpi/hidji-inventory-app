@@ -52,6 +52,7 @@ function formatLastUpdated(timestamp) {
 export default function GMDashboardPage({
   activeTab = 'ringkasan',
   focusRestock = false,
+  embedded = false,
 }) {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
@@ -191,8 +192,71 @@ export default function GMDashboardPage({
     navigate(action.target);
   }
 
+  const ContentTag = embedded ? 'div' : 'main';
   return (
-    <div className="min-h-screen bg-cream text-ink overflow-x-hidden">
+    <div className={embedded ? 'text-ink space-y-5' : 'min-h-screen bg-cream text-ink overflow-x-hidden'}>
+      {embedded ? (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[12px] border border-line bg-surface px-4 py-2.5">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {lastUpdatedLabel && (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                Diperbarui {lastUpdatedLabel}
+              </span>
+            )}
+            {pendingCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning">
+                {pendingCount} antrean offline
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {pendingBaristaCount > 0 && (
+              <button
+                type="button"
+                onClick={() => navigate('/users')}
+                className="min-h-[38px] px-3 py-1.5 rounded-[10px] border border-line bg-cream hover:bg-surface-warm text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{pendingBaristaCount} Persetujuan Akun</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsAssistantOpen(true)}
+              aria-expanded={isAssistantOpen}
+              aria-controls="assistant-drawer"
+              className="min-h-[38px] px-3 py-1.5 rounded-[10px] border border-success/40 bg-success-bg hover:border-sage text-xs font-semibold text-ink inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Bot className="w-3.5 h-3.5 text-sage" aria-hidden="true" />
+              <span>Asisten Stok</span>
+            </button>
+            {pendingCount > 0 && isOnline && (
+              <button
+                type="button"
+                onClick={syncNow}
+                disabled={isSyncing}
+                className="min-h-[38px] px-3 py-1.5 rounded-[10px] bg-sage text-on-primary text-xs font-semibold cursor-pointer"
+              >
+                {isSyncing ? 'Sinkron...' : 'Sinkronkan'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleRefreshAll}
+              disabled={isRefreshing}
+              aria-label="Muat ulang semua data dasbor"
+              className="min-h-[38px] px-3 py-1.5 rounded-[10px] border border-line bg-cream hover:bg-surface-warm text-xs font-medium text-ink inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`}
+                aria-hidden="true"
+              />
+              <span>Muat Ulang</span>
+            </button>
+          </div>
+        </div>
+      ) : (
       <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-line">
         {/* Baris 1: identitas (kiri) + aksi cepat (kanan) */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
@@ -206,7 +270,7 @@ export default function GMDashboardPage({
               <h1 className="text-sm sm:text-base font-bold text-ink truncate">
                 Dasbor GM
               </h1>
-              <p className="text-[11px] sm:text-xs text-muted truncate flex items-center gap-1.5">
+              <p className="text-[11px] sm:text-xs text-muted-foreground truncate flex items-center gap-1.5">
                 <span className="truncate">
                   {user?.name || user?.username || 'General Manager'}
                 </span>
@@ -339,8 +403,9 @@ export default function GMDashboardPage({
           })}
         </nav>
       </header>
+      )}
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+      <ContentTag className={embedded ? 'space-y-5' : 'max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5'}>
         {activeTab === 'ringkasan' && (
           <>
             {/* Blok 1 — Kartu status stok + komposisi */}
@@ -391,7 +456,7 @@ export default function GMDashboardPage({
               <div className="flex flex-col md:flex-row md:items-center gap-3">
                 <div className="relative flex-1">
                   <Search
-                    className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -400,13 +465,13 @@ export default function GMDashboardPage({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari nama, kode, atau kategori bahan..."
                     aria-label="Cari bahan baku"
-                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus"
                   />
                 </div>
 
                 <label className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-md border border-line bg-cream text-sm text-ink">
-                  <Calendar className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
-                  <span className="text-xs text-muted whitespace-nowrap">Tanggal data</span>
+                  <Calendar className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                  <span className="text-xs text-muted-foreground whitespace-nowrap">Tanggal data</span>
                   <input
                     type="date"
                     aria-label="Filter tanggal data stok dan proyeksi"
@@ -438,7 +503,7 @@ export default function GMDashboardPage({
                     );
                   })}
                 </div>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Data per <strong className="text-ink">{formatDate(selectedDate)}</strong>
                 </p>
               </div>
@@ -450,7 +515,7 @@ export default function GMDashboardPage({
                 <h2 className="text-base font-semibold text-ink">
                   Stok &amp; Proyeksi Bahan Baku
                 </h2>
-                <p className="text-xs text-muted">
+                <p className="text-xs text-muted-foreground">
                   Menampilkan {materials.length} bahan sesuai filter · klik nama bahan untuk melihat trennya
                   {forecastTargetDate && <> · proyeksi untuk {formatDate(forecastTargetDate)}</>}
                 </p>
@@ -466,7 +531,7 @@ export default function GMDashboardPage({
                   ))}
                 </div>
               ) : materials.length === 0 ? (
-                <div className="rounded-md border border-dashed border-line p-6 text-center text-sm text-muted">
+                <div className="rounded-md border border-dashed border-line p-6 text-center text-sm text-muted-foreground">
                   Tidak ada bahan baku yang cocok dengan pencarian atau filter status.
                 </div>
               ) : (
@@ -480,7 +545,7 @@ export default function GMDashboardPage({
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="text-[11px] font-mono text-muted">
+                            <span className="text-[11px] font-mono text-muted-foreground">
                               {item.id} • {item.category}
                             </span>
                             <h3 className="text-sm font-semibold text-ink truncate">
@@ -501,19 +566,19 @@ export default function GMDashboardPage({
                         </div>
                         <dl className="grid grid-cols-3 gap-2 text-xs pt-2 border-t border-line">
                           <div>
-                            <dt className="text-muted">Sisa</dt>
+                            <dt className="text-muted-foreground">Sisa</dt>
                             <dd className="font-semibold text-ink">
                               {formatQty(item.current_stock)} {item.unit}
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-muted">Minimum</dt>
+                            <dt className="text-muted-foreground">Minimum</dt>
                             <dd className="text-ink">
                               {formatQty(item.minimum_stock)} {item.unit}
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-muted">Proyeksi besok</dt>
+                            <dt className="text-muted-foreground">Proyeksi besok</dt>
                             <dd className="text-ink">
                               {forecastById.has(item.id)
                                 ? `${formatQty(forecastById.get(item.id))} ${item.unit}`
@@ -522,7 +587,7 @@ export default function GMDashboardPage({
                           </div>
                         </dl>
                         {item.supplier_name && (
-                          <p className="text-[11px] text-muted">
+                          <p className="text-[11px] text-muted-foreground">
                             Supplier: {item.supplier_name}
                           </p>
                         )}
@@ -548,7 +613,7 @@ export default function GMDashboardPage({
                       <tbody className="divide-y divide-line text-sm">
                         {materials.map((item) => (
                           <tr key={item.id} className="hover:bg-cream/70">
-                            <td className="py-3 pr-4 font-mono text-xs text-muted">
+                            <td className="py-3 pr-4 font-mono text-xs text-muted-foreground">
                               {item.id}
                             </td>
                             <td className="py-3 pr-4 font-medium text-ink">
@@ -561,13 +626,13 @@ export default function GMDashboardPage({
                                 {item.name}
                               </button>
                             </td>
-                            <td className="py-3 pr-4 text-muted">
+                            <td className="py-3 pr-4 text-muted-foreground">
                               {item.category}
                             </td>
                             <td className="py-3 pr-4 font-semibold text-ink whitespace-nowrap">
                               {formatQty(item.current_stock)} {item.unit}
                             </td>
-                            <td className="py-3 pr-4 text-muted whitespace-nowrap">
+                            <td className="py-3 pr-4 text-muted-foreground whitespace-nowrap">
                               {formatQty(item.minimum_stock)} {item.unit}
                             </td>
                             <td className="py-3 pr-4 text-ink whitespace-nowrap">
@@ -575,7 +640,7 @@ export default function GMDashboardPage({
                                 ? `${formatQty(forecastById.get(item.id))} ${item.unit}`
                                 : '-'}
                             </td>
-                            <td className="py-3 pr-4 text-xs text-muted">
+                            <td className="py-3 pr-4 text-xs text-muted-foreground">
                               {item.supplier_name || '-'}
                             </td>
                             <td className="py-3">
@@ -632,7 +697,7 @@ export default function GMDashboardPage({
             onRetry={() => usersQuery.refetch()}
           />
         )}
-      </main>
+      </ContentTag>
 
       {/* Drawer Asisten Stok — tetap ter-mount agar riwayat chat tidak hilang saat ditutup */}
       <div
@@ -658,7 +723,7 @@ export default function GMDashboardPage({
             type="button"
             onClick={() => setIsAssistantOpen(false)}
             aria-label="Tutup asisten stok"
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md hover:bg-cream text-muted cursor-pointer"
+            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md hover:bg-cream text-muted-foreground cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

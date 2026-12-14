@@ -1,121 +1,352 @@
-import { useState } from 'react'
-import { ArrowDownToLine, LayoutDashboard, LogOut, Menu as MenuIcon, ReceiptText, Users, WalletCards, X } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useAuth } from '../context/useAuth.js'
-import ThemeToggle from './ThemeToggle.jsx'
-import HidjiMark from './ui/HidjiMark.jsx'
+import { useState } from 'react';
+import {
+  ArrowDownToLine,
+  Bot,
+  History,
+  LayoutDashboard,
+  LogOut,
+  Menu as MenuIcon,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ReceiptText,
+  ShoppingBag,
+  Users,
+  WalletCards,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/useAuth.js';
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js';
+import ThemeToggle from './ThemeToggle.jsx';
+import HidjiMark from './ui/HidjiMark.jsx';
 
 const links = [
-  { to: '/dashboard', label: 'Dasbor', icon: LayoutDashboard, group: 'Operasional' },
-  { to: '/menus', label: 'Menu & Resep', icon: ReceiptText, group: 'Data' },
-  { to: '/cash', label: 'Kas', icon: WalletCards, group: 'Data' },
-  { to: '/users', label: 'Pengguna', icon: Users, group: 'Akun' },
-]
-const groups = ['Operasional', 'Data', 'Akun']
+  {
+    to: '/gm',
+    end: true,
+    label: 'Dasbor',
+    subtitle: 'Ringkasan hari operasional',
+    icon: LayoutDashboard,
+    group: 'Operasional',
+  },
+  {
+    to: '/gm/stok',
+    label: 'Stok & Bahan',
+    subtitle: 'Stok fisik, yang ditahan pesanan, dan yang tersedia',
+    icon: Package,
+    group: 'Operasional',
+  },
+  {
+    to: '/gm/restock',
+    label: 'Restock',
+    subtitle: 'Jumlah dihitung sistem, draf pesan disusun asisten',
+    icon: ShoppingBag,
+    group: 'Operasional',
+  },
+  {
+    to: '/gm/asisten',
+    label: 'Asisten',
+    subtitle: 'Tanya stok, resep, dan draf pesanan',
+    icon: Bot,
+    group: 'Operasional',
+  },
+  {
+    to: '/menus',
+    label: 'Menu & Resep',
+    subtitle: 'Daftar menu dan status kelengkapan resep bahan',
+    icon: ReceiptText,
+    group: 'Data',
+  },
+  {
+    to: '/gm/mutasi',
+    label: 'Riwayat Mutasi',
+    subtitle: 'Catatan stok masuk, pemakaian pesanan, dan koreksi',
+    icon: History,
+    group: 'Data',
+  },
+  {
+    to: '/cash',
+    label: 'Kas',
+    subtitle: 'Saldo kas di laci dan riwayat penarikan tunai',
+    icon: WalletCards,
+    group: 'Data',
+  },
+  {
+    to: '/users',
+    label: 'Pengguna',
+    subtitle: 'Persetujuan pendaftaran akun barista dan daftar akun',
+    icon: Users,
+    group: 'Akun',
+  },
+];
+
+const groups = ['Operasional', 'Data', 'Akun'];
+
+const mobileLinks = [
+  { to: '/gm', end: true, label: 'Dasbor', icon: LayoutDashboard },
+  { to: '/gm/stok', label: 'Stok', icon: Package },
+  { to: '/gm/restock', label: 'Restock', icon: ShoppingBag },
+  { to: '/cash', label: 'Kas', icon: WalletCards },
+];
 
 function GmLayout() {
-  const { user, logout } = useAuth()
-  const location = useLocation()
-  const [drawerOpen, setDrawerOpen] = useState(false)
-  const currentPage = links.find((item) => item.to === location.pathname) || links[0]
-  const greeting = new Date().getHours() < 11 ? 'Selamat pagi' : new Date().getHours() < 15 ? 'Selamat siang' : new Date().getHours() < 19 ? 'Selamat sore' : 'Selamat malam'
-  const today = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const { user, logout } = useAuth();
+  const isOnline = useOnlineStatus();
+  const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
-  function navigation() {
+  const currentPage =
+    links.find((item) =>
+      item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    ) || links[0];
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 11
+      ? 'Selamat pagi'
+      : hour < 15
+        ? 'Selamat siang'
+        : hour < 19
+          ? 'Selamat sore'
+          : 'Selamat malam';
+
+  const today = new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date());
+
+  const syncTime = new Intl.DateTimeFormat('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
+
+  function renderNavigation(isCompact = false) {
     return groups.map((group) => (
-      <div className="mb-5" key={group}>
-        <p className="mb-1.5 px-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{group}</p>
-        <div className="grid gap-0.5">
-          {links.filter((item) => item.group === group).map(({ to, label, icon: Icon }) => (
-            <NavLink
-              className={({ isActive }) => `flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                isActive ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-              key={to}
-              onClick={() => setDrawerOpen(false)}
-              to={to}
-            >
-              <Icon aria-hidden="true" className="size-3.5" />
-              {label}
-            </NavLink>
-          ))}
+      <div className="mb-4" key={group}>
+        {!isCompact && (
+          <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            {group}
+          </p>
+        )}
+        <div className="grid gap-1">
+          {links
+            .filter((item) => item.group === group)
+            .map(({ to, end, label, icon: Icon }) => (
+              <NavLink
+                className={({ isActive }) =>
+                  `flex min-h-10 items-center ${isCompact ? 'justify-center px-2' : 'gap-2.5 px-3'} rounded-[10px] text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`
+                }
+                end={end}
+                key={to}
+                onClick={() => setDrawerOpen(false)}
+                title={isCompact ? label : undefined}
+                to={to}
+              >
+                <Icon aria-hidden="true" className="size-4 shrink-0" />
+                {!isCompact && <span className="truncate">{label}</span>}
+              </NavLink>
+            ))}
         </div>
       </div>
-    ))
+    ));
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:flex">
-      <aside className="hidden h-dvh shrink-0 border-r border-border bg-card md:sticky md:top-0 md:flex md:w-[132px] md:flex-col lg:w-[190px] xl:w-[210px]">
-        <div className="flex h-[58px] items-center gap-2 border-b border-border px-4">
+    <div className="min-h-screen bg-background text-foreground md:flex">
+      <aside
+        className={`hidden h-dvh shrink-0 border-r border-border bg-card transition-[width] duration-200 md:sticky md:top-0 md:flex md:flex-col ${
+          collapsed ? 'md:w-[72px]' : 'md:w-[228px] lg:w-[244px]'
+        }`}
+      >
+        <div className="flex h-[62px] items-center gap-2 border-b border-border px-3.5">
           <HidjiMark className="h-7 w-auto shrink-0" />
-          <span className="min-w-0 text-[9px] leading-tight text-muted-foreground">Coffee &amp;<br />Matcha</span>
-          <span className="ml-auto rounded bg-brand-soft px-1.5 py-0.5 text-[9px] font-bold text-brand">GM</span>
+          {!collapsed && (
+            <>
+              <span className="min-w-0 text-[10px] leading-tight text-muted-foreground">
+                Coffee &amp;
+                <br />
+                Matcha
+              </span>
+              <span className="ml-auto rounded-md bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+                GM
+              </span>
+            </>
+          )}
         </div>
-        <nav aria-label="Navigasi General Manager" className="flex-1 overflow-y-auto px-2.5 pt-4">
-          {navigation()}
+
+        <nav
+          aria-label="Navigasi General Manager"
+          className="flex-1 overflow-y-auto px-2.5 pt-4"
+        >
+          {renderNavigation(collapsed)}
         </nav>
-        <div className="border-t border-border p-3">
-          <div className="flex items-center gap-2">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[9px] font-bold text-foreground">
-              {(user?.name || 'GM').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[10px] font-semibold">{user?.name || 'General Manager'}</p>
-              <p className="truncate text-[9px] text-muted-foreground">GM · @{user?.username}</p>
+
+        <div className="border-t border-border p-3 space-y-2">
+          {!collapsed && (
+            <div className="flex items-center gap-2 rounded-[10px] bg-muted px-2.5 py-2 text-[11px]">
+              {isOnline ? (
+                <>
+                  <Wifi className="size-3.5 shrink-0 text-aman" aria-hidden="true" />
+                  <span className="truncate text-muted-foreground">
+                    Tersinkron · {syncTime}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <WifiOff className="size-3.5 shrink-0 text-menipis" aria-hidden="true" />
+                  <span className="truncate text-menipis font-medium">Mode offline</span>
+                </>
+              )}
             </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-bold text-foreground">
+              {(user?.name || 'GM')
+                .split(/\s+/)
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join('')
+                .toUpperCase()}
+            </span>
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {user?.name || 'General Manager'}
+                </p>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  GM · @{user?.username || 'gm'}
+                </p>
+              </div>
+            )}
           </div>
-          <button className="mt-1 flex min-h-8 w-full items-center gap-2 rounded-md px-1.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground" onClick={logout} type="button">
-            <LogOut aria-hidden="true" className="size-3" />Keluar
-          </button>
+
+          <div className="flex items-center gap-1">
+            <button
+              className="flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[10px] px-2 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={logout}
+              title="Keluar"
+              type="button"
+            >
+              <LogOut aria-hidden="true" className="size-3.5 shrink-0" />
+              {!collapsed && <span>Keluar</span>}
+            </button>
+            <button
+              aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+              className="flex size-9 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => setCollapsed((prev) => !prev)}
+              title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+              type="button"
+            >
+              {collapsed ? (
+                <PanelLeftOpen aria-hidden="true" className="size-4" />
+              ) : (
+                <PanelLeftClose aria-hidden="true" className="size-4" />
+              )}
+            </button>
+          </div>
         </div>
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
-          <div className="flex min-h-[62px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-5">
-            <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-h-[68px] items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 aria-label={drawerOpen ? 'Tutup navigasi' : 'Buka navigasi'}
-                className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border md:hidden"
+                className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-border md:hidden"
                 onClick={() => setDrawerOpen((open) => !open)}
                 type="button"
               >
                 {drawerOpen ? <X className="size-4" /> : <MenuIcon className="size-4" />}
               </button>
               <div className="min-w-0">
-                <p className="truncate text-[9px] text-muted-foreground">{greeting}, {user?.name || 'General Manager'} · {today}</p>
-                <div className="flex items-baseline gap-2">
-                  <h1 className="truncate text-[15px] font-bold leading-tight">{currentPage.label}</h1>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {greeting}, <span className="font-medium text-foreground">{user?.name || 'General Manager'}</span> · {today}
+                </p>
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                  <h1 className="truncate text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                    {currentPage.label}
+                  </h1>
+                  <span className="hidden truncate text-xs text-muted-foreground lg:inline">
+                    {currentPage.subtitle}
+                  </span>
                 </div>
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {user?.isDemo && <span className="hidden rounded-full bg-muted px-2 py-1 text-[9px] text-muted-foreground xl:inline-flex">Demo lokal</span>}
-              <span className="hidden sm:inline-flex"><ThemeToggle /></span>
-              <Link className="hidden min-h-9 items-center gap-1.5 rounded-md bg-primary px-2.5 text-[10px] font-semibold text-primary-foreground hover:opacity-90 md:inline-flex" to="/stock-in">
-                <ArrowDownToLine aria-hidden="true" className="size-3" />Stok masuk
+
+            <div className="flex shrink-0 items-center gap-2">
+              {user?.isDemo && (
+                <span className="hidden rounded-full bg-muted px-2.5 py-1 text-[11px] font-medium text-muted-foreground xl:inline-flex">
+                  Demo lokal
+                </span>
+              )}
+              <span className="hidden sm:inline-flex">
+                <ThemeToggle />
+              </span>
+              <Link
+                className="hidden min-h-10 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex"
+                to="/stock-in"
+              >
+                <ArrowDownToLine aria-hidden="true" className="size-3.5" />
+                Stok masuk
               </Link>
-              <button aria-label="Keluar" className="flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:bg-muted sm:hidden" onClick={logout} type="button"><LogOut className="size-3.5" /></button>
+              <button
+                aria-label="Keluar"
+                className="flex size-10 items-center justify-center rounded-[10px] border border-border text-muted-foreground hover:bg-muted sm:hidden"
+                onClick={logout}
+                type="button"
+              >
+                <LogOut className="size-4" />
+              </button>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1500px] flex-1 px-3 pb-20 pt-3 sm:px-5 sm:pt-4 md:px-4 md:pb-5">
+        <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-5 md:pb-8">
           <Outlet />
         </main>
       </div>
 
       {drawerOpen && (
-        <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setDrawerOpen(false)}>
-          <aside aria-label="Navigasi GM" className="flex h-full w-[min(80vw,260px)] flex-col bg-card shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="flex h-[58px] items-center justify-between border-b border-border px-4">
+        <div
+          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <aside
+            aria-label="Navigasi GM"
+            className="flex h-full w-[min(82vw,272px)] flex-col bg-card shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex h-[62px] items-center justify-between border-b border-border px-4">
               <HidjiMark className="h-7 w-auto" />
-              <button aria-label="Tutup navigasi" className="flex size-9 items-center justify-center rounded-md hover:bg-muted" onClick={() => setDrawerOpen(false)} type="button"><X className="size-4" /></button>
+              <button
+                aria-label="Tutup navigasi"
+                className="flex size-9 items-center justify-center rounded-[10px] hover:bg-muted"
+                onClick={() => setDrawerOpen(false)}
+                type="button"
+              >
+                <X className="size-4" />
+              </button>
             </div>
-            <nav aria-label="Navigasi General Manager" className="flex-1 overflow-y-auto px-2.5 pt-4">{navigation()}</nav>
-            <div className="border-t border-border p-3">
-              <div className="mb-2 flex items-center gap-2">
+            <nav
+              aria-label="Navigasi General Manager"
+              className="flex-1 overflow-y-auto px-2.5 pt-4"
+            >
+              {renderNavigation(false)}
+            </nav>
+            <div className="border-t border-border p-3 space-y-2">
+              <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <span className="text-xs text-muted-foreground">Tema</span>
               </div>
@@ -123,15 +354,29 @@ function GmLayout() {
           </aside>
         </div>
       )}
-      <nav aria-label="Navigasi GM mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        {links.map(({ to, label, icon: Icon }) => (
-          <NavLink className={({ isActive }) => `flex min-h-[56px] flex-col items-center justify-center gap-1 text-[9px] font-semibold ${isActive ? 'text-brand' : 'text-muted-foreground'}`} key={to} to={to}>
-            <Icon aria-hidden="true" className="size-4" />{label}
+
+      <nav
+        aria-label="Navigasi GM mobile"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      >
+        {mobileLinks.map(({ to, end, label, icon: Icon }) => (
+          <NavLink
+            className={({ isActive }) =>
+              `flex min-h-[56px] flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+                isActive ? 'text-brand' : 'text-muted-foreground'
+              }`
+            }
+            end={end}
+            key={to}
+            to={to}
+          >
+            <Icon aria-hidden="true" className="size-4" />
+            {label}
           </NavLink>
         ))}
       </nav>
     </div>
-  )
+  );
 }
 
-export default GmLayout
+export default GmLayout;

@@ -51,7 +51,7 @@ export default function StockCoverageChart({
       {isLoading ? (
         <div className="h-56 rounded-md bg-surface-warm animate-pulse" />
       ) : !rows.length ? (
-        <div className="h-40 rounded-md border border-dashed border-line flex items-center justify-center text-sm text-muted">
+        <div className="h-40 rounded-md border border-dashed border-line flex items-center justify-center text-sm text-muted-foreground">
           Belum ada data bahan untuk ditampilkan.
         </div>
       ) : (
@@ -71,7 +71,7 @@ export default function StockCoverageChart({
             onBarClick={(row) => row && onSelectMaterial?.(row.id)}
             description={`Sisa stok sebagai persen dari batas minimum. ${below} dari ${rows.length} bahan di bawah batas.`}
           />
-          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted" aria-hidden>
+          <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" aria-hidden>
             {Object.entries(STATUS_LABEL).map(([key, label]) => (
               <li key={key} className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-[3px]" style={{ background: STATUS_COLOR[key] }} />

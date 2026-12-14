@@ -34,13 +34,13 @@ export default function PendingApprovalPage() {
               : 'Akun Belum Diaktifkan'}
           </h1>
 
-          <p className="text-sm text-muted mt-2 leading-relaxed">
+          <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
             {serverMessage ||
               'Pengajuan akun Barista Anda sedang menunggu konfirmasi dari General Manager (GM).'}
           </p>
 
           {username && (
-            <div className="mt-4 rounded-md bg-cream border border-line px-4 py-2.5 text-xs text-muted">
+            <div className="mt-4 rounded-md bg-cream border border-line px-4 py-2.5 text-xs text-muted-foreground">
               Username terdaftar:{' '}
               <strong className="font-mono text-ink">{username}</strong>
             </div>

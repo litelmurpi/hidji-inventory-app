@@ -15,12 +15,12 @@ export function PageHeading({ eyebrow, title, description, action }) {
 
 export function Panel({ title, subtitle, action, children, className = '' }) {
   return (
-    <section className={`rounded-lg border border-border bg-card p-3 shadow-sm sm:p-3.5 ${className}`}>
+    <section className={`rounded-[16px] border border-border bg-card p-4 shadow-sm sm:p-5 ${className}`}>
       {(title || action) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            {title && <h2 className="text-[11px] font-semibold">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-[9px] text-muted-foreground">{subtitle}</p>}
+            {title && <h2 className="text-base font-semibold text-foreground">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
           </div>
           {action}
         </div>

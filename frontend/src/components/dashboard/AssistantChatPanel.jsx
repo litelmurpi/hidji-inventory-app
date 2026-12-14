@@ -81,7 +81,7 @@ export default function AssistantChatPanel({
           <h2 className="text-base font-semibold text-ink">
             Asisten Stok Hidji
           </h2>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted-foreground">
             NLP Intent Classifier &amp; RAG Resep/SOP
           </p>
         </div>
@@ -121,7 +121,7 @@ export default function AssistantChatPanel({
               <p>{msg.text}</p>
 
               {msg.intent && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+                <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cream border border-line">
                     <Sparkles className="w-3 h-3 text-sage" />
                     {msg.intent}
@@ -160,7 +160,7 @@ export default function AssistantChatPanel({
         ))}
 
         {isSending && (
-          <div className="text-xs text-muted italic px-1">
+          <div className="text-xs text-muted-foreground italic px-1">
             Asisten sedang memproses pertanyaan...
           </div>
         )}
@@ -172,7 +172,7 @@ export default function AssistantChatPanel({
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Tanya stok bahan atau resep menu..."
-          className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-focus"
+          className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus"
         />
         <button
           type="submit"

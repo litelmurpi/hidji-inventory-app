@@ -75,7 +75,7 @@ function CashPage() {
           {!loading && (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[400px] text-left text-[10px]">
+                <table className="w-full min-w-[400px] text-left text-sm">
                   <caption className="sr-only">Riwayat penarikan: waktu, catatan, pengguna, dan nominal</caption>
                   <thead className="sr-only"><tr><th scope="col">Waktu</th><th scope="col">Keterangan</th><th scope="col">Oleh</th><th scope="col">Nominal</th></tr></thead>
                   <tbody>
@@ -84,21 +84,21 @@ function CashPage() {
                         <td className="w-[116px] py-1.5 pr-2 align-middle">
                           <span className="flex items-center gap-2">
                             <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><Banknote aria-hidden="true" className="size-3" /></span>
-                            <span className="whitespace-nowrap text-[9px]">{dateLabel(item.created_at || item.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                            <span className="whitespace-nowrap text-xs">{dateLabel(item.created_at || item.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
                           </span>
                         </td>
                         <td className="min-w-[140px] py-1.5 pr-2">
-                          <p className="truncate text-[9px] font-medium">{item.note || item.description || 'Penarikan kas'}</p>
+                          <p className="truncate text-xs font-medium">{item.note || item.description || 'Penarikan kas'}</p>
                         </td>
-                        <td className="w-[82px] py-1.5 pr-2 text-[8px] text-muted-foreground">{item.by || item.created_by || item.user?.full_name || 'GM'}</td>
-                        <td className="w-[88px] whitespace-nowrap py-1.5 text-right text-[9px] font-semibold">−{currency(item.amount)}</td>
+                        <td className="w-[82px] py-1.5 pr-2 text-xs text-muted-foreground">{item.by || item.created_by || item.user?.full_name || 'GM'}</td>
+                        <td className="w-[88px] whitespace-nowrap py-1.5 text-right text-xs font-semibold">−{currency(item.amount)}</td>
                       </tr>
                     ))}
                     {!rows.length && <tr><td className="py-8 text-center text-muted-foreground" colSpan="4">Belum ada penarikan.</td></tr>}
                   </tbody>
                 </table>
               </div>
-              {cursor && <button className="mt-2 flex min-h-8 w-full items-center justify-center gap-1 rounded-md border border-border text-[9px] font-medium hover:bg-muted disabled:opacity-50" disabled={loadingMore} onClick={() => loadWithdrawals(cursor, true)} type="button">{loadingMore ? 'Memuat...' : 'Muat Lebih Banyak'} <ChevronDown className="size-3" /></button>}
+              {cursor && <button className="mt-2 flex min-h-10 w-full items-center justify-center gap-1 rounded-md border border-border text-xs font-medium hover:bg-muted disabled:opacity-50" disabled={loadingMore} onClick={() => loadWithdrawals(cursor, true)} type="button">{loadingMore ? 'Memuat...' : 'Muat Lebih Banyak'} <ChevronDown className="size-3" /></button>}
             </>
           )}
         </Panel>
@@ -111,7 +111,7 @@ function SummaryCard({ icon: Icon, label, value }) {
   return (
     <section className="rounded-lg border border-border bg-card px-3 py-2.5 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[9px] text-muted-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{label}</p>
         <Icon aria-hidden="true" className="size-3 text-brand" />
       </div>
       <p className="mt-1 text-[15px] font-bold leading-tight">{value}</p>

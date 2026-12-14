@@ -276,7 +276,7 @@ function StockInPage() {
       {!online && <OfflineBanner />}
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">Stok Masuk</h1>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">Stok Masuk</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Catat bahan baku yang baru masuk
           </p>

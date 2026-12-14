@@ -9,7 +9,7 @@ const staffLinks = [
   { to: '/pos', label: 'Kasir', roles: ['barista'] },
   { to: '/stock-in', label: 'Stok Masuk', roles: ['barista', 'gm'] },
   { to: '/closing', label: 'Closing Stok', roles: ['barista', 'gm'] },
-  { to: '/dashboard', label: 'Dasbor', roles: ['gm'] },
+  { to: '/gm', label: 'Dasbor', roles: ['gm'] },
 ]
 
 function StaffNavbar({ title }) {

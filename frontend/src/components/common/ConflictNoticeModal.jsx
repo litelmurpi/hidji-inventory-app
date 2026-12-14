@@ -29,7 +29,7 @@ export default function ConflictNoticeModal({
               >
                 Perubahan Stok Bentrok
               </h3>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-muted-foreground">
                 Sinkronisasi data terbaru diperlukan
               </p>
             </div>
@@ -39,7 +39,7 @@ export default function ConflictNoticeModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup pemberitahuan"
-            className="p-2 rounded-md text-muted hover:text-ink hover:bg-cream"
+            className="p-2 rounded-md text-muted-foreground hover:text-ink hover:bg-cream"
           >
             <X className="w-4 h-4" />
           </button>

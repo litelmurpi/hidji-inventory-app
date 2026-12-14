@@ -84,26 +84,26 @@ function DashboardPage() {
             title="Proyeksi 14 Hari"
             action={
               <div aria-label="Tampilan proyeksi" className="flex items-center rounded-md border border-border p-0.5" role="group">
-                <button aria-pressed={view === 'chart'} className={`rounded px-2.5 py-1.5 text-[10px] font-medium ${view === 'chart' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`} onClick={() => setView('chart')} type="button">Grafik</button>
-                <button aria-pressed={view === 'table'} className={`rounded px-2.5 py-1.5 text-[10px] font-medium ${view === 'table' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`} onClick={() => setView('table')} type="button">Tabel</button>
+                <button aria-pressed={view === 'chart'} className={`rounded px-2.5 py-1.5 text-sm font-medium ${view === 'chart' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`} onClick={() => setView('chart')} type="button">Grafik</button>
+                <button aria-pressed={view === 'table'} className={`rounded px-2.5 py-1.5 text-sm font-medium ${view === 'table' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`} onClick={() => setView('table')} type="button">Tabel</button>
               </div>
             }
           >
           {!forecast.length ? (
             <div className="flex min-h-[220px] flex-col items-center justify-center rounded-lg border border-dashed border-border px-6 text-center">
-              <TrendingUp aria-hidden="true" className="mb-2 size-7 text-muted-foreground" />
+              <TrendingUp aria-hidden="true" className="mb-2 size-9 text-muted-foreground" />
               <p className="max-w-sm text-xs font-medium text-muted-foreground">Data proyeksi belum tersedia</p>
             </div>
           ) : view === 'chart' ? (
             <>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-3 text-[9px] text-muted-foreground">
+                <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                   <Legend color="bg-[#74675D]" label="Aktual" />
                   <Legend color="bg-brand" label="Proyeksi" />
                 </div>
               </div>
               <div className="relative pl-8">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 flex h-[168px] flex-col justify-between border-b border-border/70 text-[8px] text-muted-foreground">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 flex h-[168px] flex-col justify-between border-b border-border/70 text-xs text-muted-foreground">
                   {[100, 75, 50, 25, 0].map((tick) => <div className="relative border-t border-border/50" key={tick}><span className="absolute -left-8 -top-1.5 w-6 text-right">{tick === 0 ? '0' : `${(maxAmount * tick / 100 / 1000000).toFixed(1)}`}</span></div>)}
                 </div>
                 <div aria-label="Grafik penjualan dan proyeksi 14 hari" className="relative grid h-[194px] grid-cols-7 gap-1 border-b border-border/70 pt-1 sm:grid-cols-14 sm:gap-1.5" role="img">
@@ -124,7 +124,7 @@ function DashboardPage() {
                             title={label}
                           />
                         </div>
-                        <span className="truncate text-[8px] text-muted-foreground">{dateLabel(item.date || item.day, { day: 'numeric', month: 'numeric' })}</span>
+                        <span className="truncate text-xs text-muted-foreground">{dateLabel(item.date || item.day, { day: 'numeric', month: 'numeric' })}</span>
                       </div>
                     )
                   })}
@@ -135,7 +135,7 @@ function DashboardPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[400px] text-left text-xs">
                 <caption className="sr-only">Penjualan aktual dan proyeksi selama 14 hari</caption>
-                <thead className="border-b border-border text-[10px] text-muted-foreground"><tr><th className="px-2 py-2 font-semibold" scope="col">Tanggal</th><th className="px-2 py-2 font-semibold" scope="col">Status</th><th className="px-2 py-2 text-right font-semibold" scope="col">Nominal</th></tr></thead>
+                <thead className="border-b border-border text-sm text-muted-foreground"><tr><th className="px-2 py-2 font-semibold" scope="col">Tanggal</th><th className="px-2 py-2 font-semibold" scope="col">Status</th><th className="px-2 py-2 text-right font-semibold" scope="col">Nominal</th></tr></thead>
                 <tbody>{forecast.map((item, index) => {
                   const projected = ['forecast', 'projected', 'projection'].includes(String(item.status || item.type).toLowerCase()) || index >= 7
                   return <tr className="border-b border-border/70 last:border-0" key={`${item.date || item.day}-table-${index}`}>
@@ -152,7 +152,7 @@ function DashboardPage() {
           <section className="rounded-lg border border-border bg-card p-3 sm:p-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold">Ringkasan Hari Ini</h2>
-              <Link className="flex items-center gap-1 rounded-md border border-border px-2 py-1.5 text-[9px] font-medium hover:bg-muted" to="/cash">Riwayat Kas <ChevronRight className="size-3" /></Link>
+              <Link className="flex items-center gap-1 rounded-md border border-border px-2 py-1.5 text-xs font-medium hover:bg-muted" to="/cash">Riwayat Kas <ChevronRight className="size-3" /></Link>
             </div>
             <div className="grid gap-3 lg:grid-cols-2">
               <CompactMenuTable menus={data?.top_menus || data?.topMenus || payload?.top_menus || payload?.topMenus || []} />
@@ -162,16 +162,16 @@ function DashboardPage() {
         </div>
 
         <div className="grid gap-2.5">
-          <Panel className="p-3 sm:p-3.5" title={`Bahan Kritis (${criticalMaterials.length})`} action={<Link className="flex items-center gap-1 rounded-md border border-border px-2 py-1.5 text-[9px] font-medium hover:bg-muted" to="/stock-in">Tambah Stok <ChevronRight className="size-3" /></Link>}>
+          <Panel className="p-3 sm:p-3.5" title={`Bahan Kritis (${criticalMaterials.length})`} action={<Link className="flex items-center gap-1 rounded-md border border-border px-2 py-1.5 text-xs font-medium hover:bg-muted" to="/stock-in">Tambah Stok <ChevronRight className="size-3" /></Link>}>
             <div className="divide-y divide-border">
               {criticalMaterials.slice(0, 4).map((material) => {
                 const depleted = String(material.status || '').toLowerCase() === 'habis' || Number(material.stock ?? material.current_stock ?? 0) <= 0
                 return <div className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0" key={material.id || material.name}>
                   <div className="min-w-0">
-                    <p className="truncate text-[10px] font-semibold">{material.name}</p>
-                    <p className="mt-0.5 text-[9px] text-muted-foreground">{Number(material.stock ?? material.current_stock ?? 0).toLocaleString('id-ID')} {material.unit} · min {Number(material.minimum ?? material.minimum_stock ?? 0).toLocaleString('id-ID')} {material.unit}</p>
+                    <p className="truncate text-sm font-semibold">{material.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{Number(material.stock ?? material.current_stock ?? 0).toLocaleString('id-ID')} {material.unit} · min {Number(material.minimum ?? material.minimum_stock ?? 0).toLocaleString('id-ID')} {material.unit}</p>
                   </div>
-                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-semibold ${depleted ? 'bg-habis-soft text-habis' : 'bg-menipis-soft text-menipis'}`}>
+                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-semibold ${depleted ? 'bg-habis-soft text-habis' : 'bg-menipis-soft text-menipis'}`}>
                     <CircleAlert className="size-2.5" />{depleted ? 'Habis' : 'Menipis'}
                   </span>
                 </div>
@@ -182,7 +182,7 @@ function DashboardPage() {
           <section className="rounded-lg bg-[#2B1E16] p-3.5 text-[#FBF9F5] shadow-sm">
             <div className="mb-3 flex items-center justify-between gap-2">
               <h2 className="text-xs font-bold">Tarik Tunai Cepat</h2>
-              <span className="rounded-full bg-white/15 px-2 py-1 text-[9px] font-semibold">{currency(summary.cash_balance ?? summary.cashBalance)}</span>
+              <span className="rounded-full bg-white/15 px-2 py-1 text-xs font-semibold">{currency(summary.cash_balance ?? summary.cashBalance)}</span>
             </div>
             <CashWithdrawalForm balance={Number(summary.cash_balance ?? summary.cashBalance ?? 0)} dark onSuccess={handleWithdrawal} showPresets buttonLabel="Tarik Tunai" amountLabel="Nominal Penarikan" />
           </section>
@@ -193,19 +193,19 @@ function DashboardPage() {
 }
 
 function WalletIcon({ className }) {
-  return <span aria-hidden="true" className={`inline-flex size-4 items-center justify-center rounded-full border border-current text-[7px] font-bold ${className || ''}`}>Rp</span>
+  return <span aria-hidden="true" className={`inline-flex size-4 items-center justify-center rounded-full border border-current text-sm font-bold ${className || ''}`}>Rp</span>
 }
 
 function MetricCard({ icon: Icon, label, value, footnote, trend, trendUp }) {
   return (
     <section className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm">
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate text-[10px] font-medium text-muted-foreground">{label}</p>
+        <p className="truncate text-sm font-medium text-muted-foreground">{label}</p>
         <Icon aria-hidden="true" className="size-3.5 shrink-0 text-brand" />
       </div>
       <p className="mt-2 text-[16px] font-bold leading-tight tracking-tight">{value}</p>
-      <div className="mt-1.5 min-h-3 truncate text-[8px] text-muted-foreground">{footnote}</div>
-      {trend && <p className="mt-2 flex items-center gap-1 text-[8px] text-muted-foreground">
+      <div className="mt-1.5 min-h-3 truncate text-xs text-muted-foreground">{footnote}</div>
+      {trend && <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
         {trendUp ? <ArrowUpRight aria-hidden="true" className="size-3 text-aman" /> : <ArrowDownRight aria-hidden="true" className="size-3" />}{trend}
       </p>}
     </section>
@@ -219,12 +219,12 @@ function StockMetric({ status }) {
   const safe = Number(status.safe || status.aman || total - out - low)
   return (
     <section className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm">
-      <div className="flex items-center justify-between gap-2"><p className="text-[10px] font-medium text-muted-foreground">Status stok</p><PackageCheck aria-hidden="true" className="size-3.5 text-brand" /></div>
-      <p className="mt-2 text-[16px] font-bold leading-tight">{out + low} <span className="text-[9px] font-normal text-muted-foreground">bahan perlu stok ulang</span></p>
+      <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-muted-foreground">Status stok</p><PackageCheck aria-hidden="true" className="size-3.5 text-brand" /></div>
+      <p className="mt-2 text-[16px] font-bold leading-tight">{out + low} <span className="text-xs font-normal text-muted-foreground">bahan perlu stok ulang</span></p>
       <div aria-label={`${out} habis, ${low} menipis, ${safe} aman`} className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-muted">
         <span className="bg-habis" style={{ width: `${out / total * 100}%` }} /><span className="bg-menipis" style={{ width: `${low / total * 100}%` }} /><span className="bg-aman" style={{ width: `${safe / total * 100}%` }} />
       </div>
-      <p className="mt-2 text-[8px] text-muted-foreground"><span className="text-habis">● Habis {out}</span> <span className="ml-1 text-menipis">● Menipis {low}</span> <span className="ml-1 text-aman">● Aman {safe}</span></p>
+      <p className="mt-2 text-xs text-muted-foreground"><span className="text-habis">● Habis {out}</span> <span className="ml-1 text-menipis">● Menipis {low}</span> <span className="ml-1 text-aman">● Aman {safe}</span></p>
     </section>
   )
 }
@@ -236,9 +236,9 @@ function Legend({ color, label }) {
 function CompactMenuTable({ menus }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[320px] text-left text-[9px]">
+      <table className="w-full min-w-[320px] text-left text-xs">
         <caption className="sr-only">Performa menu terlaris</caption>
-        <thead className="bg-muted text-[8px] text-muted-foreground"><tr><th className="px-2 py-1.5 font-semibold" scope="col">Menu terlaris</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Terjual</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Omzet</th></tr></thead>
+        <thead className="bg-muted text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 font-semibold" scope="col">Menu terlaris</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Terjual</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Omzet</th></tr></thead>
         <tbody>{menus.slice(0, 4).map((menu) => <tr className="border-b border-border/70 last:border-0" key={menu.id || menu.name}>
           <td className="px-2 py-1.5 font-medium">{menu.name}</td><td className="px-2 py-1.5 text-right text-muted-foreground">{menu.units_sold ?? menu.quantity ?? 0}</td><td className="px-2 py-1.5 text-right font-semibold">{currency(menu.revenue ?? menu.total_sales)}</td>
         </tr>)}</tbody>
@@ -250,9 +250,9 @@ function CompactMenuTable({ menus }) {
 function CompactCashTable({ rows }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[320px] text-left text-[9px]">
+      <table className="w-full min-w-[320px] text-left text-xs">
         <caption className="sr-only">Aktivitas kas terbaru</caption>
-        <thead className="bg-muted text-[8px] text-muted-foreground"><tr><th className="px-2 py-1.5 font-semibold" scope="col">Waktu</th><th className="px-2 py-1.5 font-semibold" scope="col">Aktivitas kas</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Perubahan</th></tr></thead>
+        <thead className="bg-muted text-xs text-muted-foreground"><tr><th className="px-2 py-1.5 font-semibold" scope="col">Waktu</th><th className="px-2 py-1.5 font-semibold" scope="col">Aktivitas kas</th><th className="px-2 py-1.5 text-right font-semibold" scope="col">Perubahan</th></tr></thead>
         <tbody>{rows.slice(0, 4).map((item) => <tr className="border-b border-border/70 last:border-0" key={item.id}>
           <td className="whitespace-nowrap px-2 py-1.5 text-muted-foreground">{dateLabel(item.created_at || item.createdAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td className="max-w-40 truncate px-2 py-1.5">{item.note || 'Penarikan kas'} · {item.by || item.created_by || 'GM'}</td><td className="whitespace-nowrap px-2 py-1.5 text-right font-semibold">−{currency(item.amount)}</td>
         </tr>)}</tbody>

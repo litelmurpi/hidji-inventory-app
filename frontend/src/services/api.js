@@ -127,7 +127,7 @@ export async function apiRequest(endpoint, options = {}) {
   const method = (options.method || 'GET').toUpperCase()
   if (
     USE_MOCK &&
-    /^\/(sales|dashboard\/summary|menus|cash\/withdrawals|users(?:\/[^/?]+)?)(?:\?|$)/.test(endpoint)
+    /^\/(sales|dashboard\/summary|menus|cash\/withdrawals|stock-movements|users(?:\/[^/?]+)?)(?:\?|$)/.test(endpoint)
   ) {
     const result = await mockApiRequest(endpoint, { ...options, method })
     if (result !== null) return result

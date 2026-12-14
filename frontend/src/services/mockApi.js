@@ -209,6 +209,60 @@ export async function mockApiRequest(endpoint, options = {}) {
     writeData(data)
     return { withdrawal, cash_balance: data.cashBalance }
   }
+  if (path === '/stock-movements' && method === 'GET') {
+    return {
+      movements: [
+        {
+          id: 'MOV-001',
+          created_at: new Date(today.getTime() - 1800000).toISOString(),
+          material_name: 'Susu UHT',
+          material_code: 'KOP03',
+          type: 'usage',
+          delta: -150,
+          unit: 'ml',
+          stock_after: 1500,
+          actor_username: 'barista-dimas',
+          note: 'Pesanan A-0141 · Kopi Susu Aren R',
+        },
+        {
+          id: 'MOV-002',
+          created_at: new Date(today.getTime() - 1800000).toISOString(),
+          material_name: 'Biji kopi arabika',
+          material_code: 'KOP01',
+          type: 'usage',
+          delta: -18,
+          unit: 'gram',
+          stock_after: 2400,
+          actor_username: 'barista-dimas',
+          note: 'Pesanan A-0141 · Kopi Susu Aren R',
+        },
+        {
+          id: 'MOV-003',
+          created_at: new Date(today.getTime() - 7200000).toISOString(),
+          material_name: 'Matcha latte blend',
+          material_code: 'MAT01',
+          type: 'stock_in',
+          delta: 500,
+          unit: 'gram',
+          stock_after: 680,
+          actor_username: 'gm.hidji',
+          note: 'Penerimaan barang pagi',
+        },
+        {
+          id: 'MOV-004',
+          created_at: new Date(today.getTime() - 86400000).toISOString(),
+          material_name: 'Cup Reguler',
+          material_code: 'BAR14',
+          type: 'adjustment',
+          delta: -12,
+          unit: 'pcs',
+          stock_after: 0,
+          actor_username: 'barista-dimas',
+          note: 'Closing shift malam · cup penyok',
+        },
+      ],
+    }
+  }
   if (path === '/users' && method === 'GET') return { users: data.users }
   const userMatch = path.match(/^\/users\/([^/]+)$/)
   if (userMatch && method === 'PATCH') {
