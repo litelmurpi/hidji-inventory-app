@@ -1,12 +1,33 @@
+import axios from 'axios'
 import {
   enqueueOfflineRequest,
   getQueuedRequests,
   removeQueuedRequest,
 } from './offlineQueue.js'
+import { mockApiRequest } from './mockApi.js'
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1'
-).replace(/\/+$/, '')
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL
+    || import.meta.env.VITE_API_URL
+    || 'http://localhost:3000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+apiClient.interceptors.request.use((config) => {
+  const token = localStorage.getItem('hidji_token')
+
+  if (token) {
+    config.headers.set('Authorization', `Bearer ${token}`)
+  }
+
+  if (config.data instanceof FormData) {
+    config.headers.delete('Content-Type')
+  }
+
+  return config
+})
 
 const OFFLINE_QUEUE_ENDPOINTS = new Set(['/sales', '/stock/closing'])
 
@@ -28,26 +49,19 @@ export class ApiError extends Error {
   }
 }
 
-function getUrl(endpoint) {
-  return `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`
-}
-
 function getErrorMessage(data, fallback) {
   return typeof data?.error?.message === 'string' && data.error.message
     ? data.error.message
     : fallback
 }
 
-async function readResponse(response) {
-  if (response.status === 204) return null
+function getHttpErrorMessage(status, data) {
+  const serverMessage = getErrorMessage(data, '')
 
-  const contentType = response.headers.get('content-type') || ''
-  if (contentType.includes('application/json')) {
-    return response.json()
-  }
-
-  const text = await response.text()
-  return text || null
+  if (status === 401) return serverMessage || 'Sesi telah berakhir. Silakan masuk kembali.'
+  if (status === 409) return serverMessage || 'Stok atau transaksi mengalami konflik. Muat ulang data lalu coba lagi.'
+  if (status === 503) return serverMessage || 'Layanan sementara tidak tersedia. Data terakhir tetap dapat ditampilkan.'
+  return serverMessage || `Request gagal (${status}).`
 }
 
 function clearStoredSession() {
@@ -56,49 +70,68 @@ function clearStoredSession() {
   window.dispatchEvent(new Event('hidji:unauthorized'))
 }
 
+function isDemoSession() {
+  const token = localStorage.getItem('hidji_token')
+  if (token?.startsWith('demo-')) return true
+
+  try {
+    const user = JSON.parse(localStorage.getItem('hidji_user') || 'null')
+    return user?.isDemo === true || user?.auth_mode === 'demo'
+  } catch {
+    return false
+  }
+}
+
 async function performRequest(endpoint, options = {}) {
   const { headers: customHeaders, body, ...requestOptions } = options
-  const headers = new Headers(customHeaders)
-  const token = localStorage.getItem('hidji_token')
-  const isFormData = body instanceof FormData
+  const headers = customHeaders instanceof Headers
+    ? Object.fromEntries(customHeaders.entries())
+    : customHeaders
 
-  if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (body !== undefined && !isFormData && !headers.has('Content-Type')) {
-    headers.set('Content-Type', 'application/json')
-  }
-
-  let response
   try {
-    response = await fetch(getUrl(endpoint), {
+    const response = await apiClient.request({
       ...requestOptions,
+      url: endpoint,
+      data: body,
       headers,
-      body: body !== undefined && typeof body !== 'string' && !isFormData
-        ? JSON.stringify(body)
-        : body,
     })
+
+    return response.status === 204 ? null : response.data
   } catch (error) {
-    if (error?.name === 'AbortError') throw error
-    throw new ApiNetworkError(error)
+    if (axios.isCancel(error) || error?.code === 'ERR_CANCELED') {
+      throw error
+    }
+
+    if (error?.response) {
+      const { status, data } = error.response
+
+      if (status === 401 && !isDemoSession()) {
+        clearStoredSession()
+      }
+
+      throw new ApiError(
+        getHttpErrorMessage(status, data),
+        { status, code: data?.error?.code, data },
+      )
+    }
+
+    if (axios.isAxiosError(error)) {
+      throw new ApiNetworkError(error)
+    }
+
+    throw error
   }
-
-  const data = await readResponse(response)
-
-  if (response.status === 401) {
-    clearStoredSession()
-  }
-
-  if (!response.ok) {
-    throw new ApiError(
-      getErrorMessage(data, `Request gagal (${response.status}).`),
-      { status: response.status, code: data?.error?.code, data },
-    )
-  }
-
-  return data
 }
 
 export async function apiRequest(endpoint, options = {}) {
   const method = (options.method || 'GET').toUpperCase()
+  if (
+    USE_MOCK &&
+    /^\/(sales|dashboard\/summary|menus|cash\/withdrawals|users(?:\/[^/?]+)?)(?:\?|$)/.test(endpoint)
+  ) {
+    const result = await mockApiRequest(endpoint, { ...options, method })
+    if (result !== null) return result
+  }
   const isQueueablePost = method === 'POST' && OFFLINE_QUEUE_ENDPOINTS.has(endpoint)
 
   if (isQueueablePost && !navigator.onLine) {

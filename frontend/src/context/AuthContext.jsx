@@ -2,18 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ApiError, ApiNetworkError, apiRequest, syncOfflineQueue } from '../services/api.js'
 import { AuthContext } from './authContext.js'
 
-const VALID_ROLES = new Set(['barista', 'gm'])
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1'
+const VALID_ROLES = new Set(['barista', 'gm', 'BARISTA', 'GM'])
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
-function isLocalApiUrl() {
-  try {
-    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(API_BASE_URL).hostname)
-  } catch {
-    return false
-  }
-}
-
-const demoModeAvailable = import.meta.env.DEV && isLocalApiUrl()
+const demoModeAvailable = USE_MOCK
 
 function getStoredUser() {
   const token = localStorage.getItem('hidji_token')
@@ -30,7 +22,7 @@ function getStoredUser() {
     if (
       typeof user.username === 'string' &&
       VALID_ROLES.has(user.role) &&
-      ((user.auth_mode === 'demo' && demoModeAvailable) || (token && user.auth_mode !== 'demo'))
+      ((user.isDemo === true && demoModeAvailable) || (token && user.auth_mode !== 'demo'))
     ) {
       return user
     }
@@ -216,12 +208,19 @@ export function AuthProvider({ children }) {
   }, [])
 
   const loginDemo = useCallback((role) => {
-    if (!demoModeAvailable || !VALID_ROLES.has(role)) {
-      throw new Error('Mode demo hanya tersedia saat development menggunakan API lokal.')
+    if (!demoModeAvailable || !['barista', 'gm'].includes(role)) {
+      throw new Error('Mode demo tidak tersedia.')
     }
 
-    const demoUser = { username: role, role, auth_mode: 'demo' }
-    localStorage.removeItem('hidji_token')
+    const isGm = role === 'gm'
+    const demoUser = {
+      username: isGm ? 'gm-demo' : 'barista-demo',
+      name: isGm ? 'General Manager Demo' : 'Barista Demo',
+      role: isGm ? 'GM' : 'BARISTA',
+      auth_mode: 'demo',
+      isDemo: true,
+    }
+    localStorage.setItem('hidji_token', `demo-token-${role}`)
     localStorage.setItem('hidji_user', JSON.stringify(demoUser))
     setUser(demoUser)
     return demoUser

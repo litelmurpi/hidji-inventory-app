@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, CheckCircle2, PackagePlus, Plus, Trash2 } from 'lucide-react'
 import StaffNavbar from '../components/StaffNavbar.jsx'
+import OfflineBanner from '../components/OfflineBanner.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { ApiError, ApiNetworkError, apiRequest } from '../services/api.js'
 
-const fallbackIngredients = [
+const MATERIAL_CACHE_KEY = 'hidji-material-cache'
+
+const FALLBACK_MATERIALS = [
   { id: 'ING-01', name: 'Biji Kopi House Blend', unit: 'gram', currentStock: 2150 },
   { id: 'ING-02', name: 'Bubuk Matcha Ceremonial', unit: 'gram', currentStock: 720 },
   { id: 'ING-03', name: 'Susu UHT Full Cream', unit: 'ml', currentStock: 9800 },
@@ -21,21 +25,21 @@ function formatQuantity(quantity) {
   return quantityFormatter.format(quantity)
 }
 
-function normalizeIngredients(response) {
+function normalizeMaterials(response) {
   const records = Array.isArray(response)
     ? response
-    : response?.ingredients || response?.data?.ingredients || response?.data || response?.items
+    : response?.materials || response?.data?.materials || response?.data || response?.items
 
   if (!Array.isArray(records)) {
     throw new Error('Format daftar bahan baku dari server tidak dikenali.')
   }
 
-  return records.map((ingredient) => {
-    const id = ingredient.id || ingredient.ingredient_id || ingredient.material_id
-    const name = ingredient.name || ingredient.ingredient_name || ingredient.material_name
-    const unit = ingredient.unit || ingredient.standard_unit
+  return records.map((material) => {
+    const id = material.id || material.material_id || material.ingredient_id
+    const name = material.name || material.material_name || material.ingredient_name
+    const unit = material.unit || material.standard_unit
     const currentStock = Number(
-      ingredient.current_stock ?? ingredient.currentStock ?? ingredient.stock ?? 0,
+      material.current_stock ?? material.currentStock ?? material.stock ?? 0,
     )
 
     if (
@@ -51,8 +55,34 @@ function normalizeIngredients(response) {
   })
 }
 
+function readMaterialCache() {
+  try {
+    const cachedMaterials = JSON.parse(localStorage.getItem(MATERIAL_CACHE_KEY) || 'null')
+    return Array.isArray(cachedMaterials) && cachedMaterials.length
+      ? cachedMaterials
+      : null
+  } catch (error) {
+    console.error('Cache bahan baku tidak dapat dibaca.', error)
+    return null
+  }
+}
+
+function writeMaterialCache(materialList) {
+  try {
+    localStorage.setItem(MATERIAL_CACHE_KEY, JSON.stringify(materialList))
+  } catch (error) {
+    console.error('Cache bahan baku tidak dapat disimpan.', error)
+  }
+}
+
+function canUseLocalMaterialFallback(error) {
+  return error instanceof ApiNetworkError ||
+    (error instanceof ApiError && error.status === 503)
+}
+
 function StockInPage() {
   const { user } = useAuth()
+  const online = useOnlineStatus()
   const [ingredients, setIngredients] = useState([])
   const [selectedIngredientId, setSelectedIngredientId] = useState('')
   const [quantity, setQuantity] = useState('')
@@ -67,21 +97,37 @@ function StockInPage() {
   useEffect(() => {
     let active = true
 
-    function showFallback() {
-      setIngredients(fallbackIngredients)
-      setSelectedIngredientId((current) => current || fallbackIngredients[0].id)
+    function showFallback(materials) {
+      setIngredients(materials)
+      setSelectedIngredientId((current) => (
+        materials.some((material) => material.id === current)
+          ? current
+          : materials[0]?.id || ''
+      ))
     }
 
     async function loadIngredients() {
-      if (user?.auth_mode === 'demo') {
-        showFallback()
+      const cachedMaterials = readMaterialCache()
+
+      if (user?.isDemo === true || user?.auth_mode === 'demo') {
+        showFallback(cachedMaterials || FALLBACK_MATERIALS)
+        setLoadingIngredients(false)
+        return
+      }
+
+      if (cachedMaterials) showFallback(cachedMaterials)
+
+      if (!navigator.onLine) {
+        const localMaterials = cachedMaterials || FALLBACK_MATERIALS
+        showFallback(localMaterials)
+        if (!cachedMaterials) writeMaterialCache(FALLBACK_MATERIALS)
         setLoadingIngredients(false)
         return
       }
 
       try {
-        const response = await apiRequest('/ingredients')
-        const ingredientList = normalizeIngredients(response)
+        const response = await apiRequest('/materials')
+        const ingredientList = normalizeMaterials(response)
         if (active) {
           setIngredients(ingredientList)
           setSelectedIngredientId((current) => (
@@ -90,13 +136,13 @@ function StockInPage() {
               : ingredientList[0]?.id || ''
           ))
           setPageError('')
+          writeMaterialCache(ingredientList)
         }
       } catch (error) {
-        const canUseFallback = error instanceof ApiNetworkError ||
-          (error instanceof ApiError && error.status === 404)
-
-        if (active && canUseFallback) {
-          showFallback()
+        if (active && canUseLocalMaterialFallback(error)) {
+          const localMaterials = cachedMaterials || FALLBACK_MATERIALS
+          showFallback(localMaterials)
+          if (!cachedMaterials) writeMaterialCache(FALLBACK_MATERIALS)
         } else if (active) {
           setPageError(error instanceof Error ? error.message : 'Bahan baku gagal dimuat.')
         }
@@ -109,7 +155,7 @@ function StockInPage() {
     return () => {
       active = false
     }
-  }, [user?.auth_mode])
+  }, [user?.auth_mode, user?.isDemo])
 
   const selectedIngredient = ingredients.find((item) => item.id === selectedIngredientId)
 
@@ -131,7 +177,7 @@ function StockInPage() {
       ...current,
       {
         key: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
-        ingredientId: selectedIngredient.id,
+        materialId: selectedIngredient.id,
         name: selectedIngredient.name,
         unit: selectedIngredient.unit,
         quantity: parsedQuantity,
@@ -148,18 +194,22 @@ function StockInPage() {
   }
 
   function recordStockLocally(simulated) {
-    const quantitiesByIngredient = new Map()
+    const quantitiesByMaterial = new Map()
     drafts.forEach((item) => {
-      quantitiesByIngredient.set(
-        item.ingredientId,
-        (quantitiesByIngredient.get(item.ingredientId) || 0) + item.quantity,
+      quantitiesByMaterial.set(
+        item.materialId,
+        (quantitiesByMaterial.get(item.materialId) || 0) + item.quantity,
       )
     })
 
-    setIngredients((current) => current.map((ingredient) => ({
-      ...ingredient,
-      currentStock: ingredient.currentStock + (quantitiesByIngredient.get(ingredient.id) || 0),
-    })))
+    setIngredients((current) => {
+      const updatedMaterials = current.map((ingredient) => ({
+        ...ingredient,
+        currentStock: ingredient.currentStock + (quantitiesByMaterial.get(ingredient.id) || 0),
+      }))
+      writeMaterialCache(updatedMaterials)
+      return updatedMaterials
+    })
     setHistory((current) => [
       { key: globalThis.crypto?.randomUUID?.() || String(Date.now()), createdAt: new Date().toISOString(), items: drafts },
       ...current,
@@ -174,7 +224,7 @@ function StockInPage() {
   }
 
   async function saveStockIn() {
-    if (!drafts.length || submitting) return
+    if (!drafts.length || submitting || !online) return
     if (!globalThis.crypto?.randomUUID) {
       setNotice({ type: 'error', message: 'Browser ini tidak mendukung ID transaksi yang aman.' })
       return
@@ -185,8 +235,8 @@ function StockInPage() {
     const payload = {
       client_request_id: globalThis.crypto.randomUUID(),
       recorded_at: new Date().toISOString(),
-      items: drafts.map(({ ingredientId, quantity: itemQuantity, unit, note: itemNote }) => ({
-        ingredient_id: ingredientId,
+      items: drafts.map(({ materialId, quantity: itemQuantity, unit, note: itemNote }) => ({
+        material_id: materialId,
         quantity: itemQuantity,
         unit,
         note: itemNote || undefined,
@@ -221,18 +271,19 @@ function StockInPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A]">
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <StaffNavbar title="Stok Masuk" />
+      {!online && <OfflineBanner />}
       <main className="mx-auto max-w-6xl px-4 pt-6 pb-10 sm:px-6">
         <header className="mb-6">
-          <h1 className="text-2xl font-bold text-[#4A1C12] tracking-tight">Stok Masuk</h1>
-          <p className="mt-1 text-sm text-[#6E625E]">
-            Catat bahan baku yang baru datang ke kedai
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Stok Masuk</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Catat bahan baku yang baru masuk
           </p>
         </header>
 
         {pageError && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+          <div className="mb-5 flex items-start gap-2 rounded-[10px] border border-destructive/30 bg-habis-soft px-4 py-3 text-sm text-habis" role="alert">
             <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <span>{pageError}</span>
           </div>
@@ -241,19 +292,19 @@ function StockInPage() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <section className="lg:col-span-2">
             <form
-              className="rounded-2xl border border-[#E5DFD7] bg-white p-6 shadow-sm sm:p-8"
+              className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
               onSubmit={addToDrafts}
             >
-              <h2 className="mb-5 text-lg font-semibold text-[#4A1C12]">
+              <h2 className="mb-5 text-lg font-semibold text-foreground">
                 Form Input Barang Masuk
               </h2>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="ingredient">
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="ingredient">
                   Bahan Baku
                 </label>
                 <select
-                  className="w-full rounded-xl border border-[#DFD9D0] bg-white px-4 py-3 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15 disabled:opacity-60"
+                  className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-45"
                   disabled={loadingIngredients || !ingredients.length}
                   id="ingredient"
                   onChange={(event) => setSelectedIngredientId(event.target.value)}
@@ -266,19 +317,19 @@ function StockInPage() {
                   ))}
                 </select>
                 {selectedIngredient && (
-                  <span className="mt-2 inline-flex rounded-full bg-[#EAEFE8] px-3 py-1 text-xs font-medium text-[#365C41]">
+                  <span className="mt-2 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-medium tabular-nums text-brand">
                     Stok tercatat: {formatQuantity(selectedIngredient.currentStock)} {selectedIngredient.unit}
                   </span>
                 )}
               </div>
 
               <div className="mt-5">
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="quantity">
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="quantity">
                   Jumlah Masuk
                 </label>
-                <div className="flex w-full items-center overflow-hidden rounded-xl border border-[#DFD9D0] bg-white focus-within:border-[#4A7C59] focus-within:ring-2 focus-within:ring-[#4A7C59]/20">
+                <div className="flex min-h-12 w-full items-center overflow-hidden rounded-[10px] border border-input bg-card focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-2 focus-within:ring-offset-background">
                   <input
-                    className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm text-[#291D1A] focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     id="quantity"
                     min="0.01"
                     onChange={(event) => setQuantity(event.target.value)}
@@ -288,18 +339,18 @@ function StockInPage() {
                     type="number"
                     value={quantity}
                   />
-                  <span className="select-none border-l border-[#DFD9D0] bg-[#FAF8F5] px-4 py-2.5 text-sm font-medium text-[#6E625E]">
+                  <span className="select-none border-l border-border bg-muted px-4 py-2.5 text-sm font-medium text-muted-foreground">
                     {selectedIngredient?.unit || '—'}
                   </span>
                 </div>
               </div>
 
               <div className="mt-5">
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="note">
-                  Catatan / Sumber <span className="font-normal text-[#8C827C]">(Opsional)</span>
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="note">
+                  Catatan / Sumber <span className="font-normal text-muted-foreground">(Opsional)</span>
                 </label>
                 <input
-                  className="w-full rounded-xl border border-[#DFD9D0] px-4 py-3 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15 placeholder:text-[#8C827C]"
+                  className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-3 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background placeholder:text-muted-foreground"
                   id="note"
                   onChange={(event) => setNote(event.target.value)}
                   placeholder="Misal: Pengiriman dari supplier pusat"
@@ -308,14 +359,14 @@ function StockInPage() {
               </div>
 
               {notice?.type === 'error' && (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">
+                <div className="mt-4 flex items-start gap-2 rounded-[10px] border border-destructive/30 bg-habis-soft px-3 py-2.5 text-sm text-habis" role="alert">
                   <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>{notice.message}</span>
                 </div>
               )}
 
               <button
-                className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#4A7C59]/30 bg-[#EAEFE8] px-5 py-2.5 text-sm font-semibold text-[#2E523A] transition-colors hover:bg-[#DCE3D9] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-brand/30 bg-brand-soft px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={loadingIngredients || !selectedIngredient}
                 type="submit"
               >
@@ -326,10 +377,10 @@ function StockInPage() {
           </section>
 
           <aside className="space-y-5">
-            <section className="rounded-2xl border border-[#E5DFD7] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-[#4A1C12]">Daftar Kiriman</h2>
-                <span className="rounded-full bg-[#FAF8F5] px-2.5 py-1 text-xs font-medium text-[#6E625E]">
+                <h2 className="text-lg font-semibold text-foreground">Daftar Kiriman</h2>
+                <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
                   {drafts.length} item
                 </span>
               </div>
@@ -337,19 +388,19 @@ function StockInPage() {
               {drafts.length ? (
                 <ul className="space-y-3">
                   {drafts.map((item) => (
-                    <li className="flex items-start justify-between gap-3 rounded-xl border border-[#E5DFD7] p-3" key={item.key}>
+                    <li className="flex items-start justify-between gap-3 rounded-[10px] border border-border p-3" key={item.key}>
                       <div className="min-w-0">
-                        <p className="font-medium text-[#291D1A]">{item.name}</p>
-                        <p className="mt-1 text-sm font-semibold text-[#4A7C59]">
+                        <p className="font-medium text-foreground">{item.name}</p>
+                        <p className="mt-1 text-sm font-semibold tabular-nums text-brand">
                           +{formatQuantity(item.quantity)} {item.unit}
                         </p>
                         {item.note && (
-                          <p className="mt-1 break-words text-xs text-[#8C827C]">{item.note}</p>
+                          <p className="mt-1 break-words text-xs text-muted-foreground">{item.note}</p>
                         )}
                       </div>
                       <button
                         aria-label={`Hapus ${item.name} dari daftar`}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-[#8C827C] transition-colors hover:bg-red-50 hover:text-red-700"
+                        className="flex size-12 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-habis-soft hover:text-habis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         onClick={() => removeDraft(item.key)}
                         type="button"
                       >
@@ -359,22 +410,22 @@ function StockInPage() {
                   ))}
                 </ul>
               ) : (
-                <div className="flex min-h-32 flex-col items-center justify-center text-center text-sm text-[#8C827C]">
+                <div className="flex min-h-32 flex-col items-center justify-center text-center text-sm text-muted-foreground">
                   <PackagePlus aria-hidden="true" className="mb-2 size-6 opacity-60" />
                   Belum ada bahan dalam daftar
                 </div>
               )}
 
               {notice?.type === 'success' && (
-                <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#4A7C59]/20 bg-[#EAEFE8] px-3 py-2.5 text-sm text-[#365C41]" role="status">
+                <div className="mt-4 flex items-start gap-2 rounded-[10px] border border-aman/30 bg-aman-soft px-3 py-2.5 text-sm text-aman" role="status">
                   <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span>{notice.message}</span>
                 </div>
               )}
 
               <button
-                className="mt-5 min-h-12 w-full rounded-xl bg-[#4A1C12] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#36130C] disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={!drafts.length || submitting}
+                className="mt-5 min-h-12 w-full rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
+                disabled={!drafts.length || submitting || !online}
                 onClick={saveStockIn}
                 type="button"
               >
@@ -382,13 +433,13 @@ function StockInPage() {
               </button>
             </section>
 
-            <section className="rounded-2xl border border-[#E5DFD7] bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-base font-semibold text-[#4A1C12]">Baru Dicatat Hari Ini</h2>
+            <section className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+              <h2 className="mb-4 text-base font-semibold text-foreground">Baru Dicatat Hari Ini</h2>
               {history.length ? (
                 <ul className="space-y-3">
                   {history.map((entry) => (
-                    <li className="border-b border-[#E5DFD7] pb-3 last:border-0 last:pb-0" key={entry.key}>
-                      <p className="text-[11px] font-medium text-[#8C827C]">
+                    <li className="border-b border-border pb-3 last:border-0 last:pb-0" key={entry.key}>
+                      <p className="text-[11px] font-medium text-muted-foreground">
                         {new Date(entry.createdAt).toLocaleTimeString('id-ID', {
                           hour: '2-digit',
                           minute: '2-digit',
@@ -396,7 +447,7 @@ function StockInPage() {
                       </p>
                       <ul className="mt-1 space-y-1">
                         {entry.items.map((item) => (
-                          <li className="text-xs leading-5 text-[#6E625E]" key={item.key}>
+                          <li className="text-xs leading-5 tabular-nums text-muted-foreground" key={item.key}>
                             {item.name}: +{formatQuantity(item.quantity)} {item.unit}
                           </li>
                         ))}
@@ -405,7 +456,7 @@ function StockInPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="text-xs leading-5 text-[#8C827C]">
+                <p className="text-xs leading-5 text-muted-foreground">
                   Catatan stok masuk hari ini akan muncul di sini.
                 </p>
               )}

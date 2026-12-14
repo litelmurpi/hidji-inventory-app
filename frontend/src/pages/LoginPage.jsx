@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { AlertCircle, Download, Eye, EyeOff } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
+import ThemeToggle from '../components/ThemeToggle.jsx'
+import HidjiMark from '../components/ui/HidjiMark.jsx'
 
 function LoginPage() {
   const [isRegistering, setIsRegistering] = useState(false)
@@ -72,7 +74,7 @@ function LoginPage() {
         setRegistrationSuccess(true)
       } else {
         const user = await login(username, password)
-        navigate(user.role === 'gm' ? '/dashboard' : '/pos', { replace: true })
+        navigate(user.role.toLowerCase() === 'gm' ? '/dashboard' : '/pos', { replace: true })
       }
     } catch (submitError) {
       setError(submitError instanceof Error
@@ -104,21 +106,37 @@ function LoginPage() {
     }
   }
 
+  function handleGmDemoLogin() {
+    setError('')
+    try {
+      loginDemo('gm')
+      navigate('/dashboard', { replace: true })
+    } catch (loginError) {
+      setError(loginError instanceof Error ? loginError.message : 'Mode demo GM gagal dimulai.')
+    }
+  }
+
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center bg-[#FAF8F5] p-4 sm:p-6">
-      <button
-        className="mb-4 inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#DFD9D0] bg-white px-3 text-xs font-medium text-[#4A1C12] transition-colors hover:bg-[#FAF8F5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59] disabled:cursor-not-allowed disabled:opacity-55 sm:absolute sm:right-6 sm:top-6 sm:mb-0"
-        disabled={!installPrompt}
-        onClick={handleInstall}
-        type="button"
-      >
-        <Download aria-hidden="true" className="size-4" />
-        Install Aplikasi
-      </button>
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-background p-4 sm:p-6">
+      <div className="mb-4 flex w-full items-center justify-between gap-2 sm:absolute sm:right-6 sm:top-6 sm:w-auto sm:justify-end sm:mb-0">
+        <HidjiMark className="h-10 w-auto sm:hidden" />
+        <div className="flex items-center gap-2">
+          <button
+            className="inline-flex min-h-12 items-center gap-2 rounded-[10px] border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
+            disabled={!installPrompt}
+            onClick={handleInstall}
+            type="button"
+          >
+            <Download aria-hidden="true" className="size-4" />
+            Install Aplikasi
+          </button>
+          <ThemeToggle />
+        </div>
+      </div>
       {installError && (
         <p
           aria-live="polite"
-          className="mb-4 max-w-56 text-center text-xs text-[#6E625E] sm:absolute sm:right-6 sm:top-16 sm:mb-0 sm:text-right"
+          className="mb-4 max-w-56 text-center text-xs text-muted-foreground sm:absolute sm:right-6 sm:top-20 sm:mb-0 sm:text-right"
           role="alert"
         >
           {installError}
@@ -126,23 +144,19 @@ function LoginPage() {
       )}
 
       <div className="w-full max-w-[840px]">
-        <section className="grid w-full grid-cols-1 overflow-hidden rounded-2xl border border-[#E5DFD7] bg-white shadow-sm md:grid-cols-2">
-          <aside className="flex flex-col items-center justify-center border-b border-[#DCE3D9] bg-[#EAEFE8] p-8 text-center md:border-r md:border-b-0 md:p-12">
-            <img
-              alt="Hidji Coffee & Matcha"
-              className="h-auto w-44 object-contain mix-blend-multiply"
-              src="/logo-hidji.png"
-            />
-            <p className="mt-4 text-sm font-medium text-[#4A1C12]/80">
+        <section className="grid w-full grid-cols-1 overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-2">
+          <aside className="flex flex-col items-center justify-center border-b border-border bg-login-panel p-4 text-center sm:p-5 md:border-r md:border-b-0 md:p-12">
+            <HidjiMark className="h-auto w-52" variant="onDark" />
+            <p className="mt-4 text-sm font-medium text-[#F5F1EA]/90">
               Stok &amp; Kasir Harian
             </p>
           </aside>
 
-          <div className="flex flex-col justify-center bg-white p-8 md:p-12">
-            <h1 className="text-2xl font-bold text-[#4A1C12]">
+          <div className="flex flex-col justify-center bg-card p-4 sm:p-5 md:p-12">
+            <h1 className="text-2xl font-bold text-foreground">
               {isRegistering ? 'Daftar Akun' : 'Masuk'}
             </h1>
-            <p className="mt-1 mb-6 text-xs leading-normal text-[#6E625E] sm:text-sm">
+            <p className="mt-1 mb-6 text-xs leading-normal text-muted-foreground sm:text-sm">
               {isRegistering
                 ? 'Akun baru perlu persetujuan GM sebelum dipakai'
                 : 'Masuk dengan akun staf atau GM'}
@@ -151,12 +165,12 @@ function LoginPage() {
             <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
               {isRegistering && (
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="full-name">
+                  <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="full-name">
                     Nama Lengkap
                   </label>
                   <input
                     autoComplete="name"
-                    className="w-full rounded-xl border border-[#DFD9D0] px-4 py-2.5 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15 placeholder:text-[#8C827C]"
+                    className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-2.5 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background placeholder:text-muted-foreground"
                     id="full-name"
                     onChange={(event) => setFullName(event.target.value)}
                     placeholder="Masukkan nama lengkap"
@@ -169,7 +183,7 @@ function LoginPage() {
               {registrationSuccess && !isRegistering && (
                 <div
                   aria-live="polite"
-                  className="rounded-xl border border-[#4A7C59]/20 bg-[#EAEFE8] px-3.5 py-3 text-sm leading-5 text-[#365C41]"
+                  className="rounded-[10px] border border-aman/30 bg-aman-soft px-3.5 py-3 text-sm leading-5 text-aman"
                   role="status"
                 >
                   Pendaftaran terkirim. Tunggu persetujuan GM sebelum masuk.
@@ -177,12 +191,12 @@ function LoginPage() {
               )}
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="username">
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="username">
                   Username
                 </label>
                 <input
                   autoComplete="username"
-                  className="w-full rounded-xl border border-[#DFD9D0] px-4 py-2.5 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15 placeholder:text-[#8C827C]"
+                  className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-2.5 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background placeholder:text-muted-foreground"
                   id="username"
                   maxLength={64}
                   onChange={(event) => setUsername(
@@ -197,13 +211,13 @@ function LoginPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="password">
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="password">
                   Password
                 </label>
                 <div className="relative">
                   <input
                     autoComplete={isRegistering ? 'new-password' : 'current-password'}
-                    className="w-full rounded-xl border border-[#DFD9D0] px-4 py-2.5 pr-12 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15 placeholder:text-[#8C827C]"
+                    className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-2.5 pr-12 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background placeholder:text-muted-foreground"
                     id="password"
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder={isRegistering ? 'Buat password' : 'Masukkan password'}
@@ -213,7 +227,7 @@ function LoginPage() {
                   />
                   <button
                     aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#6E625E] focus-visible:outline-2 focus-visible:outline-[#4A7C59]"
+                    className="absolute right-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-[10px] text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     onClick={() => setShowPassword((isVisible) => !isVisible)}
                     type="button"
                   >
@@ -227,7 +241,7 @@ function LoginPage() {
               {error && (
                 <div
                   aria-live="polite"
-                  className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-800"
+                  className="flex items-start gap-2.5 rounded-[10px] border border-destructive/30 bg-habis-soft px-3.5 py-3 text-sm leading-5 text-habis"
                   role="alert"
                 >
                   <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -236,7 +250,7 @@ function LoginPage() {
               )}
 
               <button
-                className="mt-2 w-full rounded-xl bg-[#4A1C12] py-2.5 font-semibold text-white transition-colors hover:bg-[#36130C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59] disabled:cursor-not-allowed disabled:opacity-65"
+                className="mt-2 min-h-12 w-full rounded-[10px] bg-primary py-2.5 font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={loading}
                 type="submit"
               >
@@ -244,10 +258,10 @@ function LoginPage() {
               </button>
 
               {isRegistering ? (
-                <p className="text-center text-xs text-[#6E625E]">
+                <p className="text-center text-xs text-muted-foreground">
                   Sudah punya akun?{' '}
                   <button
-                    className="font-medium text-[#4A7C59] hover:underline"
+                    className="min-h-12 rounded-[10px] font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     onClick={() => switchForm(false)}
                     type="button"
                   >
@@ -256,10 +270,10 @@ function LoginPage() {
                 </p>
               ) : (
                 <>
-                  <p className="text-center text-xs text-[#6E625E]">
+                  <p className="text-center text-xs text-muted-foreground">
                     Belum punya akun?{' '}
                     <button
-                      className="font-medium text-[#4A7C59] hover:underline"
+                      className="min-h-12 rounded-[10px] font-medium text-brand hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                       onClick={() => switchForm(true)}
                       type="button"
                     >
@@ -267,13 +281,22 @@ function LoginPage() {
                     </button>
                   </p>
                   {demoModeAvailable && (
-                    <button
-                      className="self-center text-xs font-medium text-[#6E625E] underline decoration-[#DFD9D0] underline-offset-4 transition-colors hover:text-[#4A1C12] focus-visible:outline-2 focus-visible:outline-[#4A7C59]"
-                      onClick={handleDemoLogin}
-                      type="button"
-                    >
-                      Masuk Mode Demo Barista
-                    </button>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <button
+                        className="min-h-12 rounded-[10px] border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        onClick={handleDemoLogin}
+                        type="button"
+                      >
+                        Masuk Mode Demo Barista
+                      </button>
+                      <button
+                        className="min-h-12 rounded-[10px] bg-brand px-3 text-xs font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        onClick={handleGmDemoLogin}
+                        type="button"
+                      >
+                        Masuk Mode Demo GM
+                      </button>
+                    </div>
                   )}
                 </>
               )}
@@ -281,7 +304,7 @@ function LoginPage() {
           </div>
         </section>
 
-        <p className="mt-6 text-center text-xs text-[#8C827C]">
+        <p className="mt-6 text-center text-xs text-muted-foreground">
           Hidji Coffee &amp; Matcha
         </p>
       </div>

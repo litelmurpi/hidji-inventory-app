@@ -11,22 +11,67 @@ import {
   X,
 } from 'lucide-react'
 import StaffNavbar from '../components/StaffNavbar.jsx'
+import OfflineBanner from '../components/OfflineBanner.jsx'
+import { useAuth } from '../context/useAuth.js'
 import { ApiError, ApiNetworkError, apiRequest } from '../services/api.js'
+import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 
-const fallbackMenus = [
-  { id: 'M01', name: 'Espresso', category: 'Coffee', priceRegular: 15000, priceLarge: 20000 },
-  { id: 'M02', name: 'Americano', category: 'Coffee', priceRegular: 15000, priceLarge: 20000 },
-  { id: 'M03', name: 'Cafe Latte Ice', category: 'Coffee', priceRegular: 18000, priceLarge: 23000 },
-  { id: 'M04', name: 'Aren Latte', category: 'Coffee', priceRegular: 20000, priceLarge: 25000 },
+const MENU_CACHE_KEY = 'hidji-menu-cache'
+
+const FALLBACK_MENUS = [
+  { id: 'M01', name: 'Butterscotch Seasalt Cream', category: 'Coffee', priceRegular: 25000, priceLarge: 30000 },
+  { id: 'M02', name: 'Iced Hidji', category: 'Coffee', priceRegular: 20000, priceLarge: 25000 },
+  { id: 'M03', name: 'Hidjicano', category: 'Coffee', priceRegular: 22000, priceLarge: 27000 },
+  { id: 'M04', name: 'Hidji Float', category: 'Coffee', priceRegular: 23000, priceLarge: 28000 },
   { id: 'M05', name: 'Caramel Macchiato', category: 'Coffee', priceRegular: 23000, priceLarge: 28000 },
-  { id: 'M06', name: 'Cappuccino', category: 'Coffee', priceRegular: 20000, priceLarge: 25000 },
+  { id: 'M06', name: 'Aren Latte', category: 'Coffee', priceRegular: 20000, priceLarge: 25000 },
   { id: 'M07', name: 'Flavour Latte', category: 'Coffee', priceRegular: 22000, priceLarge: 27000 },
-  { id: 'M15', name: 'Matcha Latte', category: 'Matcha', priceRegular: 20000, priceLarge: 25000 },
-  { id: 'M16', name: 'Dirty Matcha', category: 'Matcha', priceRegular: 23000, priceLarge: 28000 },
-  { id: 'M17', name: 'Matcha Espresso Fusion', category: 'Matcha', priceRegular: 25000, priceLarge: 30000 },
-  { id: 'M21', name: 'Lemon Tea', category: 'Non-Coffee', priceRegular: 15000, priceLarge: 20000 },
-  { id: 'M22', name: 'Lychee Tea', category: 'Non-Coffee', priceRegular: 18000, priceLarge: 23000 },
+  { id: 'M08', name: 'Americano Hot', category: 'Coffee', priceRegular: 15000, priceLarge: null },
+  { id: 'M09', name: 'Americano Ice', category: 'Coffee', priceRegular: 15000, priceLarge: 20000 },
+  { id: 'M10', name: 'Cafe Latte Hot', category: 'Coffee', priceRegular: 18000, priceLarge: null },
+  { id: 'M11', name: 'Cafe Latte Ice', category: 'Coffee', priceRegular: 18000, priceLarge: 23000 },
+  { id: 'M12', name: 'Espresso', category: 'Coffee', priceRegular: 5000, priceLarge: null },
+  { id: 'M13', name: 'Oat Milk', category: 'Coffee', priceRegular: 5000, priceLarge: null },
+  { id: 'M14', name: 'Free Lactose Milk', category: 'Coffee', priceRegular: 5000, priceLarge: null },
+  { id: 'M15', name: 'Ice Cream Vanilla', category: 'Coffee', priceRegular: 5000, priceLarge: null },
+  { id: 'M16', name: 'Matcha Latte', category: 'Matcha', priceRegular: 20000, priceLarge: 25000 },
+  { id: 'M17', name: 'Strawberry Matcha', category: 'Matcha', priceRegular: 23000, priceLarge: 27000 },
+  { id: 'M18', name: 'Mango Matcha', category: 'Matcha', priceRegular: 23000, priceLarge: 27000 },
+  { id: 'M19', name: 'Pink Matcha', category: 'Matcha', priceRegular: 25000, priceLarge: 30000 },
+  { id: 'M20', name: 'Matcha Seasalt Cream', category: 'Matcha', priceRegular: 25000, priceLarge: 30000 },
+  { id: 'M21', name: 'Roasted Milktea', category: 'Non-Coffee', priceRegular: 20000, priceLarge: 25000 },
+  { id: 'M22', name: 'Hojicha Tea', category: 'Non-Coffee', priceRegular: 15000, priceLarge: 20000 },
+  { id: 'M23', name: 'Red Velvet', category: 'Non-Coffee', priceRegular: 20000, priceLarge: 25000 },
+  { id: 'M24', name: 'Chocolate', category: 'Non-Coffee', priceRegular: 20000, priceLarge: 25000 },
 ]
+
+const MENU_IMAGES = {
+  M01: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=640&q=80',
+  M02: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=640&q=80',
+  M03: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=640&q=80',
+  M04: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&q=80',
+  M05: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=640&q=80',
+  M06: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=640&q=80',
+  M07: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=640&q=80',
+  M08: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=640&q=80',
+  M09: 'https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=640&q=80',
+  M10: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=640&q=80',
+  M11: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=640&q=80',
+  M12: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=640&q=80',
+  M13: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=640&q=80',
+  M14: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=640&q=80',
+  M15: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=640&q=80',
+  M16: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=640&q=80',
+  M17: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=640&q=80',
+  M18: 'https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&w=640&q=80',
+  M19: 'https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=640&q=80',
+  M20: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=640&q=80',
+}
+
+const FALLBACK_MENU_IMAGES = {
+  Coffee: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=640&q=80',
+  Matcha: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=640&q=80',
+}
 
 const categories = ['Semua', 'Coffee', 'Matcha', 'Non-Coffee']
 const currencyFormatter = new Intl.NumberFormat('id-ID', {
@@ -53,6 +98,10 @@ function normalizeCategory(category, name) {
     return 'Non-Coffee'
   }
   return 'Coffee'
+}
+
+function getFallbackMenuImage(category) {
+  return FALLBACK_MENU_IMAGES[category === 'Matcha' ? 'Matcha' : 'Coffee']
 }
 
 function readPrice(menu, variant) {
@@ -101,7 +150,44 @@ function normalizeMenus(response) {
   })
 }
 
+function readMenuCache() {
+  try {
+    const cachedMenus = JSON.parse(localStorage.getItem(MENU_CACHE_KEY) || 'null')
+    if (!Array.isArray(cachedMenus) || !cachedMenus.length) return null
+
+    return cachedMenus.every((menu) => (
+      typeof menu.id === 'string' &&
+      typeof menu.name === 'string' &&
+      ['Coffee', 'Matcha', 'Non-Coffee'].includes(menu.category) &&
+      (menu.priceRegular === null || Number.isFinite(menu.priceRegular)) &&
+      (menu.priceLarge === null || Number.isFinite(menu.priceLarge))
+    ))
+      ? cachedMenus
+      : null
+  } catch (error) {
+    console.error('Cache menu lokal tidak dapat dibaca.', error)
+    return null
+  }
+}
+
+function writeMenuCache(menuList) {
+  try {
+    localStorage.setItem(MENU_CACHE_KEY, JSON.stringify(menuList))
+  } catch (error) {
+    console.error('Cache menu lokal tidak dapat disimpan.', error)
+  }
+}
+
+function canUseLocalMenuFallback(error) {
+  return error instanceof ApiNetworkError ||
+    (error instanceof ApiError && error.status === 503)
+}
+
 function PosPage() {
+  const { user } = useAuth()
+  const online = useOnlineStatus()
+  const isLocalDemo = import.meta.env.VITE_USE_MOCK === 'true' &&
+    (user?.isDemo === true || user?.auth_mode === 'demo')
   const [menus, setMenus] = useState([])
   const [menusLoading, setMenusLoading] = useState(true)
   const [usingFallback, setUsingFallback] = useState(false)
@@ -119,23 +205,47 @@ function PosPage() {
     let active = true
 
     async function loadMenus() {
+      const cachedMenus = readMenuCache()
+      if (active && cachedMenus) {
+        setMenus(cachedMenus)
+        setUsingFallback(true)
+      }
+
+      if (user?.isDemo === true || user?.auth_mode === 'demo') {
+        const localMenus = cachedMenus || FALLBACK_MENUS
+        setMenus(localMenus)
+        setUsingFallback(true)
+        if (!cachedMenus) writeMenuCache(FALLBACK_MENUS)
+        setMenusLoading(false)
+        return
+      }
+
+      if (!navigator.onLine) {
+        const localMenus = cachedMenus || FALLBACK_MENUS
+        setMenus(localMenus)
+        setUsingFallback(true)
+        if (!cachedMenus) writeMenuCache(FALLBACK_MENUS)
+        setMenusLoading(false)
+        return
+      }
+
       try {
         const response = await apiRequest('/menus')
         const menuList = normalizeMenus(response)
         if (active) {
           setMenus(menuList)
           setUsingFallback(false)
-          setMenuMessage('')
+          writeMenuCache(menuList)
         }
       } catch (error) {
-        const canUseFallback = error instanceof ApiNetworkError ||
-          (error instanceof ApiError && error.status === 404)
-
-        if (active && canUseFallback) {
-          setMenus(fallbackMenus)
+        if (active && canUseLocalMenuFallback(error)) {
+          const localMenus = cachedMenus || FALLBACK_MENUS
+          setMenus(localMenus)
           setUsingFallback(true)
-          setMenuMessage('Pilih menu dan ukuran pesanan.')
+          if (!cachedMenus) writeMenuCache(FALLBACK_MENUS)
         } else if (active) {
+          setMenus([])
+          setUsingFallback(false)
           setMenuMessage(error instanceof Error ? error.message : 'Menu gagal dimuat.')
         }
       } finally {
@@ -147,7 +257,7 @@ function PosPage() {
     return () => {
       active = false
     }
-  }, [])
+  }, [user?.auth_mode, user?.isDemo])
 
   const visibleMenus = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase('id')
@@ -231,7 +341,7 @@ function PosPage() {
   }
 
   async function confirmSale() {
-    if (!cart.length || submitting) return
+    if (!cart.length || submitting || (!online && !isLocalDemo)) return
     if (paymentMethod === 'cash' && cashReceived < totalPrice) return
     if (!globalThis.crypto?.randomUUID) {
       setNotice({ type: 'error', message: 'Browser ini tidak mendukung ID transaksi yang aman.' })
@@ -256,6 +366,24 @@ function PosPage() {
       : ''
 
     try {
+      if (user?.isDemo === true || user?.auth_mode === 'demo') {
+        if (isLocalDemo) {
+          await apiRequest('/sales', {
+            method: 'POST',
+            body: { ...payload, mock_amount: totalPrice },
+          })
+        }
+        setNotice({
+          type: 'success',
+          message: `Penjualan berhasil dicatat secara lokal.${changeMessage}`,
+        })
+        setCart([])
+        setPaymentModalOpen(false)
+        setPaymentMethod('qris')
+        setCashReceivedInput('')
+        return
+      }
+
       const response = await apiRequest('/sales', { method: 'POST', body: payload })
       const queued = response?.queued === true
       setNotice({
@@ -295,19 +423,17 @@ function PosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#291D1A]">
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
       <StaffNavbar title="Kasir" />
+      {!online && <OfflineBanner />}
 
       <main className="mx-auto max-w-screen-2xl p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-6">
           <section className="min-w-0 lg:col-span-2">
             <div className="mb-4">
-              <h2 className="text-2xl font-bold text-[#4A1C12] tracking-tight">Daftar Menu</h2>
-              {usingFallback && (
-                <p className="mt-1 text-xs text-[#6E625E]">{menuMessage}</p>
-              )}
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">Daftar Menu</h2>
               {!usingFallback && menuMessage && (
-                <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+                <p className="mt-2 rounded-[10px] border border-destructive/30 bg-habis-soft px-3 py-2 text-sm text-habis" role="alert">
                   {menuMessage}
                 </p>
               )}
@@ -316,10 +442,10 @@ function PosPage() {
             <label className="relative block">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-[#8C827C]"
+                className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
               />
               <input
-                className="w-full rounded-xl border border-[#E5DFD7] bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/10"
+                className="min-h-12 w-full rounded-[10px] border border-input bg-card py-3 pl-11 pr-4 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari nama menu atau kode..."
                 type="search"
@@ -333,8 +459,8 @@ function PosPage() {
                   aria-selected={category === item}
                   className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                     category === item
-                      ? 'bg-[#4A1C12] text-white'
-                      : 'border border-[#E5DFD7] bg-white text-[#6E625E] hover:bg-[#EAEFE8]'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'border border-border bg-card text-muted-foreground hover:bg-muted'
                   }`}
                   key={item}
                   onClick={() => setCategory(item)}
@@ -347,66 +473,78 @@ function PosPage() {
             </div>
 
             {menusLoading ? (
-              <div className="rounded-2xl border border-[#E5DFD7] bg-white p-8 text-center text-sm text-[#6E625E]">
+              <div className="rounded-2xl border border-border bg-card p-4 text-center text-sm text-muted-foreground sm:p-5">
                 Memuat menu...
               </div>
             ) : visibleMenus.length ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {visibleMenus.map((menu) => (
                   <article
-                    className="flex min-h-48 flex-col rounded-2xl border border-[#E5DFD7] bg-white p-4 shadow-sm"
+                    className="flex min-h-48 flex-col rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5"
                     key={menu.id}
                   >
-                    <div className="mb-3 flex items-start justify-between gap-2">
-                      <span className="rounded-md bg-[#FAF8F5] px-2 py-1 text-[11px] font-semibold tracking-wide text-[#6E625E]">
+                    <div className="relative mb-3 h-28 w-full overflow-hidden rounded-[10px] bg-brand-soft">
+                      <img
+                        alt={menu.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                        onError={(event) => {
+                          const fallbackImage = getFallbackMenuImage(menu.category)
+                          if (event.currentTarget.src !== fallbackImage) {
+                            event.currentTarget.src = fallbackImage
+                          }
+                        }}
+                        src={MENU_IMAGES[menu.id] || getFallbackMenuImage(menu.category)}
+                      />
+                      <span className="absolute left-2 top-2 rounded-[10px] bg-card/90 px-2 py-1 font-mono text-[11px] font-semibold tracking-wide text-muted-foreground backdrop-blur-xs">
                         {menu.id}
                       </span>
-                      <span className="rounded-full bg-[#EAEFE8] px-2.5 py-1 text-[11px] font-medium text-[#4A7C59]">
+                      <span className="absolute right-2 top-2 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-medium text-brand backdrop-blur-xs">
                         {menu.category}
                       </span>
                     </div>
-                    <h3 className="mb-4 min-h-10 font-semibold leading-5 text-[#291D1A]">
+                    <h3 className="mb-4 min-h-10 font-semibold leading-5 text-foreground">
                       {menu.name}
                     </h3>
                     <div className="mt-auto grid grid-cols-2 gap-2">
                       <button
-                        className="flex min-h-14 flex-col items-center justify-center rounded-xl bg-[#EAEFE8] px-2 py-2 text-xs font-semibold text-[#4A7C59] transition-colors hover:bg-[#DCE3D9] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex min-h-12 flex-col items-center justify-center rounded-[10px] bg-brand-soft px-2 py-2 text-xs font-semibold text-brand transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                         disabled={menu.priceRegular === null}
                         onClick={() => addToCart(menu, 'R')}
                         type="button"
                       >
                         <span>+ Reguler (R)</span>
-                        <span className="mt-1 text-[11px] font-medium">{formatPrice(menu.priceRegular)}</span>
+                        <span className="mt-1 text-[11px] font-medium tabular-nums">{formatPrice(menu.priceRegular)}</span>
                       </button>
                       <button
-                        className="flex min-h-14 flex-col items-center justify-center rounded-xl bg-[#F5EFEA] px-2 py-2 text-xs font-semibold text-[#4A1C12] transition-colors hover:bg-[#EFE3DA] disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex min-h-12 flex-col items-center justify-center rounded-[10px] bg-muted px-2 py-2 text-xs font-semibold text-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                         disabled={menu.priceLarge === null}
                         onClick={() => addToCart(menu, 'L')}
                         type="button"
                       >
                         <span>+ Large (L)</span>
-                        <span className="mt-1 text-[11px] font-medium">{formatPrice(menu.priceLarge)}</span>
+                        <span className="mt-1 text-[11px] font-medium tabular-nums">{formatPrice(menu.priceLarge)}</span>
                       </button>
                     </div>
                   </article>
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-[#E5DFD7] bg-white p-8 text-center text-sm text-[#6E625E]">
+              <div className="rounded-2xl border border-dashed border-border bg-card p-4 text-center text-sm text-muted-foreground sm:p-5">
                 Menu tidak ditemukan.
               </div>
             )}
           </section>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <section className="overflow-hidden rounded-2xl border border-[#E5DFD7] bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#E5DFD7] px-4 py-4 sm:px-5">
+            <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+              <div className="flex items-center justify-between border-b border-border p-4 sm:p-5">
                 <div className="flex items-center gap-2">
-                  <ShoppingBag aria-hidden="true" className="size-5 text-[#4A1C12]" />
-                  <h2 className="font-semibold text-[#4A1C12]">Keranjang Pesanan</h2>
+                  <ShoppingBag aria-hidden="true" className="size-5 text-foreground" />
+                  <h2 className="font-semibold text-foreground">Keranjang Pesanan</h2>
                 </div>
                 <button
-                  className="text-xs font-medium text-[#6E625E] transition-colors hover:text-[#4A1C12] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="min-h-12 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                   disabled={!cart.length}
                   onClick={clearCart}
                   type="button"
@@ -419,31 +557,31 @@ function PosPage() {
                 {cart.length ? cart.map((item) => (
                   <div className="flex items-center justify-between gap-3" key={item.key}>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-[#291D1A]">{item.name}</p>
+                      <p className="truncate text-sm font-medium text-foreground">{item.name}</p>
                       <div className="mt-1 flex items-center gap-2">
                         <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
                           item.variant === 'R'
-                            ? 'bg-[#EAEFE8] text-[#4A7C59]'
-                            : 'bg-[#F5EFEA] text-[#4A1C12]'
+                            ? 'bg-brand-soft text-brand'
+                            : 'bg-muted text-foreground'
                         }`}>
                           {item.variant}
                         </span>
-                        <span className="text-xs text-[#6E625E]">{formatPrice(item.price)}</span>
+                        <span className="text-xs tabular-nums text-muted-foreground">{formatPrice(item.price)}</span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <button
                         aria-label={`Kurangi ${item.name}`}
-                        className="flex size-8 items-center justify-center rounded-lg border border-[#E5DFD7] text-[#4A1C12] hover:bg-[#FAF8F5]"
+                        className="flex size-12 items-center justify-center rounded-[10px] border border-border text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         onClick={() => changeQuantity(item.key, -1)}
                         type="button"
                       >
                         <Minus aria-hidden="true" className="size-3.5" />
                       </button>
-                      <span className="w-5 text-center text-sm font-semibold">{item.qty}</span>
+                      <span className="w-5 text-center text-sm font-semibold tabular-nums">{item.qty}</span>
                       <button
                         aria-label={`Tambah ${item.name}`}
-                        className="flex size-8 items-center justify-center rounded-lg border border-[#E5DFD7] text-[#4A1C12] hover:bg-[#FAF8F5]"
+                        className="flex size-12 items-center justify-center rounded-[10px] border border-border text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         onClick={() => changeQuantity(item.key, 1)}
                         type="button"
                       >
@@ -452,21 +590,21 @@ function PosPage() {
                     </div>
                   </div>
                 )) : (
-                  <div className="flex h-28 flex-col items-center justify-center text-center text-sm text-[#8C827C]">
+                  <div className="flex h-28 flex-col items-center justify-center text-center text-sm text-muted-foreground">
                     <ShoppingBag aria-hidden="true" className="mb-2 size-6 opacity-60" />
                     Keranjang masih kosong
                   </div>
                 )}
               </div>
 
-              <div className="border-t border-[#E5DFD7] p-4 sm:p-5">
+              <div className="border-t border-border p-4 sm:p-5">
                 {notice && !paymentModalOpen && (
                   <div
                     aria-live="polite"
-                    className={`mb-4 flex items-start gap-2 rounded-xl px-3 py-2.5 text-xs leading-5 ${
+                    className={`mb-4 flex items-start gap-2 rounded-[10px] px-3 py-2.5 text-xs leading-5 ${
                       notice.type === 'success'
-                        ? 'bg-[#EAEFE8] text-[#365C41]'
-                        : 'border border-red-200 bg-red-50 text-red-800'
+                        ? 'bg-aman-soft text-aman'
+                        : 'border border-destructive/30 bg-habis-soft text-habis'
                     }`}
                     role="status"
                   >
@@ -476,17 +614,17 @@ function PosPage() {
                     <span>{notice.message}</span>
                   </div>
                 )}
-                <div className="flex items-center justify-between text-sm text-[#6E625E]">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
                   <span>Total item</span>
-                  <span className="font-semibold text-[#291D1A]">{itemCount} gelas</span>
+                  <span className="font-semibold tabular-nums text-foreground">{itemCount} gelas</span>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
-                  <span className="font-medium text-[#291D1A]">Total</span>
-                  <span className="text-lg font-bold text-[#4A1C12]">{formatPrice(totalPrice)}</span>
+                  <span className="font-medium text-foreground">Total</span>
+                  <span className="text-lg font-bold tabular-nums text-foreground">{formatPrice(totalPrice)}</span>
                 </div>
                 <button
-                  className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#4A1C12] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#36130C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4A7C59] disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={!cart.length || submitting}
+                  className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
+                  disabled={!cart.length || submitting || (!online && !isLocalDemo)}
                   onClick={openPaymentModal}
                   type="button"
                 >
@@ -508,21 +646,21 @@ function PosPage() {
           <section
             aria-labelledby="payment-modal-title"
             aria-modal="true"
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E5DFD7] bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-4 shadow-xl sm:p-5"
             role="dialog"
           >
             <header className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[10px] font-semibold tracking-[0.18em] text-[#4A7C59]">
+                <p className="text-[10px] font-semibold tracking-[0.18em] text-brand">
                   HIDJI COFFEE &amp; MATCHA
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-[#4A1C12]" id="payment-modal-title">
+                <h2 className="mt-1 text-xl font-bold text-foreground" id="payment-modal-title">
                   Konfirmasi Pembayaran
                 </h2>
               </div>
               <button
                 aria-label="Tutup konfirmasi pembayaran"
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-[#6E625E] transition-colors hover:bg-[#FAF8F5] hover:text-[#4A1C12] focus-visible:outline-2 focus-visible:outline-[#4A7C59] disabled:opacity-50"
+                className="flex size-12 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-45"
                 disabled={submitting}
                 onClick={closePaymentModal}
                 type="button"
@@ -531,15 +669,15 @@ function PosPage() {
               </button>
             </header>
 
-            <div className="my-4 rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] p-4">
-              <p className="text-sm text-[#6E625E]">{itemCount} item pesanan</p>
-              <p className="mt-1 text-lg font-bold text-[#4A1C12]">
+            <div className="my-4 rounded-[10px] border border-border bg-muted p-4">
+              <p className="text-sm text-muted-foreground">{itemCount} item pesanan</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
                 Total Tagihan: {formatPrice(totalPrice)}
               </p>
             </div>
 
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold text-[#291D1A]">
+              <legend className="mb-2 text-sm font-semibold text-foreground">
                 Pilih metode pembayaran
               </legend>
               <div className="grid grid-cols-2 gap-3">
@@ -551,10 +689,10 @@ function PosPage() {
                   return (
                     <button
                       aria-pressed={isSelected}
-                      className={`rounded-xl border-2 p-3 text-left transition-colors ${
+                      className={`min-h-12 rounded-[10px] border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
                         isSelected
-                          ? 'border-2 border-[#4A1C12] bg-[#FAF8F5]'
-                          : 'border-[#E5DFD7] bg-white hover:bg-[#FAF8F5]'
+                          ? 'border-primary bg-muted'
+                          : 'border-border bg-card hover:bg-muted'
                       }`}
                       key={id}
                       onClick={() => {
@@ -564,11 +702,11 @@ function PosPage() {
                       type="button"
                     >
                       <span className="flex items-center justify-between gap-2">
-                        <Icon aria-hidden="true" className="size-5 text-[#4A1C12]" />
-                        {isSelected && <CheckCircle2 aria-hidden="true" className="size-4 text-[#4A7C59]" />}
+                        <Icon aria-hidden="true" className="size-5 text-foreground" />
+                        {isSelected && <CheckCircle2 aria-hidden="true" className="size-4 text-brand" />}
                       </span>
-                      <span className="mt-2 block text-sm font-semibold text-[#291D1A]">{title}</span>
-                      <span className="mt-0.5 block text-xs text-[#6E625E]">{subtitle}</span>
+                      <span className="mt-2 block text-sm font-semibold text-foreground">{title}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{subtitle}</span>
                     </button>
                   )
                 })}
@@ -576,18 +714,18 @@ function PosPage() {
             </fieldset>
 
             {paymentMethod === 'qris' ? (
-              <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#E5DFD7] bg-[#FAF8F5] p-3.5 text-xs text-[#4A1C12]/80">
+              <div className="mt-4 flex items-center gap-2.5 rounded-[10px] border border-border bg-muted p-3.5 text-xs text-foreground">
                 <AlertCircle aria-hidden="true" className="size-4 shrink-0" />
                 <span>Pastikan pembayaran QRIS pelanggan sudah masuk sebelum konfirmasi.</span>
               </div>
             ) : (
               <div className="mt-4">
-                <label className="mb-2 block text-sm font-medium text-[#291D1A]" htmlFor="cash-received">
+                <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="cash-received">
                   Uang Diterima (Rp)
                 </label>
                 <input
                   autoComplete="off"
-                  className="w-full rounded-xl border border-[#DFD9D0] px-4 py-2.5 text-sm text-[#291D1A] outline-none transition focus:border-[#4A7C59] focus:ring-4 focus:ring-[#4A7C59]/15"
+                  className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-2.5 text-sm tabular-nums text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   id="cash-received"
                   inputMode="numeric"
                   onChange={(event) => setCashReceivedInput(event.target.value.replace(/\D/g, ''))}
@@ -602,7 +740,7 @@ function PosPage() {
                     { label: 'Rp 100.000', amount: 100000 },
                   ].map(({ label, amount }) => (
                     <button
-                      className="min-h-9 rounded-lg border border-[#DFD9D0] px-1 text-[10px] font-medium text-[#4A1C12] transition-colors hover:bg-[#FAF8F5] sm:text-xs"
+                      className="min-h-12 rounded-[10px] border border-input px-1 text-[10px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-xs"
                       key={label}
                       onClick={() => setCashReceived(amount)}
                       type="button"
@@ -612,11 +750,11 @@ function PosPage() {
                   ))}
                 </div>
                 {cashReceived >= totalPrice ? (
-                  <div className="mt-3 rounded-xl border border-[#4A7C59]/30 bg-[#EAEFE8] p-3.5 font-semibold text-[#2E523A]">
+                  <div className="mt-3 rounded-[10px] border border-brand/30 bg-brand-soft p-3.5 font-semibold tabular-nums text-brand">
                     Kembalian: {formatPrice(cashChange)}
                   </div>
                 ) : (
-                  <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                  <div className="mt-3 rounded-[10px] border border-destructive/30 bg-habis-soft p-3 text-xs tabular-nums text-habis">
                     Uang tunai masih kurang {formatPrice(cashShortfall)}
                   </div>
                 )}
@@ -626,7 +764,7 @@ function PosPage() {
             {notice?.type === 'error' && (
               <div
                 aria-live="polite"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-5 text-red-800"
+                className="mt-4 flex items-start gap-2 rounded-[10px] border border-destructive/30 bg-habis-soft px-3 py-2.5 text-xs leading-5 text-habis"
                 role="alert"
               >
                 <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -636,7 +774,7 @@ function PosPage() {
 
             <div className="mt-5 grid grid-cols-2 gap-3">
               <button
-                className="min-h-11 rounded-xl border border-[#DFD9D0] px-4 text-sm font-semibold text-[#4A1C12] transition-colors hover:bg-[#FAF8F5] disabled:opacity-50"
+                className="min-h-12 rounded-[10px] border border-input px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-45"
                 disabled={submitting}
                 onClick={closePaymentModal}
                 type="button"
@@ -644,9 +782,10 @@ function PosPage() {
                 Batal
               </button>
               <button
-                className="min-h-11 rounded-xl bg-[#4A1C12] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#36130C] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-12 rounded-[10px] bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
                 disabled={
                   submitting ||
+                  (!online && !isLocalDemo) ||
                   (paymentMethod === 'cash' && cashReceived < totalPrice)
                 }
                 onClick={confirmSale}
