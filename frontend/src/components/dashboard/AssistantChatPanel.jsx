@@ -170,6 +170,7 @@ export default function AssistantChatPanel({
         <input
           type="text"
           value={inputText}
+          maxLength={1000}
           onChange={(e) => setInputText(e.target.value)}
           placeholder="Tanya stok bahan atau resep menu..."
           className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-sm rounded-md border border-line-strong bg-surface text-ink placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-focus"

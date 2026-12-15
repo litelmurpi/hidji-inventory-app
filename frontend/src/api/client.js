@@ -1,12 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
-const rawBaseUrl = (
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
-).replace(/\/+$/, '');
-
-// Pastikan seluruh request mengarah ke prefix /api/v1 sesuai kontrak v1.0
-const apiBaseUrl = rawBaseUrl.endsWith('/v1') ? rawBaseUrl : `${rawBaseUrl}/v1`;
+import { apiBaseUrl } from './config.js';
 
 export const apiClient = axios.create({
   baseURL: apiBaseUrl,
@@ -39,7 +34,8 @@ apiClient.interceptors.response.use(
     const payload = error.response?.data;
 
     // Bersihkan sesi jika token tidak valid atau kedaluwarsa (401 UNAUTHORIZED)
-    if (status === 401 && !error.config?.url?.includes('/auth/login')) {
+    if (status === 401 &&
+        error.config?.headers?.get('Authorization') === 'Bearer ' + useAuthStore.getState().token) {
       useAuthStore.getState().logout();
     }
 
@@ -69,7 +65,7 @@ apiClient.interceptors.response.use(
         payload?.error?.message ||
         fallbackMessages[status] ||
         (isOffline
-          ? 'Koneksi internet terputus. Data akan disimpan ke antrean offline.'
+          ? 'Koneksi internet terputus. Periksa sambungan dan coba lagi.'
           : 'Terjadi kesalahan saat menghubungi server.'),
       details: payload?.error?.details || [],
       isOffline,

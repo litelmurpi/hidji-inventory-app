@@ -8,6 +8,7 @@ function normalizeUser(user, role, fallbackUsername) {
   if (user && typeof user === 'object') {
     return {
       ...user,
+      name: user.full_name || user.name || user.username || fallbackUsername,
       role: (user.role || role || '').toLowerCase() || null,
     };
   }
@@ -78,7 +79,7 @@ export const useAuthStore = create(
             body: { username: normalizedUsername, password },
           });
         } catch (error) {
-          if (error instanceof ApiError && error.status === 403) {
+          if (error instanceof ApiError && error.code === 'ACCOUNT_PENDING') {
             throw new Error('Akun masih menunggu persetujuan GM.', { cause: error });
           }
           if (error instanceof ApiNetworkError) {
@@ -108,7 +109,8 @@ export const useAuthStore = create(
           body: { full_name: normalizedName, username: normalizedUsername, password },
         });
         const payload = data?.data || data || {};
-        return payload.user || { username: normalizedUsername, full_name: normalizedName };
+        const account = payload.user || payload;
+        return account.username ? account : { username: normalizedUsername, full_name: normalizedName };
       },
 
       loginDemo: (role = 'barista') => {
@@ -147,3 +149,7 @@ export const useAuthStore = create(
     }
   )
 );
+
+export function isDemoSession() {
+  return USE_MOCK && useAuthStore.getState().token?.startsWith('demo-token-') === true;
+}

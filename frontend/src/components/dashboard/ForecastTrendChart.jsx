@@ -47,14 +47,14 @@ export default function ForecastTrendChart({
   const coverTone =
     daysOfCover === null ? 'neutral' : daysOfCover < 1 ? 'error' : daysOfCover < 2 ? 'warning' : 'success';
 
-  const xFormat = (d) => (d === targetDate ? `${formatDateShort(d)} (besok)` : formatDateShort(d));
+  const xFormat = (date) => date === targetDate ? formatDateShort(date) + ' (proyeksi)' : formatDateShort(date);
   const valueFormat = (v) => `${formatQty(v)} ${unit}`.trim();
 
   return (
     <ChartCard
       id="trend-chart"
       className="scroll-mt-32"
-      title="Tren Pemakaian & Proyeksi Besok"
+      title="Tren Pemakaian dan Proyeksi"
       subtitle={`Pemakaian harian terakhir dan perkiraan kebutuhan untuk ${formatDate(targetDate)}`}
       actions={
         predictions.length > 0 && (
@@ -90,7 +90,7 @@ export default function ForecastTrendChart({
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <KpiCard
-              label="Proyeksi besok"
+              label="Proyeksi Pemakaian"
               value={valueFormat(forecastValue)}
               icon={TrendingUp}
               delta={average ? forecastValue / average - 1 : undefined}

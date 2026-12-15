@@ -1,5 +1,9 @@
+import { useOutletContext } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Check, CircleUserRound, UserRoundCheck, UserRoundX } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../context/useAuth.js'
+import { getUsers, updateUserApproval } from '../api/services.js'
+import { Check, CircleUserRound, UserRoundX } from 'lucide-react'
 import { apiRequest } from '../services/api.js'
 import { Notice, Panel } from '../components/gm/GmPrimitives.jsx'
 import { dateLabel } from '../components/gm/gmUtils.js'
@@ -12,6 +16,10 @@ const filters = [
 ]
 
 function UsersPage() {
+  const refreshVersion = useOutletContext()
+  const { user } = useAuth()
+  const demo = user?.isDemo === true || user?.auth_mode === 'demo'
+  const queryClient = useQueryClient()
   const [users, setUsers] = useState([])
   const [filter, setFilter] = useState('ALL')
   const [loading, setLoading] = useState(true)
@@ -21,9 +29,7 @@ function UsersPage() {
 
   const loadUsers = useCallback(async () => {
     try {
-      const response = await apiRequest('/users')
-      const payload = response?.data && !Array.isArray(response.data) ? response.data : response
-      const records = response?.users || payload?.users || (Array.isArray(payload) ? payload : payload?.items)
+      const records = demo ? await getUsers() : (await apiRequest('/users', { liveOnly: true })).data
       if (!Array.isArray(records)) throw new Error('Data pengguna tidak valid.')
       setUsers(records)
       setError('')
@@ -32,13 +38,13 @@ function UsersPage() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [demo])
 
   useEffect(() => {
     Promise.resolve().then(loadUsers)
-  }, [loadUsers])
+  }, [loadUsers, refreshVersion])
 
-  const pendingUsers = users.filter((user) => getStatus(user) === 'PENDING')
+  const pendingUsers = users.filter((account) => account.role?.toLowerCase() === 'barista' && getStatus(account) === 'PENDING')
   const visibleUsers = useMemo(() => users.filter((user) => {
     if (filter === 'ALL') return true
     const status = getStatus(user)
@@ -47,35 +53,25 @@ function UsersPage() {
     return status === filter
   }), [users, filter])
 
-  async function updateUser(user, nextStatus, actionLabel) {
-    const name = user.full_name || user.name || user.username
-    if (!window.confirm(`${actionLabel} akun ${name}?`)) return
-    setBusyId(user.id)
+  async function updateUser(account, status) {
+    if (busyId) return
+    const name = account.full_name || account.name || account.username
+    const approve = status === 'approved'
+    if (!window.confirm((approve ? 'Setujui' : 'Tolak') + ' akun ' + name + '?')) return
+    setBusyId(account.id)
     setNotice(null)
     try {
-      const response = await apiRequest(`/users/${encodeURIComponent(user.id)}`, {
-        method: 'PATCH',
-        body: { status: nextStatus, reviewed_at: new Date().toISOString() },
-      })
-      const updated = response?.user || response?.data?.user || { ...user, status: nextStatus, reviewed_at: new Date().toISOString() }
-      setUsers((current) => current.map((item) => item.id === user.id ? updated : item))
-      const result = nextStatus === 'REJECTED'
-        ? 'ditolak'
-        : nextStatus === 'INACTIVE'
-          ? 'dinonaktifkan'
-          : getStatus(user) === 'PENDING'
-            ? 'disetujui'
-            : 'diaktifkan'
-      setNotice({ type: 'success', message: `Akun ${name} berhasil ${result}.` })
-    } catch (actionError) {
-      const failureMessage = nextStatus === 'REJECTED'
-        ? `Tidak dapat menolak akun ${name}.`
-        : nextStatus === 'INACTIVE'
-          ? `Tidak dapat menonaktifkan akun ${name}.`
-          : getStatus(user) === 'PENDING'
-            ? `Tidak dapat menyetujui akun ${name}.`
-            : `Tidak dapat mengaktifkan akun ${name}.`
-      setNotice({ type: 'error', message: actionError instanceof Error ? actionError.message : failureMessage })
+      const updated = demo ? await updateUserApproval(account.id, status) : (await apiRequest(
+        '/users/' + encodeURIComponent(account.id) + '/approval',
+        { liveOnly: true, method: 'PATCH', body: { status } },
+      )).data
+      if (updated?.id !== account.id || updated.status !== status) throw new Error('Status akun belum dapat dikonfirmasi.')
+      setUsers((current) => current.map((item) => item.id === account.id ? updated : item))
+      setNotice({ type: 'success', message: 'Akun ' + name + (approve ? ' disetujui.' : ' ditolak.') })
+      void queryClient.invalidateQueries({ queryKey: ['users'] })
+    } catch (error) {
+      await loadUsers()
+      setNotice({ type: 'error', message: error?.message || 'Keputusan gagal disimpan.' })
     } finally {
       setBusyId('')
     }
@@ -83,7 +79,14 @@ function UsersPage() {
 
   return (
     <div className="flex flex-col gap-5 text-foreground">
-      {error && <Notice notice={{ type: 'error', message: error }} />}
+      {error && (
+        <div>
+          <Notice notice={{ type: 'error', message: error }} />
+          <button type="button" className="min-h-10 px-2 text-sm font-semibold text-brand" onClick={loadUsers}>
+            Coba lagi
+          </button>
+        </div>
+      )}
       <Notice notice={notice} onDismiss={() => setNotice(null)} />
 
       <Panel
@@ -95,12 +98,12 @@ function UsersPage() {
             Memuat pengguna...
           </p>
         )}
-        {!loading && pendingUsers.length === 0 && (
+        {!loading && !error && pendingUsers.length === 0 && (
           <div className="rounded-[10px] border border-dashed border-border bg-background px-4 py-6 text-center text-sm text-muted-foreground">
             Belum ada akun yang menunggu persetujuan.
           </div>
         )}
-        {!loading && pendingUsers.length > 0 && (
+        {!loading && !error && pendingUsers.length > 0 && (
           <div className="grid gap-3 md:grid-cols-2">
             {pendingUsers.map((user) => (
               <article
@@ -128,8 +131,8 @@ function UsersPage() {
                 <div className="flex shrink-0 items-center gap-2">
                   <button
                     className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-card px-3 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-50"
-                    disabled={busyId === user.id}
-                    onClick={() => updateUser(user, 'REJECTED', 'Tolak')}
+                    disabled={Boolean(busyId)}
+                    onClick={() => updateUser(user, 'rejected')}
                     type="button"
                   >
                     <UserRoundX className="size-3.5" />
@@ -137,8 +140,8 @@ function UsersPage() {
                   </button>
                   <button
                     className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
-                    disabled={busyId === user.id}
-                    onClick={() => updateUser(user, 'ACTIVE', 'Setujui')}
+                    disabled={Boolean(busyId)}
+                    onClick={() => updateUser(user, 'approved')}
                     type="button"
                   >
                     <Check className="size-3.5" />
@@ -153,7 +156,6 @@ function UsersPage() {
 
       <Panel
         title="Daftar Pengguna"
-        subtitle="Kelola status aktif seluruh akun Barista dan GM"
       >
         <div className="mb-4 flex flex-wrap gap-2">
           {filters.map((item) => {
@@ -189,12 +191,12 @@ function UsersPage() {
           })}
         </div>
         {loading && <p className="py-4 text-sm text-muted-foreground">Memuat pengguna...</p>}
-        {!loading && visibleUsers.length === 0 && (
+        {!loading && !error && visibleUsers.length === 0 && (
           <p className="rounded-[10px] border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             Tidak ada akun pada kategori ini.
           </p>
         )}
-        {!loading && visibleUsers.length > 0 && (
+        {!loading && !error && visibleUsers.length > 0 && (
           <>
             <div className="hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[560px] text-left border-collapse">
@@ -205,7 +207,6 @@ function UsersPage() {
                     <th className="py-2.5 pr-4" scope="col">Peran</th>
                     <th className="py-2.5 pr-4" scope="col">Status</th>
                     <th className="py-2.5 pr-4" scope="col">Tanggal Daftar</th>
-                    <th className="py-2.5 text-right" scope="col">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-sm">
@@ -215,12 +216,11 @@ function UsersPage() {
                         <p className="font-medium text-foreground">@{user.username}</p>
                         <p className="text-xs text-muted-foreground">{user.full_name || user.name || '—'}</p>
                       </td>
-                      <td className="py-3 pr-4 text-muted-foreground">{user.role === 'GM' ? 'GM' : 'Barista'}</td>
+                      <td className="py-3 pr-4 text-muted-foreground">{user.role?.toLowerCase() === 'gm' ? 'GM' : 'Barista'}</td>
                       <td className="py-3 pr-4"><StatusBadge status={getStatus(user)} /></td>
                       <td className="whitespace-nowrap py-3 pr-4 text-xs text-muted-foreground tabular-nums">
                         {dateLabel(user.registered_at || user.registeredAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </td>
-                      <td className="py-3"><UserAction user={user} busy={busyId === user.id} onAction={updateUser} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -235,33 +235,12 @@ function UsersPage() {
                     <p className="truncate text-xs text-muted-foreground">{user.full_name || user.name || '—'} · {dateLabel(user.registered_at || user.registeredAt)}</p>
                   </div>
                   <StatusBadge status={getStatus(user)} />
-                  <UserAction user={user} busy={busyId === user.id} onAction={updateUser} />
                 </article>
               ))}
             </div>
           </>
         )}
       </Panel>
-    </div>
-  )
-}
-
-function UserAction({ user, busy, onAction }) {
-  const status = getStatus(user)
-  if (status === 'PENDING') return <span className="block text-right text-xs text-muted-foreground">Menunggu tinjauan</span>
-  const active = ['ACTIVE', 'APPROVED'].includes(status)
-  return (
-    <div className="flex justify-end">
-      <button
-        aria-label={`${active ? 'Nonaktifkan' : 'Aktifkan'} ${user.username}`}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-[10px] border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-40"
-        disabled={busy}
-        onClick={() => onAction(user, active ? 'INACTIVE' : 'ACTIVE', active ? 'Nonaktifkan' : 'Aktifkan')}
-        type="button"
-      >
-        {active ? <UserRoundX className="size-3.5" /> : <UserRoundCheck className="size-3.5" />}
-        <span>{active ? 'Nonaktifkan' : 'Aktifkan'}</span>
-      </button>
     </div>
   )
 }

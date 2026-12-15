@@ -12,7 +12,7 @@ import { Notice } from '../../components/gm/GmPrimitives';
 import { formatQty } from '../../utils/dateFormat';
 
 const CATEGORY_OPTIONS = ['Kopi', 'Matcha', 'Dairy', 'Sirup', 'Kemasan', 'Lainnya'];
-const UNIT_SUGGESTIONS = ['gram', 'kg', 'ml', 'liter', 'pcs', 'botol'];
+const UNIT_SUGGESTIONS = ['gram', 'ml', 'pcs'];
 
 const EMPTY_FORM = {
   id: '',
@@ -20,9 +20,8 @@ const EMPTY_FORM = {
   category: 'Kopi',
   unit: 'gram',
   minimum_stock: '',
-  current_stock: '0',
   pack_size: '',
-  supplier_name: '',
+  supplier_id: '',
 };
 
 export default function MasterBahanPage() {
@@ -61,7 +60,7 @@ export default function MasterBahanPage() {
         item.name?.toLowerCase().includes(q) ||
         item.id?.toLowerCase().includes(q) ||
         item.category?.toLowerCase().includes(q) ||
-        item.supplier_name?.toLowerCase().includes(q)
+        (item.supplier_id || item.supplier_name)?.toLowerCase().includes(q)
       );
     });
   }, [allMaterials, categoryFilter, searchQuery]);
@@ -126,9 +125,8 @@ export default function MasterBahanPage() {
       category: item.category || 'Kopi',
       unit: item.unit || '',
       minimum_stock: String(item.minimum_stock ?? ''),
-      current_stock: String(item.current_stock ?? 0),
       pack_size: item.pack_size != null ? String(item.pack_size) : '',
-      supplier_name: item.supplier_name && item.supplier_name !== '-' ? item.supplier_name : '',
+      supplier_id: item.supplier_id || item.supplier_name || '',
     });
     setFormError('');
     setModalOpen(true);
@@ -141,7 +139,6 @@ export default function MasterBahanPage() {
     const name = form.name.trim();
     const unit = form.unit.trim();
     const minStock = Number(form.minimum_stock);
-    const initialStock = Number(form.current_stock || 0);
 
     if (!name) {
       setFormError('Nama bahan wajib diisi.');
@@ -155,20 +152,14 @@ export default function MasterBahanPage() {
       setFormError('Batas minimum stok harus 0 atau lebih.');
       return;
     }
-    if (!editingItem && (!Number.isFinite(initialStock) || initialStock < 0)) {
-      setFormError('Stok awal harus 0 atau lebih.');
-      return;
-    }
-
     saveMutation.mutate({
       id: form.id.trim(),
       name,
       category: form.category.trim() || 'Lainnya',
       unit,
       minimum_stock: minStock,
-      ...(editingItem ? {} : { current_stock: initialStock }),
       pack_size: form.pack_size === '' ? null : Number(form.pack_size),
-      supplier_name: form.supplier_name.trim(),
+      supplier_id: form.supplier_id.trim(),
     });
   }
 
@@ -180,6 +171,7 @@ export default function MasterBahanPage() {
 
   return (
     <div className="flex flex-col gap-5 text-foreground">
+      {materialsQuery.isError && <Notice notice={{ type: 'error', message: 'Katalog bahan gagal dimuat.' }} />}
       <Notice notice={notice} onDismiss={() => setNotice(null)} />
 
       {/* Search, Category Filter & Tambah Bahan */}
@@ -301,7 +293,7 @@ export default function MasterBahanPage() {
                   </dl>
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-border">
                     <span className="truncate text-xs text-muted-foreground">
-                      {item.supplier_name || '-'}
+                      {item.supplier_id || item.supplier_name || '-'}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <button
@@ -361,7 +353,7 @@ export default function MasterBahanPage() {
                         {formatQty(item.current_stock)} {item.unit}
                       </td>
                       <td className="py-3 pr-4 text-xs text-muted-foreground">
-                        {item.supplier_name || '-'}
+                        {item.supplier_id || item.supplier_name || '-'}
                       </td>
                       <td className="py-3 pr-4">
                         <StockStatusBadge
@@ -469,6 +461,7 @@ export default function MasterBahanPage() {
                     onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                     className="mt-1 w-full min-h-10 rounded-[10px] border border-input bg-background px-3 py-2 text-sm text-foreground"
                   >
+                    {!CATEGORY_OPTIONS.includes(form.category) && <option value={form.category}>{form.category}</option>}
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
@@ -479,19 +472,16 @@ export default function MasterBahanPage() {
 
                 <label className="block text-xs font-medium text-foreground">
                   Satuan Baku *
-                  <input
-                    type="text"
-                    list="hidji-unit-suggestions"
+                  <select
                     value={form.unit}
+                    disabled={Boolean(editingItem)}
                     onChange={(e) => setForm((f) => ({ ...f, unit: e.target.value }))}
-                    placeholder="Contoh: kg, gram, liter, ml, pcs"
-                    className="mt-1 w-full min-h-10 rounded-[10px] border border-input bg-background px-3 py-2 text-sm text-foreground"
-                  />
-                  <datalist id="hidji-unit-suggestions">
-                    {UNIT_SUGGESTIONS.map((u) => (
-                      <option key={u} value={u} />
+                    className="mt-1 w-full min-h-10 rounded-[10px] border border-input bg-background px-3 py-2 text-sm text-foreground disabled:opacity-60"
+                  >
+                    {UNIT_SUGGESTIONS.map((unit) => (
+                      <option key={unit} value={unit}>{unit}</option>
                     ))}
-                  </datalist>
+                  </select>
                 </label>
               </div>
 
@@ -509,22 +499,7 @@ export default function MasterBahanPage() {
                   />
                 </label>
 
-                {!editingItem && (
-                  <label className="block text-xs font-medium text-foreground">
-                    Stok Awal
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      value={form.current_stock}
-                      onChange={(e) => setForm((f) => ({ ...f, current_stock: e.target.value }))}
-                      placeholder="0"
-                      className="mt-1 w-full min-h-10 rounded-[10px] border border-input bg-background px-3 py-2 text-sm text-foreground"
-                    />
-                  </label>
-                )}
-
-                <label className={`block text-xs font-medium text-foreground ${editingItem ? 'sm:col-span-2' : ''}`}>
+                <label className="block text-xs font-medium text-foreground sm:col-span-2">
                   Isi per Kemasan
                   <input
                     type="number"
@@ -539,12 +514,12 @@ export default function MasterBahanPage() {
               </div>
 
               <label className="block text-xs font-medium text-foreground">
-                Supplier
+                Kode Supplier
                 <input
                   type="text"
-                  value={form.supplier_name}
-                  onChange={(e) => setForm((f) => ({ ...f, supplier_name: e.target.value }))}
-                  placeholder="Contoh: Supplier Matcha Nusantara"
+                  value={form.supplier_id}
+                  onChange={(e) => setForm((f) => ({ ...f, supplier_id: e.target.value }))}
+                  placeholder="Contoh: SUPP-MATCHA"
                   className="mt-1 w-full min-h-10 rounded-[10px] border border-input bg-background px-3 py-2 text-sm text-foreground"
                 />
               </label>

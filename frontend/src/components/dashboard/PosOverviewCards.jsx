@@ -26,7 +26,7 @@ export default function PosOverviewCards({
   const salesToday = Number(posSummary.sales_today ?? posSummary.salesToday ?? 0);
   const salesQr = Number(posSummary.sales_qr ?? 0);
   const salesCash = Number(posSummary.sales_cash ?? posSummary.cash_sales ?? 0);
-  const txCount = Number(posSummary.transaction_count ?? posSummary.transactionCount ?? 0);
+  const txCount = posSummary.transaction_count ?? posSummary.transactionCount;
   const avgOrder = txCount > 0 ? Math.round(salesToday / txCount) : 0;
   const cashBalance = Number(posSummary.cash_balance ?? posSummary.cashBalance ?? 0);
   const cashWithdrawnToday = Number(posSummary.cash_withdrawn_today ?? 0);
@@ -38,7 +38,7 @@ export default function PosOverviewCards({
 
   const totalByMethod = Math.max(1, salesQr + salesCash);
   const qrPct = Math.round((salesQr / totalByMethod) * 100);
-  const cashPct = 100 - qrPct;
+  const cashPct = Math.round((salesCash / totalByMethod) * 100);
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
@@ -54,7 +54,7 @@ export default function PosOverviewCards({
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums">
-            {currency(salesToday)}
+            {posSummary.sales_today == null ? '—' : currency(salesToday)}
           </p>
         </div>
         <div className="mt-3 space-y-1.5">
@@ -68,11 +68,11 @@ export default function PosOverviewCards({
           <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
             <span className="inline-flex items-center gap-1">
               <i className="size-2 rounded-full bg-brand" />
-              QRIS {currency(salesQr)}
+              QRIS {posSummary.sales_qr == null ? '—' : currency(salesQr)}
             </span>
             <span className="inline-flex items-center gap-1">
               <i className="size-2 rounded-full bg-primary" />
-              Tunai {currency(salesCash)}
+              Tunai {posSummary.sales_cash == null ? '—' : currency(salesCash)}
             </span>
           </div>
         </div>
@@ -90,11 +90,11 @@ export default function PosOverviewCards({
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums">
-            {txCount.toLocaleString('id-ID')}
+            {txCount?.toLocaleString('id-ID') ?? '—'}
           </p>
         </div>
         <p className="mt-3 text-xs text-muted-foreground tabular-nums">
-          Rata-rata {currency(avgOrder)} / transaksi
+          {txCount != null && <>Rata-rata {currency(avgOrder)} / transaksi</>}
         </p>
       </section>
 
@@ -114,11 +114,11 @@ export default function PosOverviewCards({
             </span>
           </div>
           <p className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums">
-            {currency(cashBalance)}
+            {posSummary.cash_balance == null ? '—' : currency(cashBalance)}
           </p>
         </div>
         <p className="mt-3 text-xs text-muted-foreground tabular-nums">
-          Ditarik hari ini: <strong className="text-foreground">{currency(cashWithdrawnToday)}</strong> · Kelola kas →
+          Ditarik hari ini: <strong className="text-foreground">{posSummary.cash_withdrawn_today == null ? '—' : currency(cashWithdrawnToday)}</strong> · Kelola kas →
         </p>
       </button>
 

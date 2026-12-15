@@ -1,3 +1,4 @@
+import { isDemoSession } from '../store/authStore.js';
 import { apiClient } from './client';
 import { getStockStatus } from '../utils/stockStatus';
 import {
@@ -14,7 +15,6 @@ import {
   syncPendingMutations,
 } from '../offline/queueDb';
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const MOCK_ACCOUNTS_STORAGE_KEY = 'hidji-mock-accounts-v1';
 const USERNAME_PATTERN = /^[a-z0-9._-]{3,64}$/i;
 
@@ -52,7 +52,7 @@ function saveMockAccounts(accounts) {
 }
 
 export function isMockMode() {
-  return USE_MOCK;
+  return isDemoSession();
 }
 
 export async function loginRequest({ username, password }) {
@@ -67,7 +67,7 @@ export async function loginRequest({ username, password }) {
     };
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(200);
     const normalized = trimmedUsername.toLowerCase();
     const accounts = loadMockAccounts();
@@ -170,7 +170,7 @@ export async function registerBaristaRequest({ username, password }) {
     };
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(220);
     const accounts = loadMockAccounts();
     const exists = accounts.some(
@@ -207,7 +207,7 @@ export async function registerBaristaRequest({ username, password }) {
 }
 
 export async function getUsers() {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(180);
     const accounts = loadMockAccounts();
     const statusOrder = { pending: 0, approved: 1, rejected: 2 };
@@ -233,7 +233,7 @@ export async function updateUserApproval(userId, status) {
     };
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(200);
     const accounts = loadMockAccounts();
     const target = accounts.find((acc) => acc.id === userId);
@@ -302,32 +302,19 @@ function saveMockMaterials(materials) {
 }
 
 export async function getMaterials(params = {}) {
-  if (USE_MOCK) {
-    await delay(180);
-    const search = String(params.search || '').trim().toLowerCase();
-    const statusFilter = String(params.status || '').trim().toLowerCase();
-    const categoryFilter = String(params.category || '').trim().toLowerCase();
-    const catalog = loadMockMaterials();
+  const catalog = isDemoSession() ? loadMockMaterials() : (await apiClient.get('/materials')).data?.data;
+  if (!Array.isArray(catalog)) throw new Error('Data bahan baku tidak valid.');
 
-    return catalog.filter((item) => {
-      const status = item.status || getStockStatus(item.current_stock, item.minimum_stock);
-      const matchesStatus = !statusFilter || statusFilter === 'all' || status === statusFilter;
-      const matchesCategory =
-        !categoryFilter ||
-        categoryFilter === 'all' ||
-        String(item.category || '').toLowerCase() === categoryFilter;
-      const matchesSearch =
-        !search ||
-        item.name.toLowerCase().includes(search) ||
-        item.id.toLowerCase().includes(search) ||
-        String(item.category || '').toLowerCase().includes(search) ||
-        String(item.supplier_name || '').toLowerCase().includes(search);
-      return matchesStatus && matchesCategory && matchesSearch;
-    });
-  }
-
-  const { data } = await apiClient.get('/materials', { params });
-  return Array.isArray(data) ? data : data?.items || data?.materials || [];
+  const search = String(params.search || '').trim().toLowerCase();
+  const statusFilter = String(params.status || '').trim().toLowerCase();
+  const category = String(params.category || '').trim().toLowerCase();
+  return catalog.filter((item) => {
+    const status = item.status || getStockStatus(item.current_stock, item.minimum_stock);
+    if (statusFilter && statusFilter !== 'all' && status !== statusFilter) return false;
+    if (category && category !== 'all' && item.category?.toLowerCase() !== category) return false;
+    return [item.name, item.id, item.category, item.supplier_id, item.supplier_name]
+      .some((value) => value?.toLowerCase().includes(search));
+  });
 }
 
 export async function createMaterial(payload = {}) {
@@ -337,7 +324,7 @@ export async function createMaterial(payload = {}) {
   const minimumStock = Number(payload.minimum_stock ?? 0);
   const currentStock = Number(payload.current_stock ?? 0);
   const packSize = payload.pack_size !== '' && payload.pack_size != null ? Number(payload.pack_size) : null;
-  const supplierName = String(payload.supplier_name || '').trim();
+  const supplierId = String(payload.supplier_id || payload.supplier_name || '').trim();
   const requestedCode = String(payload.id || payload.code || '').trim().toUpperCase();
 
   if (!name) throw new Error('Nama bahan wajib diisi.');
@@ -349,7 +336,7 @@ export async function createMaterial(payload = {}) {
     throw new Error('Stok awal harus berupa angka 0 atau lebih.');
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(180);
     const catalog = loadMockMaterials();
     const duplicateName = catalog.find(
@@ -377,7 +364,7 @@ export async function createMaterial(payload = {}) {
       minimum_stock: minimumStock,
       current_stock: currentStock,
       pack_size: packSize,
-      supplier_name: supplierName || '-',
+      supplier_id: supplierId || null,
       status: getStockStatus(currentStock, minimumStock),
       updated_at: new Date().toISOString(),
       has_movements: false,
@@ -388,14 +375,13 @@ export async function createMaterial(payload = {}) {
   }
 
   const { data } = await apiClient.post('/materials', {
-    ...payload,
+    id: requestedCode || ('MAT-' + crypto.randomUUID().slice(0, 8).toUpperCase()),
     name,
     unit,
     category,
     minimum_stock: minimumStock,
-    current_stock: currentStock,
     pack_size: packSize,
-    supplier_name: supplierName,
+    supplier_id: supplierId || null,
   });
   return data?.data || data?.material || data;
 }
@@ -408,7 +394,7 @@ export async function updateMaterial(id, payload = {}) {
   const currentStock =
     payload.current_stock !== undefined ? Number(payload.current_stock) : undefined;
   const packSize = payload.pack_size !== '' && payload.pack_size != null ? Number(payload.pack_size) : null;
-  const supplierName = String(payload.supplier_name || '').trim();
+  const supplierId = String(payload.supplier_id || payload.supplier_name || '').trim();
 
   if (!name) throw new Error('Nama bahan wajib diisi.');
   if (!unit) throw new Error('Satuan baku wajib diisi.');
@@ -416,7 +402,7 @@ export async function updateMaterial(id, payload = {}) {
     throw new Error('Batas minimum stok harus berupa angka 0 atau lebih.');
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(180);
     const catalog = loadMockMaterials();
     const index = catalog.findIndex((item) => item.id === id);
@@ -443,7 +429,7 @@ export async function updateMaterial(id, payload = {}) {
       minimum_stock: minimumStock,
       current_stock: nextStock,
       pack_size: packSize,
-      supplier_name: supplierName || '-',
+      supplier_id: supplierId || null,
       status: getStockStatus(nextStock, minimumStock),
       updated_at: new Date().toISOString(),
     };
@@ -454,24 +440,22 @@ export async function updateMaterial(id, payload = {}) {
   }
 
   const { data } = await apiClient.patch(`/materials/${encodeURIComponent(id)}`, {
-    ...payload,
     name,
-    unit,
     category,
     minimum_stock: minimumStock,
     pack_size: packSize,
-    supplier_name: supplierName,
+    supplier_id: supplierId || null,
   });
   return data?.data || data?.material || data;
 }
 
 export async function deleteMaterial(id) {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(180);
     const catalog = loadMockMaterials();
     const target = catalog.find((item) => item.id === id);
     if (!target) throw new Error('Bahan tidak ditemukan.');
-    if (target.has_movements) {
+    if (target.has_movements || Number(target.current_stock) !== 0) {
       throw new Error(
         `Bahan "${target.name}" sudah memiliki riwayat mutasi stok sehingga tidak dapat dihapus.`
       );
@@ -485,16 +469,16 @@ export async function deleteMaterial(id) {
 }
 
 export async function getMenus() {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(150);
     return [];
   }
   const { data } = await apiClient.get('/menus');
-  return Array.isArray(data) ? data : data?.menus || data?.items || [];
+  return Array.isArray(data) ? data : data?.data || data?.menus || data?.items || [];
 }
 
 export async function getDashboardSummary(params = {}) {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(220);
     return buildMockDashboardSummary(params);
   }
@@ -504,7 +488,7 @@ export async function getDashboardSummary(params = {}) {
 }
 
 export async function getRestockRecommendations(params = {}) {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(280);
     if (params.simulateEmpty) {
       return {
@@ -543,7 +527,7 @@ export async function postAssistantChat({ text }) {
     };
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(260);
     return buildMockChatReply(trimmedText);
   }
@@ -553,12 +537,12 @@ export async function postAssistantChat({ text }) {
 }
 
 export async function getStockMutations(params = {}) {
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(180);
     return [];
   }
   const { data } = await apiClient.get('/stock/mutations', { params });
-  return Array.isArray(data) ? data : data?.mutations || data?.items || [];
+  return Array.isArray(data) ? data : data?.data || data?.mutations || data?.items || [];
 }
 
 async function sendIdempotentMutation(endpoint, payload) {
@@ -580,7 +564,7 @@ async function sendIdempotentMutation(endpoint, payload) {
     };
   }
 
-  if (USE_MOCK) {
+  if (isDemoSession()) {
     await delay(200);
     return {
       status: 'success',
@@ -614,10 +598,6 @@ export async function postSales(payload) {
   return sendIdempotentMutation('/sales', payload);
 }
 
-export async function postStockClosing(payload) {
-  return sendIdempotentMutation('/stock/closing', payload);
-}
-
 export async function syncOfflineQueue() {
-  return syncPendingMutations(apiClient, { useMock: USE_MOCK });
+  return syncPendingMutations(apiClient, { useMock: isDemoSession() });
 }

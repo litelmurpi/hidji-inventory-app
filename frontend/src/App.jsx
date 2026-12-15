@@ -5,6 +5,7 @@ import ClosingPage from './pages/ClosingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import MenusPage from './pages/MenusPage.jsx';
 import PosPage from './pages/PosPage.jsx';
+import PosOrderHistory from './pages/PosOrderHistory.jsx';
 import StockInPage from './pages/StockInPage.jsx';
 import UsersPage from './pages/UsersPage.jsx';
 import GMDashboardPage from './pages/gm/GMDashboardPage';
@@ -14,8 +15,9 @@ import { getHomePathByRole, useAuthStore } from './store/authStore';
 
 function RootRedirect() {
   const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
 
-  if (!user) {
+  if (!user || !token) {
     return <Navigate to="/login" replace />;
   }
   return <Navigate to={getHomePathByRole(user.role)} replace />;
@@ -23,9 +25,10 @@ function RootRedirect() {
 
 function ProtectedRoute({ allowedRoles }) {
   const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
   const location = useLocation();
 
-  if (!user) {
+  if (!user || !token) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
@@ -52,10 +55,13 @@ export default function App() {
             <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
             <Route path="/gm/master-bahan" element={<MasterBahanPage />} />
             <Route path="/gm/mutasi" element={<MutasiPage />} />
+            <Route path="/gm/koreksi-stok" element={<ClosingPage />} />
             <Route path="/menus" element={<MenusPage />} />
             <Route path="/cash" element={<CashPage />} />
             <Route path="/users" element={<UsersPage />} />
           </Route>
+          <Route path="/closing" element={<Navigate to="/gm/koreksi-stok" replace />} />
+          <Route path="/stock-in" element={<StockInPage />} />
           <Route path="/dashboard" element={<Navigate to="/gm" replace />} />
           <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
           <Route path="/gm/approvals" element={<Navigate to="/users" replace />} />
@@ -66,11 +72,7 @@ export default function App() {
         <Route element={<ProtectedRoute allowedRoles={['barista']} />}>
           <Route path="/barista" element={<Navigate to="/pos" replace />} />
           <Route path="/pos" element={<PosPage />} />
-        </Route>
-
-        <Route element={<ProtectedRoute allowedRoles={['barista', 'gm']} />}>
-          <Route path="/stock-in" element={<StockInPage />} />
-          <Route path="/closing" element={<ClosingPage />} />
+          <Route path="/pos/riwayat" element={<PosOrderHistory />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

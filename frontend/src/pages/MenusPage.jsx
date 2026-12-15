@@ -1,3 +1,4 @@
+import { useOutletContext } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Plus, Search, Trash2, X } from 'lucide-react'
 import { apiRequest } from '../services/api.js'
@@ -12,10 +13,20 @@ const categories = [
   { value: 'Snack', label: 'Snack' },
 ]
 const emptyIngredient = () => ({ material: '', qty: '', unit: 'gram' })
+const menuPath = (id) => '/menus/' + encodeURIComponent(id)
+const variantPayload = (variant) => ({
+  label: variant.label.trim(),
+  price: Number(variant.price),
+  active: variant.onSale,
+  recipe_verified: true,
+  recipe: variant.recipe.map(({ material, qty }) => ({ material_id: material, quantity: Number(qty) })),
+})
 
 function MenusPage() {
+  const refreshVersion = useOutletContext()
   const [menus, setMenus] = useState([])
   const [materials, setMaterials] = useState([])
+  const [demo, setDemo] = useState(false)
   const [selectedId, setSelectedId] = useState('')
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('Semua')
@@ -30,11 +41,15 @@ function MenusPage() {
   const loadMenus = useCallback(async () => {
     try {
       const response = await apiRequest('/menus')
-      const payload = response?.data && !Array.isArray(response.data) ? response.data : response
-      const records = response?.menus || payload?.menus || (Array.isArray(payload) ? payload : payload?.items)
+      const usingDemo = Array.isArray(response?.menus)
+      const records = usingDemo ? response.menus : response?.data
       if (!Array.isArray(records)) throw new Error('Data daftar menu tidak valid.')
+      const materialList = usingDemo
+        ? response.materials.map((name) => ({ id: name, name }))
+        : (await apiRequest('/materials')).data
+      setDemo(usingDemo)
       setMenus(records)
-      setMaterials(Array.isArray(response?.materials) ? response.materials : Array.isArray(payload?.materials) ? payload.materials : [])
+      setMaterials(materialList)
       const firstMenu = records[0]
       setSelectedId(firstMenu?.id || '')
       setVariants(toVariants(firstMenu))
@@ -48,7 +63,7 @@ function MenusPage() {
 
   useEffect(() => {
     Promise.resolve().then(loadMenus)
-  }, [loadMenus])
+  }, [loadMenus, refreshVersion])
 
   const selected = menus.find((menu) => menu.id === selectedId)
   const filteredMenus = useMemo(() => menus.filter((menu) => {
@@ -106,11 +121,28 @@ function MenusPage() {
       setVariantErrors((current) => ({ ...current, [index]: error }))
       return
     }
+    const updatedVariants = variants.map((item, variantIndex) => variantIndex === index ? { ...item, verified: true } : item)
     setSaving(variant.id)
     setNotice(null)
     try {
-      const updatedVariants = variants.map((item, variantIndex) => variantIndex === index ? { ...item, verified: true } : item)
-      await saveMenu(selected, updatedVariants, `Resep ${variant.label} disimpan.`)
+      if (demo) {
+        await saveMenu(selected, updatedVariants, 'Resep ' + variant.label + ' disimpan.')
+      } else {
+        const path = menuPath(selected.id) + '/variants'
+        const response = await apiRequest(variant.isNew ? path : path + '/' + encodeURIComponent(variant.code), {
+          method: variant.isNew ? 'POST' : 'PATCH',
+          body: variant.isNew ? { code: variant.code, ...variantPayload(variant) } : variantPayload(variant),
+        })
+        const saved = response.data
+        setMenus((current) => current.map((menu) => {
+          if (menu.id !== selected.id) return menu
+          return { ...menu, variants: variant.isNew
+            ? [...menu.variants, saved]
+            : menu.variants.map((item) => item.code === saved.code ? saved : item) }
+        }))
+        setVariants((current) => current.map((item) => item.id === variant.id ? toVariants({ variants: [saved] })[0] : item))
+        setNotice({ type: 'success', message: 'Resep ' + saved.label + ' disimpan.' })
+      }
     } catch (saveError) {
       setNotice({ type: 'error', message: saveError instanceof Error ? saveError.message : 'Resep gagal disimpan.' })
     } finally {
@@ -123,7 +155,8 @@ function MenusPage() {
     const updatedMenu = { ...selected, active: selected.active === false }
     setSaving('visibility')
     try {
-      await apiRequest('/menus', { method: 'POST', body: updatedMenu })
+      if (demo) await apiRequest('/menus', { method: 'POST', body: updatedMenu })
+      else await apiRequest(menuPath(selected.id), { method: 'PATCH', body: { active: updatedMenu.active } })
       setMenus((current) => current.map((menu) => menu.id === selected.id ? updatedMenu : menu))
       setNotice({ type: 'success', message: updatedMenu.active ? 'Menu ditampilkan di kasir.' : 'Menu disembunyikan dari kasir.' })
     } catch (toggleError) {
@@ -140,7 +173,7 @@ function MenusPage() {
         <Panel
           title="Daftar Menu"
           action={
-            <button aria-label="Tambah Menu" className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-muted" onClick={() => setShowCreate(true)} type="button">
+            <button aria-label="Tambah Menu" disabled={Boolean(saving)} className="flex size-9 items-center justify-center rounded-md border border-border hover:bg-muted" onClick={() => setShowCreate(true)} type="button">
               <Plus className="size-3.5" />
             </button>
           }
@@ -158,10 +191,10 @@ function MenusPage() {
           <div className="max-h-[calc(100dvh-220px)] space-y-0.5 overflow-y-auto">
             {loading && <p className="py-4 text-sm text-muted-foreground">Memuat menu...</p>}
             {!loading && filteredMenus.map((menu) => {
-              const status = menu.variants?.some((variant) => variant.verified) || menu.recipe_verified
+              const status = menu.variants?.some((variant) => variant.verified || variant.bom_status === 'verified') || menu.recipe_verified
               const variantCount = toVariants(menu).length
               return (
-                <button aria-pressed={selectedId === menu.id} className={`w-full rounded-md border px-2 py-2 text-left transition-colors ${selectedId === menu.id ? 'border-brand/30 bg-brand-soft/60' : 'border-transparent hover:bg-muted'}`} key={menu.id} onClick={() => chooseMenu(menu)} type="button">
+                <button aria-pressed={selectedId === menu.id} disabled={Boolean(saving)} className={`w-full rounded-md border px-2 py-2 text-left transition-colors ${selectedId === menu.id ? 'border-brand/30 bg-brand-soft/60' : 'border-transparent hover:bg-muted'}`} key={menu.id} onClick={() => chooseMenu(menu)} type="button">
                   <div className="flex items-start justify-between gap-1">
                     <span className="text-sm font-semibold leading-tight">{menu.name}</span>
                     <span className={`shrink-0 rounded-full border px-1.5 py-0.5 text-sm ${status ? 'border-aman/30 text-aman' : 'border-menipis/30 text-menipis'}`}>{status ? '✓ Terverifikasi' : 'Draf resep'}</span>
@@ -170,7 +203,7 @@ function MenusPage() {
                 </button>
               )
             })}
-            {!loading && !filteredMenus.length && <p className="rounded-md bg-muted p-3 text-center text-xs text-muted-foreground">Menu tidak ditemukan.</p>}
+            {!loading && !pageError && !filteredMenus.length && <p className="rounded-md bg-muted p-3 text-center text-xs text-muted-foreground">Menu tidak ditemukan.</p>}
           </div>
         </Panel>
 
@@ -185,13 +218,18 @@ function MenusPage() {
                 action={
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span>Tampil di kasir</span>
-                    <Toggle ariaLabel="Tampilkan menu di kasir" checked={selected.active !== false} disabled={saving === 'visibility'} onChange={toggleMenuVisibility} />
+                    <Toggle ariaLabel="Tampilkan menu di kasir" checked={selected.active !== false} disabled={Boolean(saving)} onChange={toggleMenuVisibility} />
                   </div>
                 }
               >
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <p className="text-xs text-muted-foreground">Resep / Bahan Baku</p>
-                  <button className="flex min-h-10 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted" onClick={() => setVariants((current) => [...current, { id: `variant-${Date.now()}`, code: String.fromCharCode(82 + current.length), label: 'Varian baru', price: selected.price || '', onSale: true, verified: false, recipe: [] }])} type="button"><Plus className="size-3" />Tambah Varian</button>
+                  <button className="flex min-h-10 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium hover:bg-muted" onClick={() => setVariants((current) => {
+                    let number = current.length + 1
+                    while (current.some((variant) => variant.code === 'V' + number)) number += 1
+                    const code = 'V' + number
+                    return [...current, { id: code, code, label: 'Varian baru', price: '', onSale: true, verified: false, recipe: [], isNew: true }]
+                  })} type="button"><Plus className="size-3" />Tambah Varian</button>
                 </div>
                 {variants.length === 0 && <p className="mb-2 rounded-md border border-dashed border-border p-3 text-center text-xs text-muted-foreground">Belum ada resep.</p>}
               </Panel>
@@ -200,6 +238,7 @@ function MenusPage() {
                   key={variant.id || index}
                   errors={variantErrors[index]}
                   index={index}
+                  demo={demo}
                   materials={materials}
                   onIngredientChange={(ingredientIndex, key, value) => updateIngredient(index, ingredientIndex, key, value)}
                   onRemoveIngredient={(ingredientIndex) => updateVariant(index, 'recipe', variant.recipe.filter((_, row) => row !== ingredientIndex))}
@@ -207,6 +246,7 @@ function MenusPage() {
                   onChange={(key, value) => updateVariant(index, key, value)}
                   onSave={() => saveVariant(index)}
                   saving={saving === variant.id}
+                  busy={Boolean(saving)}
                   variant={variant}
                 />
               ))}
@@ -214,7 +254,7 @@ function MenusPage() {
           )}
         </div>
       </div>
-      {showCreate && <CreateMenuModal materials={materials} onClose={() => setShowCreate(false)} onCreated={(menu) => {
+      {showCreate && <CreateMenuModal demo={demo} materials={materials} onClose={() => setShowCreate(false)} onCreated={(menu) => {
         setMenus((current) => [menu, ...current])
         setSelectedId(menu.id)
         setVariants(toVariants(menu))
@@ -225,7 +265,7 @@ function MenusPage() {
   )
 }
 
-function VariantCard({ variant, index, materials, errors, onChange, onIngredientChange, onRemoveIngredient, onAddIngredient, onSave, saving }) {
+function VariantCard({ demo, variant, index, materials, errors, onChange, onIngredientChange, onRemoveIngredient, onAddIngredient, onSave, saving, busy }) {
   return (
     <section className="rounded-lg border border-border bg-card p-3 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
@@ -251,12 +291,10 @@ function VariantCard({ variant, index, materials, errors, onChange, onIngredient
           <div className="grid grid-cols-[minmax(0,1fr)_76px_84px_32px] gap-1.5 sm:grid-cols-[minmax(0,1fr)_84px_92px_36px]" key={`${variant.id}-${ingredientIndex}`}>
             <select aria-label={`Bahan baku varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => onIngredientChange(ingredientIndex, 'material', event.target.value)} value={ingredient.material}>
               <option value="">Pilih bahan baku</option>
-              {materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
+              {materials.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
             </select>
             <input aria-label={`Takaran varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} min="0" onChange={(event) => onIngredientChange(ingredientIndex, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={ingredient.qty} />
-            <select aria-label={`Satuan varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} onChange={(event) => onIngredientChange(ingredientIndex, 'unit', event.target.value)} value={ingredient.unit}>
-              <option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option>
-            </select>
+            <IngredientUnit demo={demo} ingredient={ingredient} materials={materials} onChange={(value) => onIngredientChange(ingredientIndex, 'unit', value)} />
             <button aria-label={`Hapus bahan varian ${index + 1} baris ${ingredientIndex + 1}`} className="flex min-h-10 items-center justify-center rounded-md text-muted-foreground hover:bg-habis-soft hover:text-habis" onClick={() => onRemoveIngredient(ingredientIndex)} type="button"><Trash2 className="size-3" /></button>
           </div>
         ))}
@@ -267,9 +305,21 @@ function VariantCard({ variant, index, materials, errors, onChange, onIngredient
       {errors && <p className="mt-1 text-xs text-habis">{errors}</p>}
       <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
         <span className="text-xs text-muted-foreground">{variant.verified ? 'Terverifikasi' : 'Draf resep'}</span>
-        <button className="min-h-10 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={saving} onClick={onSave} type="button">{saving ? 'Menyimpan...' : 'Simpan Resep'}</button>
+        <button className="min-h-10 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50" disabled={busy} onClick={onSave} type="button">{saving ? 'Menyimpan...' : 'Simpan Resep'}</button>
       </div>
     </section>
+  )
+}
+
+function IngredientUnit({ demo, ingredient, materials, onChange }) {
+  if (!demo) {
+    const unit = materials.find((material) => material.id === ingredient.material)?.unit
+    return <span className="flex items-center justify-center text-xs text-muted-foreground">{unit || '–'}</span>
+  }
+  return (
+    <select aria-label="Satuan bahan" className={fieldClass} onChange={(event) => onChange(event.target.value)} value={ingredient.unit}>
+      <option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option>
+    </select>
   )
 }
 
@@ -281,7 +331,7 @@ function Toggle({ checked, onChange, disabled = false, ariaLabel }) {
   )
 }
 
-function CreateMenuModal({ materials, onClose, onCreated }) {
+function CreateMenuModal({ demo, materials, onClose, onCreated }) {
   const [name, setName] = useState('')
   const [category, setCategory] = useState('Coffee')
   const [price, setPrice] = useState('')
@@ -303,8 +353,16 @@ function CreateMenuModal({ materials, onClose, onCreated }) {
       const normalizedRecipe = recipe.map((item) => ({ ...item, qty: Number(item.qty) }))
       const variant = { id: 'R', code: 'R', label: 'Regular', price: Number(price), onSale: true, verified: false, recipe: normalizedRecipe }
       const payload = { name: name.trim(), category, price: Number(price), price_regular: Number(price), active: true, recipe: normalizedRecipe, variants: [variant] }
-      const response = await apiRequest('/menus', { method: 'POST', body: payload })
-      onCreated(response?.menu || response?.data?.menu || { ...payload, id: `menu-${Date.now()}` })
+      const response = await apiRequest('/menus', {
+        method: 'POST',
+        body: demo ? payload : {
+          id: 'MENU-' + crypto.randomUUID().slice(0, 8).toUpperCase(),
+          name: name.trim(),
+          category,
+          variants: [{ code: 'R', ...variantPayload(variant), recipe_verified: false }],
+        },
+      })
+      onCreated(demo ? response.menu : response.data)
     } catch (error) {
       setErrors({ submit: error instanceof Error ? error.message : 'Menu gagal disimpan.' })
     } finally {
@@ -342,10 +400,10 @@ function CreateMenuModal({ materials, onClose, onCreated }) {
             <div className="space-y-1.5">
               {recipe.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_76px_84px_32px] gap-1.5" key={`new-bom-${index}`}>
                 <select aria-label={`Bahan baku baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => updateRecipe(index, 'material', event.target.value)} value={item.material}>
-                  <option value="">Pilih bahan baku</option>{materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
+                  <option value="">Pilih bahan baku</option>{materials.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                 </select>
                 <input aria-label={`Takaran baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} min="0" onChange={(event) => updateRecipe(index, 'qty', event.target.value)} placeholder="Takaran" step="any" type="number" value={item.qty} />
-                <select aria-label={`Satuan baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1 py-1 text-xs`} onChange={(event) => updateRecipe(index, 'unit', event.target.value)} value={item.unit}><option value="gram">gram</option><option value="ml">ml</option><option value="pcs">pcs</option></select>
+                <IngredientUnit demo={demo} ingredient={item} materials={materials} onChange={(value) => updateRecipe(index, 'unit', value)} />
                 <button aria-label={`Hapus baris bahan ${index + 1}`} className="flex min-h-10 items-center justify-center rounded-md hover:bg-habis-soft hover:text-habis" onClick={() => setRecipe((current) => current.filter((_, rowIndex) => rowIndex !== index))} type="button"><Trash2 className="size-3" /></button>
               </div>)}
             </div>
@@ -371,7 +429,7 @@ function toVariants(menu) {
       label: variant.label || (index === 0 ? 'Regular' : `Varian ${index + 1}`),
       price: variant.price ?? '',
       onSale: variant.onSale ?? variant.active ?? true,
-      verified: Boolean(variant.verified),
+      verified: variant.bom_status === 'verified' || Boolean(variant.verified),
       recipe: toIngredients(variant.recipe || variant.bom || []),
     }))
   }
@@ -399,7 +457,7 @@ function toVariants(menu) {
 
 function toIngredients(ingredients) {
   return ingredients.map((item) => ({
-    material: item.material || item.material_name || '',
+    material: item.material_id || item.material || item.material_name || '',
     qty: item.qty ?? item.quantity ?? '',
     unit: item.unit || 'gram',
   }))

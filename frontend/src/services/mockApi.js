@@ -144,6 +144,15 @@ export async function mockApiRequest(endpoint, options = {}) {
   const data = readData()
   const body = options.body || {}
 
+  if (path === '/sales' && method === 'GET') {
+    return {
+      data: data.sales.map((sale) => ({
+        ...sale, status: 'succeeded', created_at: sale.sold_at, total: sale.amount,
+      })),
+      next_cursor: null,
+    }
+  }
+
   if (path === '/sales' && method === 'POST') {
     const requestId = body.client_request_id || `sale-${Date.now()}`
     const existingSale = data.sales.find((sale) => sale.client_request_id === requestId)
@@ -219,11 +228,20 @@ export async function mockApiRequest(endpoint, options = {}) {
     }
   }
   if (path === '/cash/withdrawals' && method === 'POST') {
-    const amount = Number(body.amount)
-    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Nominal penarikan harus lebih dari Rp 0.')
+    const { amount, client_request_id } = body
+    if (!Number.isInteger(amount) || amount <= 0 || !client_request_id) {
+      throw new Error('Data penarikan kas tidak valid.')
+    }
+    const existing = data.withdrawals.find((entry) => entry.client_request_id === client_request_id)
+    if (existing) {
+      if (existing.amount === amount) return existing
+      const error = new Error('ID penarikan sudah dipakai untuk nominal berbeda.')
+      error.status = 409
+      throw error
+    }
     if (amount > data.cashBalance) {
       const error = new Error('Saldo laci kas tidak mencukupi untuk penarikan ini')
-      error.status = 409
+      error.status = 422
       error.code = 'CASH_BALANCE_INSUFFICIENT'
       error.available = data.cashBalance
       throw error
@@ -231,8 +249,8 @@ export async function mockApiRequest(endpoint, options = {}) {
     const withdrawal = {
       id: `cash-${Date.now()}`,
       amount,
-      note: body.note || '',
-      by: body.by || 'General Manager Demo',
+      client_request_id,
+      by: 'General Manager Demo',
       created_at: new Date().toISOString(),
     }
     data.cashBalance -= amount
