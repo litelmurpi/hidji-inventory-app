@@ -92,6 +92,23 @@ export function registerMenuRoutes(app, { db, requireGM, requireReader, json, se
     }
   });
 
+  app.post(path + '/:id/variants', requireGM, json, async (req, res) => {
+    if (validationError(schemas.variantCreate, req.body ?? {})) return invalid(res);
+    const data = variantFields(req.body, true);
+    if (!(await validRecipes([data]))) return invalid(res);
+    try {
+      const row = await db.menuVariant.create({
+        data: { ...data, menu: { connect: { id: req.params.id } } },
+        include: { recipe: { orderBy: { materialId: 'asc' } } },
+      });
+      return res.status(201).json({ status: 'success', data: variantData(row, true) });
+    } catch (err) {
+      if (err.code === 'P2002') return sendError(res, 409, 'CONFLICT', 'Kode varian sudah dipakai.');
+      if (err.code === 'P2025') return sendError(res, 404, 'NOT_FOUND', 'Menu tidak ditemukan.');
+      throw err;
+    }
+  });
+
   app.patch(path + '/:id/variants/:code', requireGM, json, async (req, res) => {
     if (validationError(variantUpdate, req.body ?? {})) return invalid(res);
     const data = variantFields(req.body, false);

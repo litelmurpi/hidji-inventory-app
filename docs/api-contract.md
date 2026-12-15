@@ -299,10 +299,10 @@ Seluruh endpoint selain `/api/v1/auth/login` dan `/api/v1/auth/register` wajib m
 | **Pengguna** | `GET /api/v1/users` | GM | Melihat username, role, dan status akun. |
 | **Pengguna** | `PATCH /api/v1/users/:id/approval` | GM | Menyetujui atau menolak pengajuan. |
 | **Master** | `GET /api/v1/materials` | Barista, GM | Daftar master bahan, sisa stok, minimum stok, satuan baku, dan status (`aman`/`menipis`/`habis`). |
-| **Master** | `POST /api/v1/materials`<br>`PATCH /api/v1/materials/:id` | GM | Tambah/ubah master bahan, batas minimum, isi per kemasan, dan supplier. |
+| **Master** | `POST /api/v1/materials`<br>`PATCH /api/v1/materials/:id`<br>`DELETE /api/v1/materials/:id` | GM | Tambah, ubah, atau hapus bahan yang belum digunakan. |
 | **Stok Masuk** | `POST /api/v1/stock/in` | GM | Tambah stok bahan yang diterima dan simpan mutasinya. |
 | **Menu & BOM** | `GET /api/v1/menus` | Barista, GM | Daftar menu & status kesiapan resep BOM (untuk layar `Catat Penjualan`). |
-| **Menu & BOM** | `POST /api/v1/menus`<br>`PATCH /api/v1/menus/:id`<br>`PATCH /api/v1/menus/:id/variants/:code` | GM | Tambah menu, ubah harga atau resep per varian, dan nonaktifkan menu atau varian. |
+| **Menu & BOM** | `POST /api/v1/menus`<br>`PATCH /api/v1/menus/:id`<br>`POST /api/v1/menus/:id/variants`<br>`PATCH /api/v1/menus/:id/variants/:code` | GM | Tambah menu atau varian, ubah harga atau resep per varian, dan nonaktifkan menu atau varian. |
 | **Penjualan** | `POST /api/v1/sales` dan operasi checkout | Barista, GM | Checkout Cash/QR dengan reservasi BOM, konfirmasi, pembatalan, dan riwayat. Lihat [kontrak checkout untuk FE](checkout-api.md). |
 | **Koreksi stok** | `POST /api/v1/stock/adjustments` | GM | Simpan hasil hitung fisik satu bahan bila ada selisih. |
 | **Mutasi** | `GET /api/v1/stock/mutations` | GM | Riwayat stok masuk, pemakaian penjualan, dan koreksi stok. |
@@ -342,7 +342,7 @@ hak akses, saldo kas, dan konsistensi stok tetap dilakukan di backend.
   "data": {
     "date": "2026-12-03",
     "timezone": "Asia/Jakarta",
-    "sales": { "cash": 30000, "qr": 20000, "total": 50000 },
+    "sales": { "cash": 30000, "qr": 20000, "total": 50000, "transaction_count": 2 },
     "cash": { "available": 10000, "withdrawn_today": 20000 },
     "stock": { "aman": 34, "menipis": 1, "habis": 1 },
     "critical_materials": [
@@ -409,6 +409,8 @@ Kode duplikat ditolak. Kuantitas harus positif dan jumlah `pcs` harus bulat.
 
 `PATCH /api/v1/menus/:id` menerima `name`, `category`, atau `active`.
 Gunakan `active: false` untuk mengeluarkan menu dari pilihan Barista.
+GM dapat menambah varian ke menu yang ada lewat `POST /api/v1/menus/:id/variants`. Isi body mengikuti item `variants` saat membuat menu, termasuk `code`, `label`, dan `price` yang wajib diisi.
+
 `PATCH /api/v1/menus/:id/variants/:code` menerima perubahan `label`, `price`,
 `active`, atau satu resep lengkap yang menggantikan resep saat ini.
 Saat mengirim resep lengkap, GM bisa menetapkan `recipe_verified: true`
@@ -461,7 +463,18 @@ Respons `201` untuk tambah dan `200` untuk ubah memakai objek bahan dalam
 `{ "status": "success", "data": { ... } }`. Kode duplikat menghasilkan
 `409 CONFLICT`. Stok terkini diperbarui melalui endpoint mutasi.
 
+`DELETE /api/v1/materials/:id` mengembalikan `204` jika bahan tanpa stok, resep, atau riwayat transaksi berhasil dihapus. Bahan yang masih terkait mengembalikan `409 MATERIAL_IN_USE`.
+
 #### Penerimaan stok GM
+
+`POST /api/v1/stock/in/batch` menerima `client_request_id` berisi UUID
+dan `items` berisi 1 sampai 100 bahan berbeda. Setiap item memuat
+`material_id`, `quantity`, dan `note` opsional hingga 100 karakter.
+Seluruh stok dan mutasi disimpan dalam satu transaksi. Jika satu item
+ditolak, seluruh batch batal. Respons pertama `201` berisi array mutasi
+di `data`. Kirim ulang UUID dan item yang sama untuk memperoleh hasil
+awal dengan `200`. UUID sama untuk data berbeda menghasilkan `409`.
+Hanya GM yang bisa mencatat penerimaan.
 
 `POST /api/v1/stock/in` menerima JSON berikut.
 
@@ -488,7 +501,10 @@ untuk GM dalam `{ "status": "success", "data": [...] }`.
 
 #### Pendaftaran dan persetujuan akun
 
-`POST /api/v1/auth/register` menerima JSON `{ "username": "...", "password": "..." }`.
+`POST /api/v1/auth/register` menerima JSON `{ "username": "...", "password": "...", "full_name": "..." }`.
+`full_name` opsional untuk kompatibilitas akun dan klien lama. Jika dikirim,
+nama harus berisi 1 sampai 100 karakter setelah spasi di tepi dibuang.
+Login menyertakan `user.full_name` untuk menampilkan nama akun di frontend.
 Username memakai 3 sampai 64 karakter ASCII berupa huruf, angka, titik, garis bawah, atau tanda hubung.
 Kata sandi minimal 12 karakter dan maksimal 72 byte. Backend menetapkan role `barista`
 dan status `pending`. Respons `201` memakai format `{ "status": "success", "data": { ... } }`.
@@ -496,7 +512,7 @@ Username duplikat menghasilkan `409 CONFLICT`. Login dengan kredensial benar unt
 menunggu atau ditolak menghasilkan `403 ACCOUNT_PENDING` atau `403 ACCOUNT_REJECTED`.
 
 `GET /api/v1/users` mengembalikan array akun di `data`. Setiap akun berisi
-`id`, `username`, `role`, `status`, dan `reviewedAt`.
+`id`, `username`, `full_name`, `role`, `status`, dan `reviewedAt`. Akun lama dapat memiliki `full_name: null`.
 `PATCH /api/v1/users/:id/approval` menerima `{ "status": "approved" }` atau
 `{ "status": "rejected" }`. Respons `200` berisi akun di `data`.
 Keputusan yang sama dapat dikirim ulang. Keputusan berbeda setelah akun ditinjau
