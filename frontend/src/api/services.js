@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { getStockStatus } from '../utils/stockStatus';
 import {
   MOCK_AUTH_SESSIONS,
   MOCK_INITIAL_ACCOUNTS,
@@ -276,25 +277,211 @@ export async function updateUserApproval(userId, status) {
   return data?.data || data;
 }
 
+const MOCK_MATERIALS_STORAGE_KEY = 'hidji-mock-materials-v1';
+
+function loadMockMaterials() {
+  try {
+    const raw = localStorage.getItem(MOCK_MATERIALS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // fallback ke data awal
+  }
+  const seeded = MOCK_MATERIALS.map((item) => ({
+    ...item,
+    has_movements: true,
+  }));
+  localStorage.setItem(MOCK_MATERIALS_STORAGE_KEY, JSON.stringify(seeded));
+  return seeded;
+}
+
+function saveMockMaterials(materials) {
+  localStorage.setItem(MOCK_MATERIALS_STORAGE_KEY, JSON.stringify(materials));
+}
+
 export async function getMaterials(params = {}) {
   if (USE_MOCK) {
     await delay(180);
     const search = String(params.search || '').trim().toLowerCase();
     const statusFilter = String(params.status || '').trim().toLowerCase();
+    const categoryFilter = String(params.category || '').trim().toLowerCase();
+    const catalog = loadMockMaterials();
 
-    return MOCK_MATERIALS.filter((item) => {
-      const matchesStatus = !statusFilter || statusFilter === 'all' || item.status === statusFilter;
+    return catalog.filter((item) => {
+      const status = item.status || getStockStatus(item.current_stock, item.minimum_stock);
+      const matchesStatus = !statusFilter || statusFilter === 'all' || status === statusFilter;
+      const matchesCategory =
+        !categoryFilter ||
+        categoryFilter === 'all' ||
+        String(item.category || '').toLowerCase() === categoryFilter;
       const matchesSearch =
         !search ||
         item.name.toLowerCase().includes(search) ||
         item.id.toLowerCase().includes(search) ||
-        item.category.toLowerCase().includes(search);
-      return matchesStatus && matchesSearch;
+        String(item.category || '').toLowerCase().includes(search) ||
+        String(item.supplier_name || '').toLowerCase().includes(search);
+      return matchesStatus && matchesCategory && matchesSearch;
     });
   }
 
   const { data } = await apiClient.get('/materials', { params });
   return Array.isArray(data) ? data : data?.items || data?.materials || [];
+}
+
+export async function createMaterial(payload = {}) {
+  const name = String(payload.name || '').trim();
+  const unit = String(payload.unit || '').trim();
+  const category = String(payload.category || 'Lainnya').trim() || 'Lainnya';
+  const minimumStock = Number(payload.minimum_stock ?? 0);
+  const currentStock = Number(payload.current_stock ?? 0);
+  const packSize = payload.pack_size !== '' && payload.pack_size != null ? Number(payload.pack_size) : null;
+  const supplierName = String(payload.supplier_name || '').trim();
+  const requestedCode = String(payload.id || payload.code || '').trim().toUpperCase();
+
+  if (!name) throw new Error('Nama bahan wajib diisi.');
+  if (!unit) throw new Error('Satuan baku wajib diisi.');
+  if (!Number.isFinite(minimumStock) || minimumStock < 0) {
+    throw new Error('Batas minimum stok harus berupa angka 0 atau lebih.');
+  }
+  if (!Number.isFinite(currentStock) || currentStock < 0) {
+    throw new Error('Stok awal harus berupa angka 0 atau lebih.');
+  }
+
+  if (USE_MOCK) {
+    await delay(180);
+    const catalog = loadMockMaterials();
+    const duplicateName = catalog.find(
+      (item) => item.name.trim().toLowerCase() === name.toLowerCase()
+    );
+    if (duplicateName) {
+      throw new Error(`Bahan "${name}" sudah terdaftar di katalog.`);
+    }
+
+    const generatedId =
+      requestedCode ||
+      `${category.slice(0, 3).toUpperCase().replace(/[^A-Z]/g, 'BHN')}${String(
+        catalog.length + 1
+      ).padStart(2, '0')}`;
+
+    if (catalog.some((item) => item.id.toLowerCase() === generatedId.toLowerCase())) {
+      throw new Error(`Kode bahan "${generatedId}" sudah digunakan.`);
+    }
+
+    const created = {
+      id: generatedId,
+      name,
+      category,
+      unit,
+      minimum_stock: minimumStock,
+      current_stock: currentStock,
+      pack_size: packSize,
+      supplier_name: supplierName || '-',
+      status: getStockStatus(currentStock, minimumStock),
+      updated_at: new Date().toISOString(),
+      has_movements: false,
+    };
+
+    saveMockMaterials([created, ...catalog]);
+    return created;
+  }
+
+  const { data } = await apiClient.post('/materials', {
+    ...payload,
+    name,
+    unit,
+    category,
+    minimum_stock: minimumStock,
+    current_stock: currentStock,
+    pack_size: packSize,
+    supplier_name: supplierName,
+  });
+  return data?.data || data?.material || data;
+}
+
+export async function updateMaterial(id, payload = {}) {
+  const name = String(payload.name || '').trim();
+  const unit = String(payload.unit || '').trim();
+  const category = String(payload.category || 'Lainnya').trim() || 'Lainnya';
+  const minimumStock = Number(payload.minimum_stock ?? 0);
+  const currentStock =
+    payload.current_stock !== undefined ? Number(payload.current_stock) : undefined;
+  const packSize = payload.pack_size !== '' && payload.pack_size != null ? Number(payload.pack_size) : null;
+  const supplierName = String(payload.supplier_name || '').trim();
+
+  if (!name) throw new Error('Nama bahan wajib diisi.');
+  if (!unit) throw new Error('Satuan baku wajib diisi.');
+  if (!Number.isFinite(minimumStock) || minimumStock < 0) {
+    throw new Error('Batas minimum stok harus berupa angka 0 atau lebih.');
+  }
+
+  if (USE_MOCK) {
+    await delay(180);
+    const catalog = loadMockMaterials();
+    const index = catalog.findIndex((item) => item.id === id);
+    if (index === -1) throw new Error('Bahan tidak ditemukan.');
+
+    const duplicateName = catalog.find(
+      (item) => item.id !== id && item.name.trim().toLowerCase() === name.toLowerCase()
+    );
+    if (duplicateName) {
+      throw new Error(`Nama bahan "${name}" sudah digunakan item lain.`);
+    }
+
+    const prev = catalog[index];
+    const nextStock =
+      currentStock !== undefined && Number.isFinite(currentStock)
+        ? currentStock
+        : prev.current_stock;
+
+    const updated = {
+      ...prev,
+      name,
+      category,
+      unit,
+      minimum_stock: minimumStock,
+      current_stock: nextStock,
+      pack_size: packSize,
+      supplier_name: supplierName || '-',
+      status: getStockStatus(nextStock, minimumStock),
+      updated_at: new Date().toISOString(),
+    };
+
+    const nextCatalog = catalog.map((item) => (item.id === id ? updated : item));
+    saveMockMaterials(nextCatalog);
+    return updated;
+  }
+
+  const { data } = await apiClient.patch(`/materials/${encodeURIComponent(id)}`, {
+    ...payload,
+    name,
+    unit,
+    category,
+    minimum_stock: minimumStock,
+    pack_size: packSize,
+    supplier_name: supplierName,
+  });
+  return data?.data || data?.material || data;
+}
+
+export async function deleteMaterial(id) {
+  if (USE_MOCK) {
+    await delay(180);
+    const catalog = loadMockMaterials();
+    const target = catalog.find((item) => item.id === id);
+    if (!target) throw new Error('Bahan tidak ditemukan.');
+    if (target.has_movements) {
+      throw new Error(
+        `Bahan "${target.name}" sudah memiliki riwayat mutasi stok sehingga tidak dapat dihapus.`
+      );
+    }
+    saveMockMaterials(catalog.filter((item) => item.id !== id));
+    return { deleted: true, id };
+  }
+
+  const { data } = await apiClient.delete(`/materials/${encodeURIComponent(id)}`);
+  return data;
 }
 
 export async function getMenus() {

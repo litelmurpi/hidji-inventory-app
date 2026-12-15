@@ -8,6 +8,7 @@ import PosPage from './pages/PosPage.jsx';
 import StockInPage from './pages/StockInPage.jsx';
 import UsersPage from './pages/UsersPage.jsx';
 import GMDashboardPage from './pages/gm/GMDashboardPage';
+import MasterBahanPage from './pages/gm/MasterBahanPage';
 import MutasiPage from './pages/gm/MutasiPage';
 import { getHomePathByRole, useAuthStore } from './store/authStore';
 
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/gm" element={<GMDashboardPage activeTab="ringkasan" />} />
             <Route path="/gm/restock" element={<GMDashboardPage activeTab="restock" />} />
             <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
+            <Route path="/gm/master-bahan" element={<MasterBahanPage />} />
             <Route path="/gm/mutasi" element={<MutasiPage />} />
             <Route path="/menus" element={<MenusPage />} />
             <Route path="/cash" element={<CashPage />} />

@@ -248,7 +248,7 @@ function VariantCard({ variant, index, materials, errors, onChange, onIngredient
       <p className="mb-1.5 text-xs text-muted-foreground">Resep / Bahan Baku</p>
       <div className="space-y-1.5">
         {variant.recipe.map((ingredient, ingredientIndex) => (
-          <div className="grid grid-cols-[minmax(0,1fr)_58px_44px_26px] gap-1 sm:grid-cols-[minmax(0,1fr)_68px_48px_28px]" key={`${variant.id}-${ingredientIndex}`}>
+          <div className="grid grid-cols-[minmax(0,1fr)_76px_84px_32px] gap-1.5 sm:grid-cols-[minmax(0,1fr)_84px_92px_36px]" key={`${variant.id}-${ingredientIndex}`}>
             <select aria-label={`Bahan baku varian ${index + 1} baris ${ingredientIndex + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => onIngredientChange(ingredientIndex, 'material', event.target.value)} value={ingredient.material}>
               <option value="">Pilih bahan baku</option>
               {materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
@@ -340,7 +340,7 @@ function CreateMenuModal({ materials, onClose, onCreated }) {
           <div>
             <div className="mb-1.5 flex items-center justify-between gap-2"><h3 className="text-sm font-semibold">Resep / Bahan Baku</h3><button className="text-xs font-semibold text-brand" onClick={() => setRecipe((current) => [...current, emptyIngredient()])} type="button">+ Tambah Bahan</button></div>
             <div className="space-y-1.5">
-              {recipe.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_58px_48px_28px] gap-1" key={`new-bom-${index}`}>
+              {recipe.map((item, index) => <div className="grid grid-cols-[minmax(0,1fr)_76px_84px_32px] gap-1.5" key={`new-bom-${index}`}>
                 <select aria-label={`Bahan baku baru ${index + 1}`} className={`${fieldClass} min-h-10 rounded-md px-1.5 py-1 text-xs`} onChange={(event) => updateRecipe(index, 'material', event.target.value)} value={item.material}>
                   <option value="">Pilih bahan baku</option>{materials.map((material) => <option key={typeof material === 'string' ? material : material.id || material.name} value={typeof material === 'string' ? material : material.name}>{typeof material === 'string' ? material : material.name}</option>)}
                 </select>

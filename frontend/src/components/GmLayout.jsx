@@ -8,6 +8,7 @@ import {
 import {
   ArrowDownToLine,
   Bot,
+  Boxes,
   History,
   LayoutDashboard,
   LogOut,
@@ -55,6 +56,13 @@ const links = [
     icon: ShoppingBag,
     group: 'Operasional',
     badgeKey: 'restock',
+  },
+  {
+    to: '/gm/master-bahan',
+    label: 'Master Bahan',
+    subtitle: 'Kelola katalog bahan baku, satuan baku, batas minimum, dan supplier',
+    icon: Boxes,
+    group: 'Data',
   },
   {
     to: '/menus',
