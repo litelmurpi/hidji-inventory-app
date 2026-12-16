@@ -1,22 +1,62 @@
 # Data Science — Hidji Inventory Analysis & Forecasting
 
-## Deskripsi
-Ruang kerja analisis data eksploratif (EDA), pembuatan dataset sintetis berlabel, pemodelan peramalan (*forecasting*) kebutuhan bahan baku harian kedai kopi Hidji, dan dashboard Streamlit untuk melihat prediksi serta rekomendasi restock.
+Folder ini berisi bahan analisis data dan dashboard untuk memperkirakan pemakaian
+bahan baku harian Hidji Coffee & Matcha serta membantu menentukan kebutuhan
+restock.
 
-## Tech Stack & Library
-* **Python 3.10+**
-* **Data Wrangling:** Pandas, NumPy
-* **Visualisasi:** Streamlit, Plotly, Matplotlib, Seaborn
-* **Modeling & Evaluasi:** Scikit-learn (Moving Average, Linear/Ridge Regression, Random Forest Regressor)
-* **Jupyter Notebook:** Eksplorasi data dan dokumentasi eksperimen
+## Tautan aplikasi
 
-## Pembagian Kerja & Output
-1. **Dataset Sintetis Berlabel:** Dataset simulasi konsumsi 5 bahan baku utama berbasis pola harian kedai (Senin–Jumat).
-2. **Komparasi Model:** Membandingkan minimal 2 model kandidat regresi + 1 baseline Moving Average dievaluasi dengan MAE & RMSE.
-3. **Model Export:** Model peramalan terbaik diekspor dalam format `.pkl` atau diintegrasikan sebagai fungsi helper time-series.
-4. **Dashboard Forecasting:** `app.py` menggunakan model `model_cafe_forecasting_v2.joblib` dan dataset `Hidji_Dataset_32Hari_Lengkap.xlsx` di direktori ini.
+**Dashboard Streamlit:** Menyusul.
 
-## Setup Virtual Environment
+Tautan akan ditambahkan setelah proses deploy selesai.
+
+## Isi folder
+
+| File/folder | Keterangan |
+| --- | --- |
+| `app.py` | Aplikasi dashboard Streamlit untuk prediksi pemakaian dan rekomendasi restock. |
+| `model_cafe_forecasting_v2.joblib` | Model dan metadata yang digunakan oleh dashboard. |
+| `Hidji_Dataset_32Hari_Lengkap.xlsx` | Data historis yang digunakan untuk membentuk fitur dan menampilkan tren. |
+| `requirements.txt` | Daftar dependensi Python untuk analisis, notebook, dan dashboard. |
+| `datasets/` | Tempat menyimpan dataset dan bahan analisis. |
+| `notebooks/` | Tempat menyimpan notebook eksplorasi dan eksperimen model. |
+
+## Tentang dashboard
+
+Dashboard memuat model dan dataset dari folder yang sama dengan `app.py`.
+Pilih bahan baku dan hari yang ingin diprediksi di panel kontrol. Dashboard
+kemudian menampilkan:
+
+- prediksi pemakaian untuk bahan baku terpilih;
+- rekomendasi jumlah restock berdasarkan stok saat ini dan buffer safety stock;
+- grafik tren historis dengan garis prediksi; dan
+- tabel ringkasan prediksi untuk bahan baku yang tersedia.
+
+Nilai stok awal diambil dari nilai terakhir `Stok_Akhir_Hari` untuk bahan
+terpilih jika kolom tersebut tersedia; jika tidak, dashboard menggunakan nilai
+awal 50. Buffer safety stock dapat diatur dari 0% sampai 50%.
+
+## Format data
+
+Dataset dibaca dari sheet `Pemakaian_Harian` jika tersedia. Jika tidak, dashboard
+menggunakan sheet pertama dalam workbook.
+
+Kolom yang diperlukan untuk prediksi:
+
+- `ID_Bahan` untuk mengidentifikasi bahan baku;
+- kolom target numerik untuk riwayat pemakaian. Secara default aplikasi mencari
+  kolom `Pemakaian`; kolom numerik lain dapat dipilih melalui panel kontrol.
+
+Kolom `Hari` digunakan untuk mengisi pilihan hari bila tersedia. Kolom tanggal,
+nama bahan, satuan, dan stok akhir membantu menampilkan informasi yang lebih
+lengkap, tetapi nama dan satuan dapat diganti dengan ID bahan dan `unit` jika
+kolom terkait tidak ada. Pastikan dataset dan model berasal dari versi yang
+sesuai karena model mengharapkan susunan fitur tertentu.
+
+## Menjalankan secara lokal
+
+Gunakan Python 3.10 atau lebih baru. Dari root repositori:
+
 ```bash
 cd data-science
 python3 -m venv .venv
@@ -25,7 +65,22 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Untuk melanjutkan eksplorasi notebook, setelah environment aktif jalankan:
+Di Windows PowerShell, aktifkan virtual environment dengan:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Setelah aplikasi berjalan, buka alamat lokal yang ditampilkan Streamlit di
+terminal (biasanya `http://localhost:8501`).
+
+## Eksplorasi notebook
+
+Setelah virtual environment aktif dan dependensi terpasang, jalankan:
+
 ```bash
 jupyter notebook
 ```
+
+Simpan notebook eksperimen di `notebooks/` dan dataset atau bahan analisis di
+`datasets/`.
