@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, PackagePlus, Plus, Trash2 } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { apiBaseUrl } from '../api/config.js'
 import StaffNavbar from '../components/StaffNavbar.jsx'
 import OfflineBanner from '../components/OfflineBanner.jsx'
 import { useAuth } from '../context/useAuth.js'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import { ApiError, ApiNetworkError, apiRequest } from '../services/api.js'
 
-const MATERIAL_CACHE_KEY = 'hidji-material-cache'
+const MATERIAL_CACHE_KEY = 'hidji-stock-in-materials:' + apiBaseUrl
 
 const FALLBACK_MATERIALS = [
   { id: 'ING-01', name: 'Biji Kopi House Blend', unit: 'gram', currentStock: 2150 },
@@ -82,12 +84,18 @@ function canUseLocalMaterialFallback(error) {
 
 function StockInPage() {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const online = useOnlineStatus()
   const [ingredients, setIngredients] = useState([])
   const [selectedIngredientId, setSelectedIngredientId] = useState('')
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
-  const [drafts, setDrafts] = useState([])
+  const storageKey = 'hidji-stock-receipt:' + user?.username
+  const [pending, setPending] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(storageKey)) } catch { return null }
+  })
+  const [drafts, setDrafts] = useState(() => pending?.drafts ?? [])
+  const saving = useRef(false)
   const [history, setHistory] = useState([])
   const [loadingIngredients, setLoadingIngredients] = useState(true)
   const [pageError, setPageError] = useState('')
@@ -110,17 +118,16 @@ function StockInPage() {
       const cachedMaterials = readMaterialCache()
 
       if (user?.isDemo === true || user?.auth_mode === 'demo') {
-        showFallback(cachedMaterials || FALLBACK_MATERIALS)
+        showFallback(FALLBACK_MATERIALS)
         setLoadingIngredients(false)
         return
       }
 
       if (cachedMaterials) showFallback(cachedMaterials)
 
-      if (!navigator.onLine) {
-        const localMaterials = cachedMaterials || FALLBACK_MATERIALS
-        showFallback(localMaterials)
-        if (!cachedMaterials) writeMaterialCache(FALLBACK_MATERIALS)
+      if (!online) {
+        showFallback(cachedMaterials || [])
+        setPageError(cachedMaterials ? '' : 'Belum ada bahan tersimpan. Sambungkan internet untuk memuat bahan.')
         setLoadingIngredients(false)
         return
       }
@@ -140,9 +147,8 @@ function StockInPage() {
         }
       } catch (error) {
         if (active && canUseLocalMaterialFallback(error)) {
-          const localMaterials = cachedMaterials || FALLBACK_MATERIALS
-          showFallback(localMaterials)
-          if (!cachedMaterials) writeMaterialCache(FALLBACK_MATERIALS)
+          showFallback(cachedMaterials || [])
+          setPageError(cachedMaterials ? 'Menampilkan bahan terakhir yang tersimpan.' : 'Bahan baku gagal dimuat.')
         } else if (active) {
           setPageError(error instanceof Error ? error.message : 'Bahan baku gagal dimuat.')
         }
@@ -155,12 +161,13 @@ function StockInPage() {
     return () => {
       active = false
     }
-  }, [user?.auth_mode, user?.isDemo])
+  }, [online, user?.auth_mode, user?.isDemo])
 
   const selectedIngredient = ingredients.find((item) => item.id === selectedIngredientId)
 
   function addToDrafts(event) {
     event.preventDefault()
+    if (pending || saving.current) return
     const parsedQuantity = Number(quantity)
 
     if (!selectedIngredient) {
@@ -170,6 +177,11 @@ function StockInPage() {
 
     if (!Number.isFinite(parsedQuantity) || parsedQuantity <= 0) {
       setNotice({ type: 'error', message: 'Jumlah masuk harus lebih dari 0.' })
+      return
+    }
+
+    if (drafts.length >= 100 || drafts.some((item) => item.materialId === selectedIngredient.id)) {
+      setNotice({ type: 'error', message: 'Maksimal 100 bahan dan setiap bahan hanya boleh ditambahkan sekali.' })
       return
     }
 
@@ -190,82 +202,63 @@ function StockInPage() {
   }
 
   function removeDraft(key) {
+    if (pending || saving.current) return
     setDrafts((current) => current.filter((item) => item.key !== key))
   }
 
-  function recordStockLocally(simulated) {
-    const quantitiesByMaterial = new Map()
-    drafts.forEach((item) => {
-      quantitiesByMaterial.set(
-        item.materialId,
-        (quantitiesByMaterial.get(item.materialId) || 0) + item.quantity,
-      )
-    })
-
-    setIngredients((current) => {
-      const updatedMaterials = current.map((ingredient) => ({
-        ...ingredient,
-        currentStock: ingredient.currentStock + (quantitiesByMaterial.get(ingredient.id) || 0),
-      }))
-      writeMaterialCache(updatedMaterials)
-      return updatedMaterials
-    })
-    setHistory((current) => [
-      { key: globalThis.crypto?.randomUUID?.() || String(Date.now()), createdAt: new Date().toISOString(), items: drafts },
-      ...current,
-    ].slice(0, 5))
-    setDrafts([])
-    setNotice({
-      type: 'success',
-      message: simulated
-        ? 'Stok masuk dicatat sementara.'
-        : 'Stok masuk berhasil dicatat.',
-    })
+  function savePending(next) {
+    if (next) sessionStorage.setItem(storageKey, JSON.stringify(next))
+    else sessionStorage.removeItem(storageKey)
+    setPending(next)
   }
 
   async function saveStockIn() {
-    if (!drafts.length || submitting || !online) return
-    if (!globalThis.crypto?.randomUUID) {
-      setNotice({ type: 'error', message: 'Browser ini tidak mendukung ID transaksi yang aman.' })
-      return
-    }
-
+    if (!drafts.length || saving.current || !online) return
+    saving.current = true
     setSubmitting(true)
     setNotice(null)
-    const payload = {
-      client_request_id: globalThis.crypto.randomUUID(),
-      recorded_at: new Date().toISOString(),
-      items: drafts.map(({ materialId, quantity: itemQuantity, unit, note: itemNote }) => ({
-        material_id: materialId,
-        quantity: itemQuantity,
-        unit,
-        note: itemNote || undefined,
-      })),
-    }
-
     try {
-      if (user?.auth_mode === 'demo') {
-        recordStockLocally(true)
-        return
+      const receipt = pending ?? {
+        drafts,
+        payload: {
+          client_request_id: crypto.randomUUID(),
+          items: drafts.map(({ materialId, quantity, note }) => ({
+            material_id: materialId, quantity, ...(note && { note }),
+          })),
+        },
       }
-
-      try {
-        await apiRequest('/stock/in', { method: 'POST', body: payload })
-        recordStockLocally(false)
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 404) {
-          recordStockLocally(true)
-          return
-        }
-
-        throw error
+      savePending(receipt)
+      const response = await apiRequest('/stock/in/batch', {
+        liveOnly: true, method: 'POST', body: receipt.payload, timeout: 30000,
+      })
+      if (!Array.isArray(response?.data) || response.data.length !== receipt.drafts.length) {
+        throw new Error('Status penerimaan belum bisa dipastikan. Coba simpan ulang.')
+      }
+      const stock = new Map(response.data.map(({ material_id, stock_after }) => [material_id, stock_after]))
+      setIngredients((current) => current.map((ingredient) => ({
+        ...ingredient, currentStock: stock.get(ingredient.id) ?? ingredient.currentStock,
+      })))
+      setHistory((current) => [
+        { key: receipt.payload.client_request_id, createdAt: response.data[0].created_at, items: receipt.drafts },
+        ...current,
+      ].slice(0, 5))
+      setDrafts([])
+      savePending(null)
+      setNotice({ type: 'success', message: 'Penerimaan stok berhasil disimpan.' })
+      for (const key of ['materials', 'stock-movements', 'dashboard-summary', 'restock-recommendations']) {
+        void queryClient.invalidateQueries({ queryKey: [key] })
       }
     } catch (error) {
+      if (error instanceof ApiError && [400, 404, 422].includes(error.status)) savePending(null)
+      const materialId = error.data?.error?.details?.[0]?.material_id
+      const material = drafts.find((item) => item.materialId === materialId)
       setNotice({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Stok masuk gagal disimpan.',
+        message: (material ? material.name + ': ' : '') +
+          (error instanceof ApiNetworkError ? 'Status penerimaan belum diketahui. Coba simpan ulang.' : error.message),
       })
     } finally {
+      saving.current = false
       setSubmitting(false)
     }
   }
@@ -331,11 +324,11 @@ function StockInPage() {
                   <input
                     className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm tabular-nums text-foreground focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     id="quantity"
-                    min="0.01"
+                    min={selectedIngredient?.unit === 'pcs' ? 1 : 0.0001}
                     onChange={(event) => setQuantity(event.target.value)}
                     placeholder="Masukkan jumlah"
                     required
-                    step="any"
+                    step={selectedIngredient?.unit === 'pcs' ? 1 : 0.0001}
                     type="number"
                     value={quantity}
                   />
@@ -367,7 +360,7 @@ function StockInPage() {
 
               <button
                 className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-[10px] border border-brand/30 bg-brand-soft px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
-                disabled={loadingIngredients || !selectedIngredient}
+                disabled={Boolean(pending) || submitting || loadingIngredients || !selectedIngredient}
                 type="submit"
               >
                 <Plus aria-hidden="true" className="size-4" />
@@ -401,6 +394,7 @@ function StockInPage() {
                       <button
                         aria-label={`Hapus ${item.name} dari daftar`}
                         className="flex size-12 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-habis-soft hover:text-habis focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        disabled={Boolean(pending) || submitting}
                         onClick={() => removeDraft(item.key)}
                         type="button"
                       >
@@ -425,11 +419,11 @@ function StockInPage() {
 
               <button
                 className="mt-5 min-h-12 w-full rounded-[10px] bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-45"
-                disabled={!drafts.length || submitting || !online}
+                disabled={!drafts.length || submitting || !online || user?.auth_mode === 'demo' || user?.isDemo === true}
                 onClick={saveStockIn}
                 type="button"
               >
-                {submitting ? 'Menyimpan...' : 'Simpan Stok Masuk'}
+                {submitting ? 'Menyimpan...' : pending ? 'Coba simpan ulang' : 'Simpan Stok Masuk'}
               </button>
             </section>
 

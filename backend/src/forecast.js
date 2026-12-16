@@ -30,19 +30,28 @@ export function createForecastReader({ db, aiService }) {
       GROUP BY m.material_id, date
       ORDER BY date
     `;
-    const dates = new Set();
     const usage = new Map();
     for (const { material_id, date, used_qty } of rows) {
-      dates.add(date);
       if (!usage.has(material_id)) usage.set(material_id, new Map());
       usage.get(material_id).set(date, Number(used_qty));
+    }
+    if (!rows.length) return null;
+    // Pad the gaps after tracked sales begin, excluding the unfinished day unless it has sales.
+    const dates = [];
+    const lastCompleteDay = jakartaDate.format(new Date(now.getTime() - dayMs));
+    const lastObservedDay = rows.at(-1).date;
+    const lastDay = lastObservedDay > lastCompleteDay ? lastObservedDay : lastCompleteDay;
+    for (let day = new Date(rows[0].date + 'T00:00:00Z'); ; day = new Date(day.getTime() + dayMs)) {
+      const date = day.toISOString().slice(0, 10);
+      if (date >= targetDate || date > lastDay) break;
+      dates.push(date);
     }
     const materials = stock.filter(({ id }) => usage.has(id)).map(({ id, unit }) => {
       const daily = usage.get(id);
       return {
         material_id: id,
         unit,
-        history: Array.from(dates, (date) => ({ date, used_qty: daily.get(date) ?? 0 })),
+        history: dates.map((date) => ({ date, used_qty: daily.get(date) ?? 0 })),
       };
     });
     if (!materials.length) return null;

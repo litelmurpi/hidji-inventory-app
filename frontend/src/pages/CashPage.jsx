@@ -1,3 +1,5 @@
+import { useOutletContext } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { Banknote, ChevronDown, WalletCards } from 'lucide-react'
 import { apiRequest } from '../services/api.js'
@@ -6,10 +8,13 @@ import { Notice, Panel } from '../components/gm/GmPrimitives.jsx'
 import { currency, dateLabel } from '../components/gm/gmUtils.js'
 
 function CashPage() {
+  const refreshVersion = useOutletContext()
+  const queryClient = useQueryClient()
   const [rows, setRows] = useState([])
   const [cursor, setCursor] = useState(null)
-  const [balance, setBalance] = useState(0)
-  const [cashIn, setCashIn] = useState(0)
+  const [balance, setBalance] = useState(null)
+  const [cashIn, setCashIn] = useState(null)
+  const [withdrawnToday, setWithdrawnToday] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState('')
@@ -18,14 +23,19 @@ function CashPage() {
     if (append) setLoadingMore(true)
     else setLoading(true)
     try {
-      const response = await apiRequest(`/cash/withdrawals${nextCursor ? `?cursor=${encodeURIComponent(nextCursor)}` : ''}`)
-      const payload = response?.data && !Array.isArray(response.data) ? response.data : response
-      const records = Array.isArray(payload) ? payload : payload?.withdrawals || payload?.items || []
+      const [response, summary] = await Promise.all([
+        apiRequest('/cash/withdrawals' + (nextCursor ? '?cursor=' + encodeURIComponent(nextCursor) : '')),
+        append ? null : apiRequest('/dashboard/summary'),
+      ])
+      const records = response?.data ?? response?.withdrawals
       if (!Array.isArray(records)) throw new Error('Data riwayat penarikan tidak valid.')
       setRows((current) => append ? [...current, ...records] : records)
-      setCursor(payload?.next_cursor ?? payload?.nextCursor ?? payload?.pagination?.next_cursor ?? null)
-      if (payload?.cash_balance !== undefined) setBalance(Number(payload.cash_balance))
-      if (payload?.cash_in_today !== undefined) setCashIn(Number(payload.cash_in_today))
+      setCursor(response.next_cursor ?? null)
+      if (summary) {
+        setBalance(summary.data?.cash?.available ?? summary.summary?.cash_balance ?? null)
+        setCashIn(summary.data?.sales?.cash ?? summary.summary?.cash_in_today ?? null)
+        setWithdrawnToday(summary.data?.cash?.withdrawn_today ?? summary.summary?.cash_withdrawn_today ?? null)
+      }
       setError('')
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Riwayat penarikan gagal dimuat.')
@@ -37,26 +47,15 @@ function CashPage() {
 
   useEffect(() => {
     Promise.resolve().then(() => loadWithdrawals())
-  }, [loadWithdrawals])
-
-  const withdrawnToday = rows.reduce((total, item) => {
-    const date = new Date(item.created_at || item.createdAt)
-    const sameDay = !Number.isNaN(date.getTime()) && date.toDateString() === new Date().toDateString()
-    return total + (sameDay ? Number(item.amount || 0) : 0)
-  }, 0)
-
-  function handleSuccess(response) {
-    if (response?.cash_balance !== undefined) setBalance(Number(response.cash_balance))
-    loadWithdrawals()
-  }
+  }, [loadWithdrawals, refreshVersion])
 
   return (
     <div>
       {error && <Notice notice={{ type: 'error', message: error }} />}
       <div className="mb-2.5 grid gap-2 sm:grid-cols-3">
-        <SummaryCard icon={WalletCards} label="Saldo Kas" value={currency(balance)} />
-        <SummaryCard icon={Banknote} label="Penarikan Hari Ini" value={currency(withdrawnToday)} />
-        <SummaryCard icon={Banknote} label="Penjualan Tunai Hari Ini" value={currency(cashIn)} />
+        <SummaryCard icon={WalletCards} label="Saldo Kas" value={balance == null ? "—" : currency(balance)} />
+        <SummaryCard icon={Banknote} label="Penarikan Hari Ini" value={withdrawnToday == null ? '—' : currency(withdrawnToday)} />
+        <SummaryCard icon={Banknote} label="Penjualan Tunai Hari Ini" value={cashIn == null ? '—' : currency(cashIn)} />
       </div>
 
       <div className="grid min-w-0 items-start gap-2.5 md:grid-cols-2">
@@ -65,7 +64,10 @@ function CashPage() {
             amountLabel="Nominal Penarikan"
             balance={balance}
             buttonLabel="Catat Penarikan"
-            onSuccess={handleSuccess}
+            onSuccess={() => {
+              void loadWithdrawals()
+              void queryClient.invalidateQueries({ queryKey: ['pos-dashboard-summary'] })
+            }}
             showPresets
           />
         </Panel>

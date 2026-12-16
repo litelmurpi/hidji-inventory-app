@@ -19,6 +19,7 @@ import {
   ReceiptText,
   RefreshCw,
   ShoppingBag,
+  ClipboardCheck,
   Users,
   WalletCards,
   Wifi,
@@ -72,6 +73,13 @@ const links = [
     group: 'Data',
   },
   {
+    to: '/gm/koreksi-stok',
+    label: 'Koreksi Stok',
+    subtitle: 'Sesuaikan stok berdasarkan hasil hitung fisik',
+    icon: ClipboardCheck,
+    group: 'Data',
+  },
+  {
     to: '/gm/mutasi',
     label: 'Riwayat Mutasi',
     subtitle: 'Catatan stok masuk, pemakaian pesanan, dan koreksi',
@@ -112,6 +120,7 @@ function GmLayout() {
   const queryClient = useQueryClient();
   const isFetching = useIsFetching();
 
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -179,6 +188,7 @@ function GmLayout() {
   }).format(new Date());
 
   function handleRefreshAll() {
+    setRefreshVersion((value) => value + 1);
     queryClient.invalidateQueries();
   }
 
@@ -380,9 +390,10 @@ function GmLayout() {
                 </span>
               )}
               <button
+                aria-label="Asisten Stok"
                 aria-controls="global-assistant-drawer"
                 aria-expanded={isAssistantOpen}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[10px] border border-brand/40 bg-brand-soft px-3 text-xs font-semibold text-foreground transition-colors hover:border-brand"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] border border-brand/40 bg-brand-soft px-2.5 sm:px-3 text-xs font-semibold text-foreground transition-colors hover:border-brand"
                 onClick={() => setIsAssistantOpen(true)}
                 type="button"
               >
@@ -391,7 +402,7 @@ function GmLayout() {
               </button>
               <button
                 aria-label="Muat ulang data"
-                className="hidden min-h-10 items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-muted lg:inline-flex"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] border border-border bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted lg:px-3"
                 disabled={isFetching > 0}
                 onClick={handleRefreshAll}
                 type="button"
@@ -400,17 +411,18 @@ function GmLayout() {
                   aria-hidden="true"
                   className={`size-3.5 ${isFetching > 0 ? 'animate-spin' : ''}`}
                 />
-                <span>Muat Ulang</span>
+                <span className="hidden lg:inline">Muat Ulang</span>
               </button>
               <span className="hidden sm:inline-flex">
                 <ThemeToggle />
               </span>
               <Link
-                className="hidden min-h-10 items-center gap-1.5 rounded-[10px] bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:inline-flex"
+                aria-label="Stok masuk"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-[10px] bg-primary px-2.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 md:px-3"
                 to="/stock-in"
               >
                 <ArrowDownToLine aria-hidden="true" className="size-3.5" />
-                Stok masuk
+                <span className="hidden md:inline">Stok masuk</span>
               </Link>
               <button
                 aria-label="Keluar"
@@ -425,7 +437,7 @@ function GmLayout() {
         </header>
 
         <main className="w-full flex-1 px-4 pb-24 pt-4 sm:px-6 sm:pt-5 md:pb-8">
-          <Outlet />
+          <Outlet context={refreshVersion} />
         </main>
       </div>
 

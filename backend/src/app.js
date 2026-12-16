@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { schemas, validateBody } from './request-validation.js';
 import bcrypt from 'bcrypt';
 import cors from 'cors';
@@ -48,6 +49,7 @@ function mutationData(mutation) {
       stock_before: Number(mutation.stockBefore),
       reason: mutation.reason,
     }),
+    ...(mutation.type === 'stock_in' && mutation.reason && { reason: mutation.reason }),
     created_at: mutation.createdAt,
     actor_id: mutation.actorId,
     client_request_id: mutation.clientRequestId,
@@ -75,7 +77,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
     const { username, password } = req.body;
     const user = await users.findUnique({
       where: { username: username.trim() },
-      select: { id: true, role: true, status: true, passwordHash: true },
+      select: { id: true, username: true, fullName: true, role: true, status: true, passwordHash: true },
     });
     const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
     if (!user || !matches) {
@@ -93,7 +95,11 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
       issuer: 'hidji-backend',
       expiresIn: '1h',
     });
-    return res.set('Cache-Control', 'no-store').json({ token, role: user.role });
+    return res.set('Cache-Control', 'no-store').json({
+      token,
+      role: user.role,
+      user: { id: user.id, username: user.username, full_name: user.fullName, role: user.role },
+    });
   });
 
   const requireRole = (...roles) => async (req, res, next) => {
@@ -178,6 +184,22 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
   app.patch('/api/v1/materials/:id', requireGM, json,
     validateBody(schemas.materialUpdate, sendError, 'Data bahan tidak valid.'), saveMaterial(false));
 
+  app.delete('/api/v1/materials/:id', requireGM, async (req, res) => {
+    const id = req.params.id;
+    try {
+      const { count } = await materials.deleteMany({
+        where: { id, currentStock: 0, mutations: { none: {} }, recipeItems: { none: {} }, saleIngredients: { none: {} } },
+      });
+      if (count) return res.status(204).end();
+      if (!(await materials.findUnique({ where: { id }, select: { id: true } }))) {
+        return sendError(res, 404, 'NOT_FOUND', 'Bahan tidak ditemukan.');
+      }
+    } catch (err) {
+      if (err.code !== 'P2003') throw err;
+    }
+    return sendError(res, 409, 'MATERIAL_IN_USE', 'Bahan masih punya stok, resep, atau riwayat transaksi.');
+  });
+
   app.post('/api/v1/stock/in', requireGM, json,
     validateBody(schemas.stockIn, sendError, 'Data stok masuk tidak valid.', 'Lengkapi data stok masuk.'),
     async (req, res) => {
@@ -220,6 +242,68 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
       return replay(previous);
     }
   });
+
+  app.post('/api/v1/stock/in/batch', requireGM, json,
+    validateBody(schemas.stockBatch, sendError, 'Isi 1 sampai 100 bahan berbeda dengan jumlah masuk yang valid.'),
+    async (req, res) => {
+      const key = { actorId: res.locals.actorId, requestId: req.body.client_request_id.toLowerCase() };
+      const where = { actorId_requestId: key };
+      const items = req.body.items.map(({ material_id, quantity, note }) => ({
+        material_id, quantity, note: note?.trim() ?? null,
+      })).sort((a, b) => a.material_id.localeCompare(b.material_id));
+      const sameItems = (saved) => saved.length === items.length && items.every((item, index) =>
+        item.material_id === saved[index].material_id &&
+        item.quantity === saved[index].quantity && item.note === saved[index].note);
+      const replay = (receipt) => sameItems(receipt.items)
+        ? res.json({ status: 'success', data: receipt.result })
+        : sendError(res, 409, 'CONFLICT', 'ID penerimaan sudah dipakai untuk data berbeda.');
+
+      const previous = await db.stockReceipt.findUnique({ where });
+      if (previous) return replay(previous);
+      try {
+        const result = await db.$transaction(async (tx) => {
+          await tx.stockReceipt.create({ data: { ...key, items, result: [] } });
+          const materials = await tx.material.findMany({
+            where: { id: { in: items.map(({ material_id }) => material_id) } },
+            select: { id: true, unit: true },
+          });
+          const units = new Map(materials.map(({ id, unit }) => [id, unit]));
+          const invalid = items.find(({ material_id, quantity }) =>
+            !units.has(material_id) || (units.get(material_id) === 'pcs' && !Number.isInteger(quantity)));
+          if (invalid) {
+            const message = units.has(invalid.material_id)
+              ? 'Jumlah pcs harus berupa bilangan bulat.' : 'Bahan tidak ditemukan.';
+            throw Object.assign(new Error(message), { invalidMaterial: invalid.material_id });
+          }
+
+          const rows = [];
+          for (const { material_id, quantity, note } of items) {
+            const material = await tx.material.update({
+              where: { id: material_id }, data: { currentStock: { increment: quantity } },
+            });
+            const mutation = await tx.stockMutation.create({ data: {
+              actorId: key.actorId, clientRequestId: randomUUID(), materialId: material_id,
+              type: 'stock_in', quantity, stockAfter: material.currentStock, reason: note,
+            } });
+            rows.push({ ...mutationData(mutation), created_at: mutation.createdAt.toISOString() });
+          }
+          await tx.stockReceipt.update({ where, data: { result: rows } });
+          return rows;
+        }, { timeout: 20000 });
+        return res.status(201).json({ status: 'success', data: result });
+      } catch (error) {
+        if (error.invalidMaterial) {
+          return res.status(422).json({ status: 'error', error: {
+            code: 'VALIDATION_ERROR', message: error.message, details: [{ material_id: error.invalidMaterial }],
+          } });
+        }
+        if (error.code === 'P2002') {
+          const receipt = await db.stockReceipt.findUnique({ where });
+          if (receipt) return replay(receipt);
+        }
+        throw error;
+      }
+    });
 
   app.post('/api/v1/stock/adjustments', requireGM, json,
     validateBody(schemas.adjustment, sendError, 'Data koreksi stok tidak valid.', 'Lengkapi data koreksi stok.'),

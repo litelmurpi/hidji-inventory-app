@@ -30,12 +30,17 @@ export const variantUpdate = Joi.object({
   recipe: Joi.when('recipe_verified', { is: Joi.valid(true).required(), then: recipe.min(1), otherwise: recipe }),
 }).with('recipe_verified', 'recipe').min(1);
 
+const variantCreate = variantUpdate.keys({ code })
+  .fork(['code', 'label', 'price'], field => field.required());
+
 export const schemas = {
+  variantCreate,
   login: Joi.object({
     username: Joi.string().custom((v, h) => v.trim() && v.trim().length <= 64 ? v : h.error('any.invalid')).required(),
     password: password.required(),
   }).unknown(),
   register: Joi.object({
+    full_name: text,
     username: Joi.string().custom((v, h) => /^[a-z0-9._-]{3,64}$/i.test(v.trim()) ? v : h.error('any.invalid')).required(),
     password: password.min(12).required(),
   }),
@@ -44,10 +49,16 @@ export const schemas = {
     .fork(['id', 'name', 'category', 'unit', 'minimum_stock'], field => field.required()),
   materialUpdate: editableMaterial.min(1),
   stockIn: Joi.object({ ...stockFields, quantity: quantity.greater(0).required() }).unknown(),
+  stockBatch: Joi.object({
+    client_request_id: uuid.required(),
+    items: Joi.array().items(Joi.object({
+      material_id: code.required(), quantity: quantity.greater(0).required(), note: text,
+    })).min(1).max(100).unique('material_id').required(),
+  }),
   adjustment: Joi.object({ ...stockFields, expected_stock: quantity.required(), counted_stock: quantity.required(), reason: text.required() }),
   menuCreate: Joi.object({
     id: code.required(), name: text.required(), category: text.required(),
-    variants: Joi.array().items(variantUpdate.keys({ code }).fork(['code', 'label', 'price'], field => field.required()))
+    variants: Joi.array().items(variantCreate)
       .min(1).max(24).unique('code').required(),
   }).unknown(),
   menuUpdate: Joi.object({ name: text, category: text, active: Joi.boolean() }).min(1),

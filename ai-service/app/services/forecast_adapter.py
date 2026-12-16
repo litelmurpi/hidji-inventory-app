@@ -22,7 +22,7 @@ def _scale_factor_to_base(meta: dict, requested_unit: str) -> float:
         return 1.0
     if req == sheet and sheet != base:
         return float(meta["Isi_per_Kemasan"])
-    return 1.0
+    raise ValueError(f"Satuan {requested_unit!r} tidak sesuai master bahan.")
 
 
 def run_daily_forecast(payload: ForecastDailyRequest) -> ForecastDailyResponse:

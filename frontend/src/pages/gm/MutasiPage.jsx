@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { History, Search } from 'lucide-react';
+import { useAuth } from '../../context/useAuth.js';
 import { apiRequest } from '../../services/api.js';
 import { formatDate, formatQty, formatTime } from '../../utils/dateFormat';
 
@@ -19,71 +20,39 @@ const TYPE_BADGE_MAP = {
   adjustment: { label: 'Koreksi', cls: 'bg-menipis-soft text-menipis' },
 };
 
-const FALLBACK_MOVEMENTS = [
-  {
-    id: 'MOV-001',
-    created_at: '2026-12-10T09:31:00+07:00',
-    material_name: 'Susu UHT',
-    material_code: 'KOP03',
-    type: 'usage',
-    delta: -150,
-    unit: 'ml',
-    stock_after: 1500,
-    actor_username: 'barista-dimas',
-    note: 'Pesanan A-0141 · Kopi Susu Aren R',
-  },
-  {
-    id: 'MOV-002',
-    created_at: '2026-12-10T09:31:00+07:00',
-    material_name: 'Biji kopi arabika',
-    material_code: 'KOP01',
-    type: 'usage',
-    delta: -18,
-    unit: 'gram',
-    stock_after: 2400,
-    actor_username: 'barista-dimas',
-    note: 'Pesanan A-0141 · Kopi Susu Aren R',
-  },
-  {
-    id: 'MOV-003',
-    created_at: '2026-12-10T08:15:00+07:00',
-    material_name: 'Matcha latte blend',
-    material_code: 'MAT01',
-    type: 'stock_in',
-    delta: 500,
-    unit: 'gram',
-    stock_after: 680,
-    actor_username: 'yassat',
-    note: 'Penerimaan barang pagi',
-  },
-  {
-    id: 'MOV-004',
-    created_at: '2026-12-09T21:10:00+07:00',
-    material_name: 'Cup Reguler',
-    material_code: 'BAR14',
-    type: 'adjustment',
-    delta: -12,
-    unit: 'pcs',
-    stock_after: 0,
-    actor_username: 'barista-dimas',
-    note: 'Closing shift malam · cup penyok',
-  },
-];
+const EMPTY_MOVEMENTS = [];
 
 export default function MutasiPage() {
   const [typeFilter, setTypeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const { data: movements = FALLBACK_MOVEMENTS, isLoading: loading } = useQuery({
-    queryKey: ['stock-movements'],
-    queryFn: async () => {
-      try {
-        const res = await apiRequest('/stock-movements');
-        const items = res?.data?.movements || res?.movements || res?.data || res;
-        return Array.isArray(items) && items.length > 0 ? items : FALLBACK_MOVEMENTS;
-      } catch {
-        return FALLBACK_MOVEMENTS;
+  const { user } = useAuth();
+  const demo = user?.isDemo === true || user?.auth_mode === 'demo';
+  const { data: movements = EMPTY_MOVEMENTS, isLoading: loading, isError, refetch } = useQuery({
+    queryKey: ['stock-movements', demo, user?.username],
+    queryFn: async ({ signal }) => {
+      if (demo) {
+        const response = await apiRequest('/stock-movements', { signal });
+        return response?.data?.movements ?? response?.movements ?? EMPTY_MOVEMENTS;
       }
+      const options = { liveOnly: true, signal };
+      const [{ data: rows }, { data: materials }, { data: accounts }] = await Promise.all([
+        apiRequest('/stock/mutations', options),
+        apiRequest('/materials', options),
+        apiRequest('/users', options),
+      ]);
+      const byMaterial = new Map(materials.map((item) => [item.id, item]));
+      const byActor = new Map(accounts.map(({ id, username }) => [id, username]));
+      return rows.map((row) => ({
+        ...row,
+        material_code: row.material_id,
+        material_name: byMaterial.get(row.material_id)?.name ?? row.material_id,
+        unit: byMaterial.get(row.material_id)?.unit,
+        type: row.type === 'sale' ? 'usage' : row.type,
+        delta: row.quantity,
+        actor_username: byActor.get(row.actor_id),
+        note: row.reason,
+      }));
     },
   });
 
@@ -155,7 +124,7 @@ export default function MutasiPage() {
         <div>
           <h2 className="text-base font-semibold text-foreground">Riwayat Mutasi Stok</h2>
           <p className="text-xs text-muted-foreground">
-            Catatan perubahan stok dari penerimaan barang, pemakaian POS, dan closing shift
+            {demo ? 'Data contoh' : 'Stok masuk, pemakaian POS, dan koreksi'}
           </p>
         </div>
 
@@ -164,6 +133,11 @@ export default function MutasiPage() {
             {[1, 2, 3].map((i) => (
               <div key={i} className="h-14 rounded-[10px] bg-muted animate-pulse" />
             ))}
+          </div>
+        ) : isError ? (
+          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-border p-3 text-sm" role="alert">
+            Riwayat mutasi gagal dimuat.
+            <button type="button" onClick={() => refetch()} className="min-h-10 px-2 font-semibold text-brand">Coba lagi</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="rounded-[10px] border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
@@ -219,7 +193,7 @@ export default function MutasiPage() {
                     </div>
                     {row.note && (
                       <p className="text-xs text-muted-foreground">
-                        {row.note} · @{row.actor_username || '-'}
+                        {row.note}{row.actor_username ? ' · @' + row.actor_username : ''}
                       </p>
                     )}
                   </div>

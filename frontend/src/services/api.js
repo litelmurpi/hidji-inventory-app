@@ -6,19 +6,19 @@ import {
 } from './offlineQueue.js'
 import { mockApiRequest } from './mockApi.js'
 
-const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+import { isDemoSession, useAuthStore } from '../store/authStore.js'
+import { apiBaseUrl } from '../api/config.js'
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL
-    || import.meta.env.VITE_API_URL
-    || 'http://localhost:3000/api/v1',
+  baseURL: apiBaseUrl,
+  timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 })
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('hidji_token')
+  const { token } = useAuthStore.getState()
 
-  if (token) {
+  if (token && !['/auth/login', '/auth/register'].includes(config.url)) {
     config.headers.set('Authorization', `Bearer ${token}`)
   }
 
@@ -29,7 +29,7 @@ apiClient.interceptors.request.use((config) => {
   return config
 })
 
-const OFFLINE_QUEUE_ENDPOINTS = new Set(['/sales', '/stock/closing'])
+const OFFLINE_QUEUE_ENDPOINTS = new Set(['/sales'])
 
 export class ApiNetworkError extends Error {
   constructor(cause) {
@@ -64,24 +64,6 @@ function getHttpErrorMessage(status, data) {
   return serverMessage || `Request gagal (${status}).`
 }
 
-function clearStoredSession() {
-  localStorage.removeItem('hidji_token')
-  localStorage.removeItem('hidji_user')
-  window.dispatchEvent(new Event('hidji:unauthorized'))
-}
-
-function isDemoSession() {
-  const token = localStorage.getItem('hidji_token')
-  if (token?.startsWith('demo-')) return true
-
-  try {
-    const user = JSON.parse(localStorage.getItem('hidji_user') || 'null')
-    return user?.isDemo === true || user?.auth_mode === 'demo'
-  } catch {
-    return false
-  }
-}
-
 async function performRequest(endpoint, options = {}) {
   const { headers: customHeaders, body, ...requestOptions } = options
   const headers = customHeaders instanceof Headers
@@ -105,8 +87,10 @@ async function performRequest(endpoint, options = {}) {
     if (error?.response) {
       const { status, data } = error.response
 
-      if (status === 401 && !isDemoSession()) {
-        clearStoredSession()
+      if (status === 401 && !isDemoSession() &&
+          error.config?.headers?.get('Authorization') === 'Bearer ' + useAuthStore.getState().token &&
+          !['/auth/login', '/auth/register'].includes(endpoint)) {
+        window.dispatchEvent(new Event('hidji:unauthorized'))
       }
 
       throw new ApiError(
@@ -124,25 +108,26 @@ async function performRequest(endpoint, options = {}) {
 }
 
 export async function apiRequest(endpoint, options = {}) {
-  const method = (options.method || 'GET').toUpperCase()
+  const { liveOnly = false, ...requestOptions } = options
+  const method = (requestOptions.method || 'GET').toUpperCase()
   if (
-    USE_MOCK &&
+    !liveOnly && isDemoSession() &&
     /^\/(sales|dashboard\/summary|menus|cash\/withdrawals|stock-movements|users(?:\/[^/?]+)?)(?:\?|$)/.test(endpoint)
   ) {
-    const result = await mockApiRequest(endpoint, { ...options, method })
+    const result = await mockApiRequest(endpoint, { ...requestOptions, method })
     if (result !== null) return result
   }
-  const isQueueablePost = method === 'POST' && OFFLINE_QUEUE_ENDPOINTS.has(endpoint)
+  const isQueueablePost = !liveOnly && method === 'POST' && OFFLINE_QUEUE_ENDPOINTS.has(endpoint)
 
   if (isQueueablePost && !navigator.onLine) {
-    return enqueueOfflineRequest(endpoint, options.body)
+    return enqueueOfflineRequest(endpoint, requestOptions.body)
   }
 
   try {
-    return await performRequest(endpoint, { ...options, method })
+    return await performRequest(endpoint, { ...requestOptions, method })
   } catch (error) {
     if (isQueueablePost && error instanceof ApiNetworkError) {
-      return enqueueOfflineRequest(endpoint, options.body)
+      return enqueueOfflineRequest(endpoint, requestOptions.body)
     }
 
     throw error

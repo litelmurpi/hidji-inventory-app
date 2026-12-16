@@ -1,14 +1,13 @@
 import { NavLink } from 'react-router-dom'
-import { LogOut, Wifi, WifiOff } from 'lucide-react'
+import { History, LogOut, Wifi, WifiOff } from 'lucide-react'
 import { useAuth } from '../context/useAuth.js'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import HidjiMark from './ui/HidjiMark.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 const staffLinks = [
-  { to: '/pos', label: 'Kasir', roles: ['barista'] },
-  { to: '/stock-in', label: 'Stok Masuk', roles: ['barista', 'gm'] },
-  { to: '/closing', label: 'Closing Stok', roles: ['barista', 'gm'] },
+  { to: '/pos', label: 'Menu', roles: ['barista'] },
+  { to: '/stock-in', label: 'Stok Masuk', roles: ['gm'] },
   { to: '/gm', label: 'Dasbor', roles: ['gm'] },
 ]
 
@@ -55,23 +54,35 @@ function StaffNavbar({ title }) {
 
         <nav
           aria-label="Navigasi staf"
-          className={`grid w-full gap-1 rounded-[10px] bg-muted p-1 md:order-2 md:ml-auto md:w-auto md:shrink-0 md:bg-transparent md:p-0 ${
-            visibleLinks.length === 3 ? 'grid-cols-3' : 'grid-cols-4'
-          }`}
+          className="flex w-full items-center gap-1 rounded-[10px] bg-muted p-1 md:order-2 md:ml-auto md:w-auto md:shrink-0 md:bg-transparent md:p-0"
         >
           {visibleLinks.map(({ to, label }) => (
             <NavLink
-              className={({ isActive }) => `flex min-h-11 items-center justify-center rounded-[10px] px-1.5 text-center text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-h-10 md:px-3 md:text-sm ${
+              className={({ isActive }) => `flex min-h-11 flex-1 items-center justify-center rounded-[10px] px-1.5 text-center text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background md:min-h-10 md:px-3 md:text-sm ${
                 isActive
                   ? 'bg-card text-brand shadow-sm md:bg-brand-soft md:shadow-none'
                   : 'text-muted-foreground hover:bg-card hover:text-foreground md:hover:bg-muted'
               }`}
+              end
               key={to}
               to={to}
             >
               {label}
             </NavLink>
           ))}
+          {role === 'barista' && (
+            <NavLink
+              aria-label="Riwayat pesanan"
+              title="Riwayat pesanan"
+              to="/pos/riwayat"
+              className={({ isActive }) => 'inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] ' +
+                'transition-[background-color,scale] duration-150 ease-out motion-safe:active:scale-[0.96] motion-reduce:transition-none ' +
+                'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ' +
+                (isActive ? 'bg-brand-soft text-brand' : 'text-muted-foreground hover:bg-card hover:text-foreground')}
+            >
+              <History aria-hidden="true" className="size-4" />
+            </NavLink>
+          )}
         </nav>
       </div>
     </header>

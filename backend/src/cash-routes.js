@@ -14,7 +14,8 @@ async function readLedger(db, start, end) {
         COALESCE(SUM(total) FILTER (WHERE payment_method = 'cash'
           AND confirmed_at >= ${start} AND confirmed_at < ${end}), 0) AS cash_today,
         COALESCE(SUM(total) FILTER (WHERE payment_method = 'qr'
-          AND confirmed_at >= ${start} AND confirmed_at < ${end}), 0) AS qr_today
+          AND confirmed_at >= ${start} AND confirmed_at < ${end}), 0) AS qr_today,
+        COUNT(*) FILTER (WHERE confirmed_at >= ${start} AND confirmed_at < ${end}) AS transactions_today
       FROM sales
       WHERE status = 'succeeded'
     ) AS sales
@@ -100,6 +101,7 @@ export function registerCashRoutes(app, { db, requireGM, json, sendError, materi
         cash: rupiah(ledger.cash_today),
         qr: rupiah(ledger.qr_today),
         total: rupiah(ledger.cash_today + ledger.qr_today),
+        transaction_count: rupiah(ledger.transactions_today),
       },
       cash: { available: rupiah(ledger.available), withdrawn_today: rupiah(ledger.withdrawn_today) },
       stock,

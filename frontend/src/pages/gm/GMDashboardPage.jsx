@@ -9,8 +9,11 @@ import RecentPosTransactionsPanel from '../../components/dashboard/RecentPosTran
 import RestockDraftPanel from '../../components/dashboard/RestockDraftPanel';
 import StockCoverageChart from '../../components/dashboard/StockCoverageChart';
 import StockStatusDonut from '../../components/dashboard/StockStatusDonut';
+import { Notice } from '../../components/gm/GmPrimitives.jsx';
 import { useGmDashboardData } from '../../hooks/useGmDashboardData';
 import { formatDate, formatQty } from '../../utils/dateFormat';
+
+const jakartaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' });
 
 const STATUS_FILTERS = [
   { key: 'all', label: 'Semua' },
@@ -22,7 +25,9 @@ const STATUS_FILTERS = [
 export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
   const navigate = useNavigate();
 
-  const [selectedDate, setSelectedDate] = useState('2026-11-23');
+  const [tomorrow] = useState(() => jakartaDate.format(new Date(Date.now() + 86_400_000)));
+  const [forecastDate, setForecastDate] = useState('');
+  const selectedDate = forecastDate || tomorrow;
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [dismissedConflictKey, setDismissedConflictKey] = useState(null);
@@ -31,10 +36,12 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
   const {
     summaryQuery,
     posSummaryQuery,
+    recentSalesQuery,
     materialsQuery,
     allMaterialsQuery,
     restockQuery,
   } = useGmDashboardData({
+    includePos: activeTab === 'ringkasan',
     selectedDate,
     statusFilter,
     searchQuery,
@@ -53,7 +60,7 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
     : null;
   const isConflictOpen = Boolean(conflictError && dismissedConflictKey !== conflictKey);
 
-  const kpi = summaryQuery.data?.kpi || { aman: 0, menipis: 0, habis: 0 };
+  const kpi = summaryQuery.data?.data?.stock || summaryQuery.data?.kpi || { aman: 0, menipis: 0, habis: 0 };
   const materials = materialsQuery.data || [];
   const allMaterials = allMaterialsQuery.data || [];
   const restockItems = restockQuery.data?.items || [];
@@ -68,19 +75,30 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
   );
   const forecastTargetDate = forecastObj?.target_date || forecastPredictions[0]?.date;
 
-  const posData = posSummaryQuery.data || {};
-  const posSummary = posData.summary || posData || {};
-  const recentSales = posData.recent_sales || [];
+  const posSummary = posSummaryQuery.data;
+  const recentSales = recentSalesQuery.data?.data ?? [];
+  // Older Express builds omit the count. A complete history can still supply it.
+  const transactionCount = posSummary?.transaction_count ?? (
+    posSummary?.date && recentSalesQuery.data?.next_cursor === null
+      ? recentSales.filter(({ confirmed_at }) =>
+        confirmed_at && jakartaDate.format(new Date(confirmed_at)) === posSummary.date
+      ).length
+      : undefined
+  );
 
   const isRefreshing =
     summaryQuery.isFetching ||
     posSummaryQuery.isFetching ||
+    recentSalesQuery.isFetching ||
     materialsQuery.isFetching ||
     restockQuery.isFetching;
 
   function handleRefreshAll() {
     summaryQuery.refetch();
-    posSummaryQuery.refetch();
+    if (activeTab === 'ringkasan') {
+      posSummaryQuery.refetch();
+      recentSalesQuery.refetch();
+    }
     materialsQuery.refetch();
     allMaterialsQuery.refetch();
     restockQuery.refetch();
@@ -102,9 +120,11 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
     <div className="flex flex-col gap-5 text-foreground">
       {activeTab === 'ringkasan' && (
         <>
+          {summaryQuery.isError && <Notice notice={{ type: 'error', message: 'Proyeksi dan ringkasan stok gagal dimuat.' }} />}
+          {posSummaryQuery.isError && <Notice notice={{ type: 'error', message: 'Ringkasan pendapatan dan saldo kas gagal dimuat.' }} />}
           {/* Row 1: KPI Keuangan POS (Total Pendapatan, QRIS/Tunai, Transaksi, Saldo Kas) + Status Stok */}
           <PosOverviewCards
-            posSummary={posSummary}
+            posSummary={{ ...posSummary, transaction_count: transactionCount }}
             stockKpi={kpi}
             restockCount={restockItems.length}
             isLoading={summaryQuery.isLoading || posSummaryQuery.isLoading}
@@ -143,9 +163,10 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
             <div className="lg:col-span-7">
               <RecentPosTransactionsPanel
                 sales={recentSales}
-                salesQr={posSummary.sales_qr ?? 0}
-                salesCash={posSummary.sales_cash ?? posSummary.cash_sales ?? 0}
-                isLoading={posSummaryQuery.isLoading}
+                salesQr={posSummary?.sales_qr ?? 0}
+                salesCash={posSummary?.sales_cash ?? 0}
+                isLoading={recentSalesQuery.isLoading}
+                isError={recentSalesQuery.isError}
               />
             </div>
 
@@ -246,14 +267,17 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
                 <label htmlFor="filter-date" className="text-xs font-medium text-foreground whitespace-nowrap">
-                  Tanggal data
+                  Tanggal proyeksi
                 </label>
                 <input
                   id="filter-date"
                   type="date"
                   value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  aria-label="Filter tanggal data stok dan proyeksi"
+                  max={tomorrow}
+                  onChange={(event) => {
+                    if (event.target.validity.valid) setForecastDate(event.target.value);
+                  }}
+                  aria-label="Tanggal proyeksi"
                   className="min-h-11 px-3 py-1.5 text-sm rounded-[10px] border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </div>
@@ -281,7 +305,7 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
                 })}
               </div>
               <p className="text-xs text-muted-foreground">
-                Data per <strong className="text-foreground">{formatDate(selectedDate)}</strong>
+                Stok terkini
               </p>
             </div>
           </section>
@@ -297,6 +321,7 @@ export default function GMDashboardPage({ activeTab = 'ringkasan' }) {
               </p>
             </div>
 
+            {materialsQuery.isError && <Notice notice={{ type: 'error', message: 'Daftar stok gagal dimuat.' }} />}
             {materialsQuery.isLoading ? (
               <div className="space-y-2.5">
                 {[1, 2, 3].map((idx) => (

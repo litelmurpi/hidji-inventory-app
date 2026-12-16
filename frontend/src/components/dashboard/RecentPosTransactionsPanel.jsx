@@ -7,10 +7,11 @@ export default function RecentPosTransactionsPanel({
   salesQr = 0,
   salesCash = 0,
   isLoading = false,
+  isError = false,
 }) {
   const totalSplit = Math.max(1, Number(salesQr) + Number(salesCash));
   const qrPercent = Math.round((Number(salesQr) / totalSplit) * 100);
-  const cashPercent = 100 - qrPercent;
+  const cashPercent = Math.round((Number(salesCash) / totalSplit) * 100);
 
   return (
     <section className="rounded-[16px] border border-border bg-card p-4 sm:p-5 space-y-4">
@@ -41,19 +42,21 @@ export default function RecentPosTransactionsPanel({
             <div key={idx} className="h-14 rounded-[10px] bg-muted animate-pulse" />
           ))}
         </div>
+      ) : isError && sales.length === 0 ? (
+        <p role="alert" className="py-4 text-sm text-habis">Transaksi POS gagal dimuat.</p>
       ) : sales.length === 0 ? (
         <div className="rounded-[10px] border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <Receipt className="mx-auto mb-2 size-5 opacity-60" aria-hidden="true" />
-          Belum ada transaksi POS hari ini.
+          Belum ada transaksi POS berhasil.
         </div>
       ) : (
         <div className="divide-y divide-border">
           {sales.slice(0, 6).map((sale) => {
-            const isQris = String(sale.payment_method || '').toLowerCase() === 'qris';
+            const isQris = ['qr', 'qris'].includes(sale.payment_method);
             const itemsList = Array.isArray(sale.items) ? sale.items : [];
             const itemsSummary = itemsList.length
               ? itemsList
-                  .map((item) => `${item.menu_name || item.name || 'Menu'} ×${item.quantity ?? 1}`)
+                  .map((item) => `${item.menu_name || item.name || item.menu_id || 'Menu'} ×${item.qty ?? item.quantity ?? 1}`)
                   .join(', ')
               : 'Pesanan POS';
 
@@ -68,7 +71,7 @@ export default function RecentPosTransactionsPanel({
                       {String(sale.id || '').slice(0, 12)}
                     </span>
                     <span className="text-xs text-muted-foreground tabular-nums">
-                      · {formatTime(sale.sold_at || sale.created_at)}
+                      · {formatTime(sale.confirmed_at || sale.sold_at || sale.created_at)}
                     </span>
                   </div>
                   <p className="mt-0.5 truncate text-sm font-medium text-foreground">
@@ -92,7 +95,7 @@ export default function RecentPosTransactionsPanel({
                     {isQris ? 'QRIS' : 'Tunai'}
                   </span>
                   <span className="text-sm font-semibold text-foreground tabular-nums min-w-[84px] text-right">
-                    {currency(sale.amount ?? sale.total_amount)}
+                    {currency(sale.total ?? sale.amount ?? sale.total_amount)}
                   </span>
                 </div>
               </div>

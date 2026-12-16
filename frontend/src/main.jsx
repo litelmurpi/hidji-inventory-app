@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import './index.css';
 import App from './App.jsx';
+import { useAuthStore } from './store/authStore.js';
 
 // Capture early beforeinstallprompt events before React mounts (e.g. over slower tunnels like ngrok)
 window.__hidjiInstallPrompt = null;
@@ -22,6 +23,12 @@ const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
     },
   },
+});
+
+window.addEventListener('hidji:unauthorized', () => useAuthStore.getState().logout());
+
+useAuthStore.subscribe((session, previous) => {
+  if (session.token !== previous.token) queryClient.clear();
 });
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

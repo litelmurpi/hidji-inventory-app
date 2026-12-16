@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../context/useAuth.js';
 import { apiRequest } from '../services/api.js';
 import {
   getDashboardSummary,
@@ -10,6 +11,7 @@ import {
 } from '../api/services';
 
 export function useGmDashboardData({
+  includePos = false,
   selectedDate,
   statusFilter = 'all',
   searchQuery = '',
@@ -17,6 +19,9 @@ export function useGmDashboardData({
   simulateFallbackRestock = false,
 } = {}) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const demo = user?.isDemo === true || user?.auth_mode === 'demo';
+  const account = user?.id || user?.username;
 
   const summaryQuery = useQuery({
     queryKey: ['dashboard-summary', selectedDate],
@@ -24,8 +29,36 @@ export function useGmDashboardData({
   });
 
   const posSummaryQuery = useQuery({
-    queryKey: ['pos-dashboard-summary'],
-    queryFn: () => apiRequest('/dashboard/summary'),
+    queryKey: ['pos-dashboard-summary', account, demo],
+    queryFn: ({ signal }) => apiRequest('/dashboard/summary', { liveOnly: !demo, signal }),
+    select: (response) => {
+      if (demo) return response.summary;
+      const { sales, cash, date } = response.data;
+      return {
+        date,
+        sales_today: sales.total,
+        sales_cash: sales.cash,
+        sales_qr: sales.qr,
+        transaction_count: sales.transaction_count,
+        cash_balance: cash.available,
+        cash_withdrawn_today: cash.withdrawn_today,
+      };
+    },
+    enabled: includePos,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
+  });
+
+  const recentSalesQuery = useQuery({
+    queryKey: ['pos-dashboard-recent', account, demo],
+    queryFn: async ({ signal }) => {
+      const response = await apiRequest('/sales?status=succeeded&limit=6', { liveOnly: !demo, signal });
+      if (!Array.isArray(response?.data)) throw new Error('Data transaksi POS tidak valid.');
+      return response;
+    },
+    enabled: includePos,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: 'always',
   });
 
   const materialsQuery = useQuery({
@@ -47,13 +80,12 @@ export function useGmDashboardData({
   const restockQuery = useQuery({
     queryKey: [
       'restock-recommendations',
-      selectedDate,
+      undefined,
       simulateEmptyRestock,
       simulateFallbackRestock,
     ],
     queryFn: () =>
       getRestockRecommendations({
-        date: selectedDate,
         simulateEmpty: simulateEmptyRestock,
         simulateFallback: simulateFallbackRestock,
       }),
@@ -84,6 +116,7 @@ export function useGmDashboardData({
   return {
     summaryQuery,
     posSummaryQuery,
+    recentSalesQuery,
     materialsQuery,
     allMaterialsQuery,
     restockQuery,

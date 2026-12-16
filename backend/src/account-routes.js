@@ -2,7 +2,11 @@ import { schemas, uuid, validateBody, validationError } from './request-validati
 import bcrypt from 'bcrypt';
 import { rateLimit } from 'express-rate-limit';
 
-const publicAccount = { id: true, username: true, role: true, status: true, reviewedAt: true };
+const publicAccount = { id: true, username: true, fullName: true, role: true, status: true, reviewedAt: true };
+
+function accountData({ fullName, ...account }) {
+  return { ...account, full_name: fullName };
+}
 
 export function registerAccountRoutes(app, { users, requireGM, json, sendError }) {
   const registerLimit = rateLimit({
@@ -12,16 +16,22 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
   });
 
   app.post('/api/v1/auth/register', registerLimit, json,
-    validateBody(schemas.register, sendError, 'Cek format username dan panjang kata sandi.', 'Username dan kata sandi wajib diisi.'),
+    validateBody(schemas.register, sendError, 'Cek nama lengkap, format username, dan panjang kata sandi.', 'Username dan kata sandi wajib diisi.'),
     async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password, full_name } = req.body;
     try {
       const passwordHash = await bcrypt.hash(password, 12);
       const data = await users.create({
-        data: { username: username.trim(), passwordHash, role: 'barista', status: 'pending' },
+        data: {
+          username: username.trim(),
+          fullName: full_name?.trim(),
+          passwordHash,
+          role: 'barista',
+          status: 'pending',
+        },
         select: publicAccount,
       });
-      return res.status(201).set('Cache-Control', 'no-store').json({ status: 'success', data });
+      return res.status(201).set('Cache-Control', 'no-store').json({ status: 'success', data: accountData(data) });
     } catch (err) {
       if (err.code === 'P2002') return sendError(res, 409, 'CONFLICT', 'Username sudah digunakan.');
       throw err;
@@ -32,7 +42,7 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
     const data = await users.findMany({
       select: publicAccount, orderBy: [{ status: 'asc' }, { username: 'asc' }],
     });
-    return res.json({ status: 'success', data });
+    return res.json({ status: 'success', data: data.map(accountData) });
   });
 
   app.patch('/api/v1/users/:id/approval', requireGM, json,
@@ -49,6 +59,6 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
     if (data.role !== 'barista' || data.status !== status || !data.reviewedAt) {
       return sendError(res, 409, 'CONFLICT', 'Pengajuan ini sudah diputuskan atau tidak dapat diubah.');
     }
-    return res.json({ status: 'success', data });
+    return res.json({ status: 'success', data: accountData(data) });
   });
 }
