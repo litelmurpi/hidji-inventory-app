@@ -18,6 +18,13 @@ MODEL_PATH = Path(__file__).with_name("model_cafe_forecasting_v2.joblib")
 DATASET_PATH = Path(__file__).with_name("Hidji_Dataset_32Hari_Lengkap.xlsx")
 
 # --- LOAD MODEL ARTIFACTS ---
+import sklearn.compose._column_transformer as _ct
+
+# Pengaman kompatibilitas jika model 1.6.1 dibuka di scikit-learn versi lebih baru
+if not hasattr(_ct, "_RemainderColsList"):
+    class _RemainderColsList(list):
+        pass
+    _ct._RemainderColsList = _RemainderColsList
 @st.cache_resource
 def load_artifacts(path=MODEL_PATH):
     return joblib.load(path)
