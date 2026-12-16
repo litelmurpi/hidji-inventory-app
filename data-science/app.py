@@ -8,7 +8,7 @@ import streamlit as st
 
 # --- KONFIGURASI HALAMAN ---
 st.set_page_config(
-    page_title="Sistem Prediksi Penggunaan Bahan Baku Kafe",
+    page_title="Sistem Prediksi Penggunaan Bahan Baku Hidji",
     page_icon="☕",
     layout="wide",
 )
