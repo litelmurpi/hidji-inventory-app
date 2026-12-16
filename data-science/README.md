@@ -1,25 +1,41 @@
-# Data Science — Hidji Inventory Analysis & Forecasting
+# Sistem Prediksi Penggunaan Bahan Baku Kafe
 
-## Deskripsi
-Ruang kerja analisis data eksploratif (EDA), pembuatan dataset sintetis berlabel, dan pemodelan peramalan (*forecasting*) kebutuhan bahan baku harian kedai kopi Hidji.
+Dashboard Streamlit untuk memprediksi penggunaan bahan baku kafe dan memberikan rekomendasi restock menggunakan model `model_cafe_forecasting_v2.joblib`.
 
-## Tech Stack & Library
-* **Python 3.10+**
-* **Data Wrangling:** Pandas, NumPy
-* **Visualisasi:** Matplotlib, Seaborn
-* **Modeling & Evaluasi:** Scikit-learn (Moving Average, Linear/Ridge Regression, Random Forest Regressor)
-* **Jupyter Notebook:** Eksplorasi data dan dokumentasi eksperimen
+## Struktur Folder
 
-## Pembagian Kerja & Output
-1. **Dataset Sintetis Berlabel:** Dataset simulasi konsumsi 5 bahan baku utama berbasis pola harian kedai (Senin–Jumat).
-2. **Komparasi Model:** Membandingkan minimal 2 model kandidat regresi + 1 baseline Moving Average dievaluasi dengan MAE & RMSE.
-3. **Model Export:** Model peramalan terbaik diekspor dalam format `.pkl` atau diintegrasikan sebagai fungsi helper time-series.
-
-## Setup Virtual Environment
-```bash
-cd data-science
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-jupyter notebook
+```text
+dashboard_prediksi_bahan_baku_kafe/
+├── .vscode/
+│   └── launch.json                  # Konfigurasi Run/Debug langsung di VS Code (F5)
+├── app.py                           # Kode utama dashboard Streamlit
+├── requirements.txt                 # Daftar library Python yang dibutuhkan
+├── README.md                        # Panduan instalasi & penggunaan
+└── model_cafe_forecasting_v2.joblib # <-- Salin file model Anda ke sini
 ```
+
+## Cara Menjalankan di Visual Studio Code
+
+1. **Ekstrak** file ZIP ini, lalu buka folder `dashboard_prediksi_bahan_baku_kafe` di Visual Studio Code (`File > Open Folder...`).
+2. **Salin file model** `model_cafe_forecasting_v2.joblib` ke dalam folder ini (sejajar dengan `app.py`).
+3. Buka **Terminal** di VS Code (`Ctrl + ~` atau `Terminal > New Terminal`).
+4. *(Opsional tapi disarankan)* Buat dan aktifkan virtual environment:
+   - **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .venv\Scripts\Activate.ps1
+     ```
+   - **macOS / Linux:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+5. Instal dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+6. Jalankan dashboard:
+   ```bash
+   streamlit run app.py
+   ```
+   Atau langsung tekan **F5** di VS Code (menggunakan konfigurasi `.vscode/launch.json`).
