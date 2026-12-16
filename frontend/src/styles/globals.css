@@ -1,0 +1,252 @@
+/* ==========================================================================
+   Hidji Design System v2 — Global CSS (from Hidji Design System.figcraft)
+   Coffee & Matcha · hangat, tenang, natural (Terang & Gelap)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Primitives (Hidji Design System.figcraft)
+     ------------------------------------------------------------------------ */
+  --susu-0: #ffffff;
+  --susu-25: #fbf9f5;
+  --susu-50: #f5f1ea;
+  --susu-100: #ece6dc;
+  --susu-200: #ddd5c8;
+  --susu-300: #a39788;
+  --susu-400: #a39788;
+  --susu-600: #6e6257;
+  --susu-800: #3d332c;
+
+  --espresso-900: #2b211c;
+  --espresso-950: #1a1411;
+
+  --matcha-50: #eff4e6;
+  --matcha-100: #dce8c5;
+  --matcha-500: #6e8b3d;
+  --matcha-600: #6e8b3d;
+  --matcha-700: #4a6328;
+
+  --green-50: #e6f2e4;
+  --green-700: #1e6b34;
+
+  --amber-50: #fdf0d5;
+  --amber-500: #e0a023;
+  --amber-700: #8a5300;
+
+  --red-50: #fce5e2;
+  --red-600: #c8372d;
+  --red-700: #a4261b;
+
+  /* Legacy Coffee/Matcha aliases */
+  --coffee-linen: #ece6dc;
+  --coffee-egg-shell: var(--susu-50);
+  --coffee-butter: var(--amber-50);
+  --coffee-latte: var(--susu-300);
+  --coffee-mocha: var(--susu-600);
+  --coffee-mahogany: #2c231e;
+  --coffee-roast: #16110e;
+  --matcha-deep: #243018;
+  --matcha-moss: var(--matcha-600);
+  --matcha-olive: var(--matcha-500);
+  --matcha-sage-light: var(--matcha-100);
+
+  /* Typography */
+  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-label: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  /* Dimensions */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  --tap-min: 48px;
+  --tap-closing: 64px;
+  --touch-target: 48px;
+  --transition-fast: 150ms ease;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(43, 33, 28, 0.05);
+  --shadow-md: 0 4px 12px rgba(43, 33, 28, 0.08);
+  --shadow-lg: 0 12px 32px rgba(43, 33, 28, 0.14);
+
+  --focus-ring-width: 2px;
+  --container-max: 1440px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Semantic tokens — Terang (default)
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-page: var(--susu-25);
+  --bg-surface: var(--susu-0);
+  --bg-surface-warm: var(--susu-50);
+  --bg-surface-disabled: var(--susu-100);
+  --bg-inverse: var(--espresso-900);
+
+  --text-primary: var(--espresso-900);
+  --text-secondary: var(--susu-600);
+  --text-on-primary: var(--susu-0);
+  --text-inverse: var(--susu-0);
+  --text-link: var(--matcha-700);
+  --text-disabled: var(--susu-300);
+
+  --border-default: var(--susu-200);
+  --border-subtle: var(--susu-100);
+  --border-strong: var(--susu-200);
+  --border-focus: var(--matcha-700);
+
+  --action-primary: var(--espresso-900);
+  --action-primary-hover: var(--espresso-950);
+  --action-primary-pressed: var(--espresso-950);
+  --action-secondary: var(--matcha-700);
+  --action-secondary-hover: #3c5220;
+  --action-secondary-pressed: #314319;
+
+  --brand-accent: var(--matcha-700);
+  --brand-accent-soft: var(--matcha-50);
+  --brand-on-accent: var(--susu-0);
+
+  --status-success: var(--green-700);
+  --status-success-bg: var(--green-50);
+  --status-warning: var(--amber-700);
+  --status-warning-bg: var(--amber-50);
+  --status-error: var(--red-700);
+  --status-error-bg: var(--red-50);
+  --status-danger: var(--red-600);
+  --status-info: #4f6d7a;
+  --status-info-bg: #e5ecef;
+
+  --chart-riwayat: var(--susu-600);
+  --chart-proyeksi: var(--matcha-700);
+  --chart-cash: var(--espresso-900);
+  --chart-qr: var(--matcha-600);
+  --chart-netral: var(--susu-300);
+
+  --login-panel: #243018;
+}
+
+/* --------------------------------------------------------------------------
+   3. Semantic tokens — Gelap (.dark & [data-theme="dark"])
+   -------------------------------------------------------------------------- */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #16110e;
+  --bg-surface: #211a16;
+  --bg-surface-warm: #2c231e;
+  --bg-surface-disabled: #3d332c;
+  --bg-inverse: #f5f1ea;
+
+  --text-primary: #f5f1ea;
+  --text-secondary: #b3a698;
+  --text-on-primary: #16110e;
+  --text-inverse: #2b211c;
+  --text-link: #a7c46f;
+  --text-disabled: #6e6257;
+
+  --border-default: #3d332c;
+  --border-subtle: #2c231e;
+  --border-strong: #4a3f37;
+  --border-focus: #a7c46f;
+
+  --action-primary: #f5f1ea;
+  --action-primary-hover: #ddd5c8;
+  --action-primary-pressed: #ddd5c8;
+  --action-secondary: #a7c46f;
+  --action-secondary-hover: #b8d186;
+  --action-secondary-pressed: #96b55b;
+
+  --brand-accent: #a7c46f;
+  --brand-accent-soft: #243018;
+  --brand-on-accent: #16110e;
+
+  --status-success: #8fd19e;
+  --status-success-bg: #17301e;
+  --status-warning: #f2c46b;
+  --status-warning-bg: #3a2a0c;
+  --status-error: #f4a097;
+  --status-error-bg: #3d1714;
+  --status-danger: #f07a6e;
+  --status-info: #8fb8c9;
+  --status-info-bg: #1a2c33;
+
+  --chart-riwayat: #b3a698;
+  --chart-proyeksi: #a7c46f;
+  --chart-cash: #f5f1ea;
+  --chart-qr: #8fb050;
+  --chart-netral: #6e6257;
+
+  --login-panel: #243018;
+}
+
+/* --------------------------------------------------------------------------
+   4. Base & Typography
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg-page);
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

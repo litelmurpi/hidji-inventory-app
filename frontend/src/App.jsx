@@ -1,122 +1,82 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import GmLayout from './components/GmLayout.jsx';
+import CashPage from './pages/CashPage.jsx';
+import ClosingPage from './pages/ClosingPage.jsx';
+import LoginPage from './pages/LoginPage.jsx';
+import MenusPage from './pages/MenusPage.jsx';
+import PosPage from './pages/PosPage.jsx';
+import PosOrderHistory from './pages/PosOrderHistory.jsx';
+import StockInPage from './pages/StockInPage.jsx';
+import UsersPage from './pages/UsersPage.jsx';
+import GMDashboardPage from './pages/gm/GMDashboardPage';
+import MasterBahanPage from './pages/gm/MasterBahanPage';
+import MutasiPage from './pages/gm/MutasiPage';
+import { getHomePathByRole, useAuthStore } from './store/authStore';
 
-function App() {
-  const [count, setCount] = useState(0)
+function RootRedirect() {
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  if (!user || !token) {
+    return <Navigate to="/login" replace />;
+  }
+  return <Navigate to={getHomePathByRole(user.role)} replace />;
 }
 
-export default App
+function ProtectedRoute({ allowedRoles }) {
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
+  const location = useLocation();
+
+  if (!user || !token) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
+
+  const role = user.role?.toLowerCase();
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    return <Navigate to={getHomePathByRole(role)} replace />;
+  }
+
+  return <Outlet />;
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<RootRedirect />} />
+        <Route path="/login" element={<LoginPage />} />
+
+        {/* GM Routes unified inside GmLayout (7-item sidebar + global Assistant drawer) */}
+        <Route element={<ProtectedRoute allowedRoles={['gm']} />}>
+          <Route element={<GmLayout />}>
+            <Route path="/gm" element={<GMDashboardPage activeTab="ringkasan" />} />
+            <Route path="/gm/restock" element={<GMDashboardPage activeTab="restock" />} />
+            <Route path="/gm/stok" element={<GMDashboardPage activeTab="stok" />} />
+            <Route path="/gm/master-bahan" element={<MasterBahanPage />} />
+            <Route path="/gm/mutasi" element={<MutasiPage />} />
+            <Route path="/gm/koreksi-stok" element={<ClosingPage />} />
+            <Route path="/menus" element={<MenusPage />} />
+            <Route path="/cash" element={<CashPage />} />
+            <Route path="/users" element={<UsersPage />} />
+          </Route>
+          <Route path="/closing" element={<Navigate to="/gm/koreksi-stok" replace />} />
+          <Route path="/stock-in" element={<StockInPage />} />
+          <Route path="/dashboard" element={<Navigate to="/gm" replace />} />
+          <Route path="/restock" element={<Navigate to="/gm/restock" replace />} />
+          <Route path="/gm/approvals" element={<Navigate to="/users" replace />} />
+          <Route path="/gm/asisten" element={<Navigate to="/gm" replace />} />
+        </Route>
+
+        {/* Barista Routes */}
+        <Route element={<ProtectedRoute allowedRoles={['barista']} />}>
+          <Route path="/barista" element={<Navigate to="/pos" replace />} />
+          <Route path="/pos" element={<PosPage />} />
+          <Route path="/pos/riwayat" element={<PosOrderHistory />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

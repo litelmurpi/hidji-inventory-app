@@ -32,6 +32,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!frontend/src/lib/
 lib64/
 parts/
 sdist/
@@ -50,6 +51,7 @@ wheels/
 *.pkl
 *.joblib
 !ai-service/app/ml_forecast/hidji_ridge_bundle_v1.joblib
+!data-science/model_cafe_forecasting_v2.joblib
 *.pt
 *.pth
 *.onnx
