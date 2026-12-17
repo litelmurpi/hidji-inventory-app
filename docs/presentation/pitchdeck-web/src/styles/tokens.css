@@ -1,0 +1,35 @@
+:root {
+  /* Behance 1:1 Adaptation Tokens (Matchamind x Hidji) */
+  --bg-forest: #0e3427;
+  --bg-cream: #f5f1e8;
+  --surface-dark-tile: #164434;
+  --surface-dark-border: #28614d;
+  --surface-sand: #ede2d2;
+  --surface-card-light: #ffffff;
+  --surface-recessed: #ede8dd;
+
+  --accent-mint: #72dc93;
+  --accent-terra: #a85535;
+  --accent-tan: #dfc9ae;
+
+  --ink-dark: #0e261c;
+  --ink-body: #3b4941;
+  --ink-muted: #55625a;
+  --ink-light: #f5f1e8;
+  --ink-light-muted: #b6cec1;
+
+  --border-hairline: #dfd8c8;
+  --border-soft: #d0c8b8;
+
+  /* Team Card Pastels (Slide 13) */
+  --pastel-sky: #cee0e2;
+  --pastel-apricot: #e8cba6;
+  --pastel-sage: #c7dbbd;
+  --pastel-mist: #d5e3e6;
+  --pastel-mint: #b9dfb6;
+  --pastel-butter: #f2dfb8;
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
