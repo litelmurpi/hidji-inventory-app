@@ -49,6 +49,7 @@ export const useAuthStore = create(
   persist(
     (set, get) => ({
       token: null,
+      credentialsLoginEmail: null,
       user: null, // { id, username, name, role: 'gm' | 'barista' }
       demoModeAvailable: USE_MOCK,
 
@@ -66,6 +67,7 @@ export const useAuthStore = create(
         }
         set({
           token: token || null,
+          credentialsLoginEmail: null,
           user: normalizedUser,
         });
       },
@@ -130,10 +132,10 @@ export const useAuthStore = create(
         return demoUser;
       },
 
-      logout: () => {
+      logout: (options) => {
         localStorage.removeItem('hidji_token');
         localStorage.removeItem('hidji_user');
-        set({ token: null, user: null });
+        set({ token: null, user: null, credentialsLoginEmail: options?.loginEmail ?? null });
       },
 
       isAuthenticated: () => Boolean(get().token || get().user),
@@ -146,6 +148,7 @@ export const useAuthStore = create(
     }),
     {
       name: 'hidji-auth-storage',
+      partialize: ({ user, token }) => ({ user, token }),
     }
   )
 );

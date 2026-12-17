@@ -8,7 +8,7 @@ function accountData({ fullName, ...account }) {
   return { ...account, full_name: fullName };
 }
 
-export function registerAccountRoutes(app, { users, requireGM, json, sendError }) {
+export function registerAccountRoutes(app, { users, requireGM, requireStaff, json, sendError }) {
   const registerLimit = rateLimit({
     windowMs: 60_000,
     limit: 10,
@@ -37,6 +37,48 @@ export function registerAccountRoutes(app, { users, requireGM, json, sendError }
       throw err;
     }
   });
+
+  const credentialsLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 5,
+    keyGenerator: (_req, res) => res.locals.actorId,
+    skipSuccessfulRequests: true,
+    handler: (_req, res) => sendError(res, 429, 'RATE_LIMIT_EXCEEDED', 'Terlalu banyak percobaan. Coba lagi dalam satu menit.'),
+  });
+
+  app.patch('/api/v1/auth/credentials', requireStaff, credentialsLimit, json,
+    validateBody(schemas.credentialsUpdate, sendError, 'Periksa email dan password baru. Password baru harus berbeda dan minimal 12 karakter.'),
+    async (req, res) => {
+      const { actorId, sessionVersion } = res.locals;
+      const { current_password, login_email, new_password } = req.body;
+      const account = await users.findUnique({
+        where: { id: actorId },
+        select: { username: true, passwordHash: true },
+      });
+      if (!account || !(await bcrypt.compare(current_password, account.passwordHash))) {
+        return sendError(res, 403, 'INCORRECT_PASSWORD', 'Password saat ini salah.');
+      }
+
+      const username = login_email?.toLowerCase() ?? account.username;
+      if (username === account.username && new_password === undefined) {
+        return sendError(res, 422, 'NO_CHANGES', 'Masukkan email login atau password yang berbeda.');
+      }
+      try {
+        const { count } = await users.updateMany({
+          where: { id: actorId, sessionVersion, status: 'approved', passwordHash: account.passwordHash },
+          data: {
+            username,
+            ...(new_password !== undefined && { passwordHash: await bcrypt.hash(new_password, 12) }),
+            sessionVersion: { increment: 1 },
+          },
+        });
+        if (!count) return sendError(res, 401, 'UNAUTHORIZED', 'Sesi berakhir. Silakan masuk kembali.');
+        return res.status(204).end();
+      } catch (error) {
+        if (error.code === 'P2002') return sendError(res, 409, 'EMAIL_IN_USE', 'Email login sudah dipakai akun lain.');
+        throw error;
+      }
+    });
 
   app.get('/api/v1/users', requireGM, async (_req, res) => {
     const data = await users.findMany({

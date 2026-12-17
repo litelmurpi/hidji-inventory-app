@@ -21,6 +21,7 @@ import {
   ShoppingBag,
   ClipboardCheck,
   Users,
+  Settings,
   WalletCards,
   Wifi,
   WifiOff,
@@ -100,6 +101,13 @@ const links = [
     icon: Users,
     group: 'Akun',
     badgeKey: 'pendingUsers',
+  },
+  {
+    to: '/gm/akun',
+    label: 'Pengaturan Akun',
+    subtitle: 'Email login dan password',
+    icon: Settings,
+    group: 'Akun',
   },
 ];
 

@@ -75,9 +75,10 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
     validateBody(schemas.login, sendError, 'Username atau password tidak valid.', 'Username dan password wajib diisi.'),
     async (req, res) => {
     const { username, password } = req.body;
-    const user = await users.findUnique({
-      where: { username: username.trim() },
-      select: { id: true, username: true, fullName: true, role: true, status: true, passwordHash: true },
+    const login = username.trim();
+    const user = await users.findFirst({
+      where: { username: login.includes('@') ? { equals: login, mode: 'insensitive' } : login },
+      select: { id: true, username: true, fullName: true, role: true, status: true, passwordHash: true, sessionVersion: true },
     });
     const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
     if (!user || !matches) {
@@ -89,7 +90,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
         pending ? 'Akun menunggu persetujuan GM.' : 'Pendaftaran akun ditolak.');
     }
 
-    const token = jwt.sign({ role: user.role }, jwtSecret, {
+    const token = jwt.sign({ role: user.role, ver: user.sessionVersion }, jwtSecret, {
       algorithm: 'HS256',
       subject: user.id,
       issuer: 'hidji-backend',
@@ -116,13 +117,16 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
       return sendError(res, 401, 'UNAUTHORIZED', 'Token tidak valid atau kedaluwarsa.');
     }
 
-    const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true, status: true } });
-    if (!user) return sendError(res, 401, 'UNAUTHORIZED', 'Akun tidak ditemukan.');
+    const user = await users.findUnique({ where: { id: claims.sub }, select: { role: true, status: true, sessionVersion: true } });
+    if (!user || (claims.ver ?? 0) !== user.sessionVersion) {
+      return sendError(res, 401, 'UNAUTHORIZED', 'Sesi berakhir. Silakan masuk kembali.');
+    }
     if (user.status !== 'approved' || !roles.includes(user.role)) {
       return sendError(res, 403, 'FORBIDDEN', 'Akses ditolak.');
     }
 
     res.locals.actorId = claims.sub;
+    res.locals.sessionVersion = user.sessionVersion;
     res.locals.role = user.role;
     res.set('Cache-Control', 'no-store');
     next();
@@ -132,7 +136,7 @@ export function createApp({ users, materials, db, jwtSecret, frontendOrigin, aiS
   const json = express.json({ limit: '16kb' });
   const readForecast = createForecastReader({ db, aiService });
   registerAIRoutes(app, { db, requireGM, json, sendError, materialData, aiService, readForecast });
-  registerAccountRoutes(app, { users, requireGM, json, sendError });
+  registerAccountRoutes(app, { users, requireGM, requireStaff: requireRole('gm', 'barista'), json, sendError });
   registerMenuRoutes(app, {
     db, requireGM, requireReader: requireRole('barista', 'gm'), json, sendError,
   });
