@@ -44,6 +44,11 @@ export const schemas = {
     username: Joi.string().custom((v, h) => /^[a-z0-9._-]{3,64}$/i.test(v.trim()) ? v : h.error('any.invalid')).required(),
     password: password.min(12).required(),
   }),
+  credentialsUpdate: Joi.object({
+    current_password: password.required(),
+    login_email: Joi.string().max(64).email({ tlds: { allow: false } }),
+    new_password: password.min(12).invalid(Joi.ref('current_password')),
+  }).or('login_email', 'new_password'),
   approval: Joi.object({ status: Joi.string().valid('approved', 'rejected').required() }),
   materialCreate: editableMaterial.keys({ id: code, unit: Joi.string().valid('gram', 'ml', 'pcs') })
     .fork(['id', 'name', 'category', 'unit', 'minimum_stock'], field => field.required()),

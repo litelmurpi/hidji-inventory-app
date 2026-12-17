@@ -296,6 +296,7 @@ Seluruh endpoint selain `/api/v1/auth/login` dan `/api/v1/auth/register` wajib m
 | :--- | :--- | :---: | :--- |
 | **Auth** | `POST /api/v1/auth/login` | Publik | Login username & password $\rightarrow$ mengembalikan JWT & `role` (`barista` \| `gm`). |
 | **Auth** | `POST /api/v1/auth/register` | Publik | Mengajukan akun Barista. |
+| **Auth** | `PATCH /api/v1/auth/credentials` | GM, Barista | Ganti email login atau password akun yang sedang masuk. |
 | **Pengguna** | `GET /api/v1/users` | GM | Melihat username, role, dan status akun. |
 | **Pengguna** | `PATCH /api/v1/users/:id/approval` | GM | Menyetujui atau menolak pengajuan. |
 | **Master** | `GET /api/v1/materials` | Barista, GM | Daftar master bahan, sisa stok, minimum stok, satuan baku, dan status (`aman`/`menipis`/`habis`). |
@@ -517,6 +518,17 @@ menunggu atau ditolak menghasilkan `403 ACCOUNT_PENDING` atau `403 ACCOUNT_REJEC
 `{ "status": "rejected" }`. Respons `200` berisi akun di `data`.
 Keputusan yang sama dapat dikirim ulang. Keputusan berbeda setelah akun ditinjau
 menghasilkan `409 CONFLICT`. Akun GM dibuat lewat perintah administrasi backend.
+
+#### Pengaturan akun
+
+`PATCH /api/v1/auth/credentials` menerima `current_password`
+dan minimal salah satu dari `login_email` atau `new_password`.
+Email login disimpan sebagai username dan tidak peka huruf besar-kecil.
+Password baru harus berbeda, minimal 12 karakter, dan maksimal 72 byte UTF-8.
+Server menargetkan akun dari bearer token dan mengembalikan `204` saat
+berhasil. Perubahan mengakhiri seluruh sesi akun itu dan pengguna masuk kembali.
+Password saat ini yang salah menghasilkan `403 INCORRECT_PASSWORD`,
+dan email yang sudah dipakai menghasilkan `409 EMAIL_IN_USE`.
 
 #### Login — `POST /api/v1/auth/login`
 

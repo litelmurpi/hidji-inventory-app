@@ -6,9 +6,10 @@ import ThemeToggle from '../components/ThemeToggle.jsx'
 import HidjiMark from '../components/ui/HidjiMark.jsx'
 
 function LoginPage() {
+  const { credentialsLoginEmail, login, registerAccount, loginDemo, demoModeAvailable } = useAuth()
   const [isRegistering, setIsRegistering] = useState(false)
   const [fullName, setFullName] = useState('')
-  const [username, setUsername] = useState('')
+  const [username, setUsername] = useState(credentialsLoginEmail ?? '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -16,7 +17,6 @@ function LoginPage() {
   const [registrationSuccess, setRegistrationSuccess] = useState(false)
   const [installPrompt, setInstallPrompt] = useState(() => window.__hidjiInstallPrompt || null)
   const [installError, setInstallError] = useState('')
-  const { login, registerAccount, loginDemo, demoModeAvailable } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -168,6 +168,11 @@ function LoginPage() {
                 : 'Masuk dengan akun staf atau GM'}
             </p>
 
+            {credentialsLoginEmail && !isRegistering && (
+              <p role="status" className="mb-4 rounded-lg bg-aman-soft p-3 text-sm text-aman">
+                Pengaturan akun tersimpan. Silakan masuk kembali.
+              </p>
+            )}
             <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
               {isRegistering && (
                 <div>

@@ -38,3 +38,16 @@ test('stock mutation schemas reject unknown fields where the contract is strict'
   assert.equal(validationError(schemas.adjustment, adjustment), undefined);
   assert.ok(validationError(schemas.adjustment, { ...adjustment, unit: 'ml' }));
 });
+
+test('credential changes require the current password and only accept self-service fields', () => {
+  const current_password = 'old-password-example';
+  const body = { current_password, login_email: 'new@hidji.com' };
+  assert.equal(validationError(schemas.credentialsUpdate, body), undefined);
+  assert.equal(validationError(schemas.credentialsUpdate, { current_password, new_password: 'new-password-example' }), undefined);
+  assert.ok(validationError(schemas.credentialsUpdate, { current_password }));
+  assert.ok(validationError(schemas.credentialsUpdate, { login_email: body.login_email }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, role: 'gm' }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, login_email: 'not-an-email' }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, new_password: current_password }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, new_password: 'é'.repeat(37) }));
+});

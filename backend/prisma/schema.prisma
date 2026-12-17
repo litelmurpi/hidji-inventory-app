@@ -23,6 +23,7 @@ model User {
   username     String @unique @db.VarChar(64)
   fullName     String? @map("full_name")
   passwordHash String @map("password_hash")
+  sessionVersion Int @default(0) @map("session_version")
   role         Role
   stockMutations StockMutation[]
   stockReceipts StockReceipt[]

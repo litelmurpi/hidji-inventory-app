@@ -1,3 +1,4 @@
+import { accountDraftKey, migrateAccountDraft } from '../utils/accountDrafts.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -195,8 +196,13 @@ function PosPage() {
   const queryClient = useQueryClient()
   const isLocalDemo = import.meta.env.VITE_USE_MOCK === 'true' &&
     (user?.isDemo === true || user?.auth_mode === 'demo')
-  const checkoutKey = !isLocalDemo && user?.username ? 'hidji-pos-checkout:' + user.username : null
-  const [checkout, setCheckout] = useState(() => readCheckout(checkoutKey))
+  const checkoutKey = isLocalDemo ? null : accountDraftKey('hidji-pos-checkout:', user)
+  const [checkout, setCheckout] = useState(() => {
+    if (checkoutKey) {
+      try { migrateAccountDraft('hidji-pos-checkout:', user) } catch { /* Storage may be disabled. */ }
+    }
+    return readCheckout(checkoutKey)
+  })
   const [now, setNow] = useState(() => Date.now())
   const busy = useRef(false)
   const sale = checkout?.sale
