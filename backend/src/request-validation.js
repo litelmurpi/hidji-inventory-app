@@ -9,6 +9,7 @@ const text = Joi.string().custom((value, helpers) =>
     ? value : helpers.error('any.invalid'));
 
 const password = Joi.string().max(72, 'utf8');
+const loginEmail = Joi.string().max(64).email({ tlds: { allow: false } });
 const editableMaterial = Joi.object({
   name: text,
   category: text,
@@ -41,12 +42,17 @@ export const schemas = {
   }).unknown(),
   register: Joi.object({
     full_name: text,
-    username: Joi.string().custom((v, h) => /^[a-z0-9._-]{3,64}$/i.test(v.trim()) ? v : h.error('any.invalid')).required(),
-    password: password.min(12).required(),
+    username: Joi.string().custom((value, helpers) => {
+      const login = value.trim();
+      return /^[a-z0-9._-]{3,64}$/i.test(login) || !loginEmail.validate(login).error
+        ? value : helpers.error('any.invalid');
+    }).required(),
+    password: password.custom((value, helpers) =>
+      [...value].length >= 12 ? value : helpers.error('string.min', { limit: 12 })).required(),
   }),
   credentialsUpdate: Joi.object({
     current_password: password.required(),
-    login_email: Joi.string().max(64).email({ tlds: { allow: false } }),
+    login_email: loginEmail,
     new_password: password.min(12).invalid(Joi.ref('current_password')),
   }).or('login_email', 'new_password'),
   approval: Joi.object({ status: Joi.string().valid('approved', 'rejected').required() }),

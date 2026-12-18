@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, Download, Eye, EyeOff } from 'lucide-react'
+import { AlertCircle, Check, Download, Eye, EyeOff } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
 import ThemeToggle from '../components/ThemeToggle.jsx'
@@ -18,6 +18,8 @@ function LoginPage() {
   const [installPrompt, setInstallPrompt] = useState(() => window.__hidjiInstallPrompt || null)
   const [installError, setInstallError] = useState('')
   const navigate = useNavigate()
+  const meetsMinimum = [...password].length >= 12
+  const exceedsByteLimit = new TextEncoder().encode(password).length > 72
 
   useEffect(() => {
     function handleInstallAvailable(event) {
@@ -65,6 +67,10 @@ function LoginPage() {
     event.preventDefault()
     setError('')
     setRegistrationSuccess(false)
+    if (isRegistering && (!meetsMinimum || exceedsByteLimit)) {
+      setError(exceedsByteLimit ? 'Password maksimal 72 byte.' : 'Password minimal 12 karakter.')
+      return
+    }
     setLoading(true)
 
     try {
@@ -203,7 +209,7 @@ function LoginPage() {
 
               <div>
                 <label className="mb-2 block text-sm font-medium text-foreground" htmlFor="username">
-                  Username
+                  Email atau username
                 </label>
                 <input
                   autoComplete="username"
@@ -215,7 +221,9 @@ function LoginPage() {
                       ? event.target.value.toLowerCase().replace(/\s/g, '')
                       : event.target.value,
                   )}
-                  placeholder={isRegistering ? 'Buat username' : 'Masukkan username'}
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder={isRegistering ? 'nama@contoh.com atau username' : 'Masukkan email atau username'}
                   required
                   value={username}
                 />
@@ -227,6 +235,7 @@ function LoginPage() {
                 </label>
                 <div className="relative">
                   <input
+                    aria-describedby={isRegistering ? 'register-password-hint' : undefined}
                     autoComplete={isRegistering ? 'new-password' : 'current-password'}
                     className="min-h-12 w-full rounded-[10px] border border-input bg-card px-4 py-2.5 pr-12 text-sm text-foreground outline-none transition focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background placeholder:text-muted-foreground"
                     id="password"
@@ -247,6 +256,17 @@ function LoginPage() {
                       : <Eye aria-hidden="true" className="size-[18px]" />}
                   </button>
                 </div>
+                {isRegistering && (
+                  <p
+                    id="register-password-hint"
+                    aria-live="polite"
+                    className={'mt-1.5 flex items-center gap-1.5 text-xs ' +
+                      (exceedsByteLimit ? 'text-habis' : meetsMinimum ? 'text-brand' : 'text-muted-foreground')}
+                  >
+                    {meetsMinimum && !exceedsByteLimit && <Check aria-hidden="true" className="size-4" />}
+                    {exceedsByteLimit ? 'Maksimal 72 byte.' : meetsMinimum ? 'Minimal 12 karakter terpenuhi.' : 'Minimal 12 karakter.'}
+                  </p>
+                )}
               </div>
 
               {error && (

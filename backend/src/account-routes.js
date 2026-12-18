@@ -16,14 +16,15 @@ export function registerAccountRoutes(app, { users, requireGM, requireStaff, jso
   });
 
   app.post('/api/v1/auth/register', registerLimit, json,
-    validateBody(schemas.register, sendError, 'Cek nama lengkap, format username, dan panjang kata sandi.', 'Username dan kata sandi wajib diisi.'),
+    validateBody(schemas.register, sendError, 'Periksa nama lengkap, email atau username, dan panjang kata sandi.', 'Isi email atau username dan kata sandi.'),
     async (req, res) => {
     const { username, password, full_name } = req.body;
+    const login = username.trim();
     try {
       const passwordHash = await bcrypt.hash(password, 12);
       const data = await users.create({
         data: {
-          username: username.trim(),
+          username: login.includes('@') ? login.toLowerCase() : login,
           fullName: full_name?.trim(),
           passwordHash,
           role: 'barista',
@@ -33,7 +34,7 @@ export function registerAccountRoutes(app, { users, requireGM, requireStaff, jso
       });
       return res.status(201).set('Cache-Control', 'no-store').json({ status: 'success', data: accountData(data) });
     } catch (err) {
-      if (err.code === 'P2002') return sendError(res, 409, 'CONFLICT', 'Username sudah digunakan.');
+      if (err.code === 'P2002') return sendError(res, 409, 'CONFLICT', 'Email atau username sudah digunakan.');
       throw err;
     }
   });

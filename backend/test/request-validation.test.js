@@ -23,6 +23,10 @@ test('recipe updates require quantities, unique materials, and a recipe to verif
 test('registration limits passwords in UTF-8 bytes and controls assigned role', () => {
   const account = { username: ' barista-demo ', password: 'long-enough-password' };
   assert.equal(validationError(schemas.register, account), undefined);
+  assert.equal(validationError(schemas.register, { ...account, username: ' Barista@hidji.com ' }), undefined);
+  assert.ok(validationError(schemas.register, { ...account, username: 'barista@' }));
+  assert.equal(validationError(schemas.register, { ...account, password: '🎉'.repeat(12) }), undefined);
+  assert.ok(validationError(schemas.register, { ...account, password: '🎉'.repeat(11) }));
   assert.equal(validationError(schemas.register, { ...account, full_name: ' Éka Putri ' }), undefined);
   assert.ok(validationError(schemas.register, { ...account, full_name: '  ' }));
   assert.ok(validationError(schemas.register, { ...account, full_name: 'a'.repeat(101) }));
