@@ -46,3 +46,13 @@ hidji-inventory-app/
 
 ## 4. Alur Kerja Kontrak API (Contract-First)
 Seluruh skema data request dan response telah dibekukan pada dokumen [`docs/api-contract.md`](docs/api-contract.md) sejak Minggu 1, memungkinkan Frontend, Backend, Data Science, dan AI Service bekerja secara paralel dengan sistem mock tanpa saling menunggu.
+
+
+---
+
+## Tautan Model AI & Data Science (Google Drive)
+
+Artefak model terlatih juga tersedia di Google Drive (akses lihat/unduh dibagikan ke `capstone@student.devacademy.id`):
+
+- **Model Data Science (Forecasting Ridge + Notebook + Referensi):** [Google Drive - Model DS](https://drive.google.com/drive/folders/1BNUzkCMfC9vATnAR_vFXHdwjt6ubls-c?usp=sharing)
+- **Model Next-Gen AI (NLP Intent `tfidf-logreg-v1.1` & Forecast Bundle):** [Google Drive - Model AI](https://drive.google.com/drive/folders/1lza5nhvvpnCAPOHS5DQNE5kmKxRHSml6?usp=sharing)
