@@ -1,6 +1,8 @@
 export const TEAM_MEMBERS = [
   {
     name: 'Muhammad Alwi Marom',
+    github: '@Gareba01',
+    avatar: '/assets/avatar_alwi.png',
     role: 'Data Science',
     pastel: 'var(--pastel-sky)',
     textTone: '#31484B',
@@ -8,6 +10,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: 'Lulu Noviyanti',
+    github: '@lulunovii',
+    avatar: '/assets/avatar_lulu.png',
     role: 'Data Science',
     pastel: 'var(--pastel-apricot)',
     textTone: '#4D4032',
@@ -15,6 +19,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: 'Ilyas Nur Rohman',
+    github: '@tacybanana',
+    avatar: '/assets/avatar_ilyas.png',
     role: 'AI Full-Stack',
     pastel: 'var(--pastel-sage)',
     textTone: '#2C4430',
@@ -22,6 +28,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: 'Melsindy Aulia Febiola',
+    github: '@mlsdyy',
+    avatar: '/assets/avatar_melsindy.png',
     role: 'AI Full-Stack',
     pastel: 'var(--pastel-mist)',
     textTone: '#31484B',
@@ -29,6 +37,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: 'Wasima Juhaina',
+    github: '@wasima00',
+    avatar: '/assets/avatar_wasima.png',
     role: 'AI Full-Stack',
     pastel: 'var(--pastel-mint)',
     textTone: '#2C4430',
@@ -36,6 +46,8 @@ export const TEAM_MEMBERS = [
   },
   {
     name: 'Yudistira Dani Azfa W.',
+    github: '@litelmurpi',
+    avatar: '/assets/avatar_azfa.png',
     role: 'Next-Gen AI',
     pastel: 'var(--pastel-butter)',
     textTone: '#4D4032',

@@ -17,9 +17,9 @@ import { TEAM_MEMBERS } from '../../data/slidesData';
 
 export function Slide08DemoFlow() {
   const steps = [
-    ['01', '[SCREENSHOT /pos]', 'Transaksi POS Barista', 'Pilih menu & varian (R/L), simpan pesanan online maupun antrean offline IndexedDB.'],
-    ['02', '[SCREENSHOT /pos/riwayat]', 'Potong Stok via BOM', 'Susu, kopi, matcha, sirup, dan cup otomatis berkurang sesuai takaran resep.'],
-    ['03', '[SCREENSHOT /gm/koreksi-stok]', 'Koreksi Closing GM', 'GM catat selisih stok fisik & stok masuk agar riwayat mutasi tetap akurat.'],
+    ['01', '/assets/screen_pos.png', 'Transaksi POS Barista', 'Pilih menu & varian (R/L), simpan pesanan online maupun antrean offline IndexedDB.'],
+    ['02', '/assets/screen_pos_riwayat.png', 'Potong Stok via BOM', 'Susu, kopi, matcha, sirup, dan cup otomatis berkurang sesuai takaran resep.'],
+    ['03', '/assets/screen_gm_koreksi.png', 'Koreksi Closing GM', 'GM catat selisih stok fisik & stok masuk agar riwayat mutasi tetap akurat.'],
   ];
 
   return (
@@ -57,7 +57,7 @@ export function Slide08DemoFlow() {
             display: 'grid',
             gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
             gap: 'clamp(10px, 1.3cqw, 18px)',
-            height: '90%',
+            alignItems: 'start',
           }}
         >
           {steps.map(([num, slot, title, desc]) => (
@@ -66,62 +66,60 @@ export function Slide08DemoFlow() {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '10px',
+                gap: '8px',
               }}
             >
               <div
                 style={{
-                  flex: 1,
-                  minHeight: 'clamp(160px, 22cqw, 280px)',
-                  background: '#1f4e3d',
+                  height: 'clamp(220px, 28cqw, 330px)',
+                  background: '#133729',
                   border: '1px solid #3b735e',
-                  borderRadius: '16px',
-                  padding: '14px',
-                  position: 'relative',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  borderRadius: '14px',
+                  padding: '5px',
+                  overflow: 'hidden',
+                  boxShadow: '0 14px 30px rgba(0, 0, 0, 0.28)',
                 }}
               >
+                <img
+                  src={slot}
+                  alt={title}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    objectPosition: 'top',
+                    borderRadius: '10px',
+                    display: 'block',
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 2 }}>
                 <span
                   className="mono-metric"
                   style={{
-                    position: 'absolute',
-                    top: 12,
-                    left: 12,
                     background: 'var(--accent-mint)',
                     color: 'var(--ink-dark)',
                     borderRadius: '999px',
-                    padding: '4px 10px',
-                    fontSize: '11px',
+                    padding: '2px 8px',
+                    fontSize: '10px',
                     fontWeight: 700,
+                    flexShrink: 0,
                   }}
                 >
                   {num}
                 </span>
-                <span
-                  className="mono-metric"
+                <div
                   style={{
-                    fontSize: 'clamp(9px, 0.85cqw, 11px)',
-                    color: '#9fc0ae',
-                    textAlign: 'center',
+                    fontFamily: 'var(--font-display)',
                     fontWeight: 700,
+                    fontSize: 'clamp(12px, 1.2cqw, 15px)',
+                    color: 'var(--ink-light)',
                   }}
                 >
-                  {slot}
-                </span>
+                  {title}
+                </div>
               </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 700,
-                  fontSize: 'clamp(12px, 1.25cqw, 16px)',
-                  color: 'var(--ink-light)',
-                }}
-              >
-                {title}
-              </div>
-              <div style={{ fontSize: 'clamp(10px, 0.9cqw, 12px)', color: 'var(--ink-light-muted)', lineHeight: 1.45 }}>
+              <div style={{ fontSize: 'clamp(10px, 0.88cqw, 12px)', color: 'var(--ink-light-muted)', lineHeight: 1.45 }}>
                 {desc}
               </div>
             </div>
@@ -133,6 +131,7 @@ export function Slide08DemoFlow() {
 }
 
 export function Slide09MonitoringForecast() {
+  const [viewMode, setViewMode] = useState('chart');
   const forecastData = [
     { day: 'H-5', actual: 3.4, ma5: 3.3, type: 'actual' },
     { day: 'H-4', actual: 3.8, ma5: 3.5, type: 'actual' },
@@ -204,69 +203,93 @@ export function Slide09MonitoringForecast() {
             gap: '14px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '15px' }}>
-              Simulasi Susu UHT (Liter / Hari)
+              {viewMode === 'chart' ? 'Simulasi Susu UHT (Liter / Hari)' : 'Tampilan Dashboard GM (/gm)'}
             </span>
-            <span className="mono-metric" style={{ fontSize: '11px', color: 'var(--accent-mint)' }}>
-              34/34 Bahan Normal
-            </span>
-          </div>
-
-          <div style={{ width: '100%', height: 'clamp(140px, 16cqw, 195px)' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={forecastData} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
-                <XAxis dataKey="day" tick={{ fill: '#c4d8cd', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#c4d8cd', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 6]} />
-                <Tooltip
-                  contentStyle={{
-                    background: '#0f281f',
-                    border: '1px solid #4d7461',
-                    borderRadius: 10,
-                    fontSize: 12,
-                    color: '#f4f1ea',
+            <div style={{ display: 'flex', gap: 6 }}>
+              {[
+                ['chart', 'Grafik'],
+                ['screen', 'Dashboard GM'],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setViewMode(key)}
+                  style={{
+                    border: '1px solid var(--surface-dark-border)',
+                    borderRadius: '999px',
+                    padding: '4px 10px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    background: viewMode === key ? 'var(--accent-mint)' : 'transparent',
+                    color: viewMode === key ? 'var(--ink-dark)' : '#c4d8cd',
                   }}
-                />
-                <ReferenceLine
-                  y={3.0}
-                  stroke="#E8A849"
-                  strokeDasharray="4 4"
-                  label={{ value: 'Min 3L', fill: '#E8A849', fontSize: 10, position: 'insideTopRight' }}
-                />
-                <Bar dataKey="actual" name="Pemakaian / Prediksi (L)" radius={[6, 6, 0, 0]}>
-                  {forecastData.map((entry) => (
-                    <Cell
-                      key={entry.day}
-                      fill={entry.type === 'forecast' ? '#72DC93' : '#3d745d'}
-                    />
-                  ))}
-                </Bar>
-                <Line
-                  type="monotone"
-                  dataKey="ma5"
-                  name="MA5 Guardrail (L)"
-                  stroke="#E5B97E"
-                  strokeWidth={2}
-                  dot={{ r: 3, fill: '#E5B97E' }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div
-            style={{
-              borderRadius: '10px',
-              border: '1px dashed #4f856f',
-              padding: '12px',
-              textAlign: 'center',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '10px',
-              color: '#9fc0ae',
-            }}
-          >
-            [SLOT SCREENSHOT DASHBOARD GM &amp; STREAMLIT FORECASTING]
-          </div>
+          {viewMode === 'chart' ? (
+            <div style={{ width: '100%', height: 'clamp(210px, 24cqw, 290px)' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={forecastData} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
+                  <CartesianGrid stroke="rgba(255,255,255,0.08)" vertical={false} />
+                  <XAxis dataKey="day" tick={{ fill: '#c4d8cd', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#c4d8cd', fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 6]} />
+                  <Tooltip
+                    contentStyle={{
+                      background: '#0f281f',
+                      border: '1px solid #4d7461',
+                      borderRadius: 10,
+                      fontSize: 12,
+                      color: '#f4f1ea',
+                    }}
+                  />
+                  <ReferenceLine
+                    y={3.0}
+                    stroke="#E8A849"
+                    strokeDasharray="4 4"
+                    label={{ value: 'Min 3L', fill: '#E8A849', fontSize: 10, position: 'insideTopRight' }}
+                  />
+                  <Bar dataKey="actual" name="Pemakaian / Prediksi (L)" radius={[6, 6, 0, 0]}>
+                    {forecastData.map((entry) => (
+                      <Cell
+                        key={entry.day}
+                        fill={entry.type === 'forecast' ? '#72DC93' : '#3d745d'}
+                      />
+                    ))}
+                  </Bar>
+                  <Line
+                    type="monotone"
+                    dataKey="ma5"
+                    name="MA5 Guardrail (L)"
+                    stroke="#E5B97E"
+                    strokeWidth={2}
+                    dot={{ r: 3, fill: '#E5B97E' }}
+                  />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div
+              style={{
+                borderRadius: '12px',
+                border: '1px solid #2d624f',
+                overflow: 'hidden',
+                width: '100%',
+              }}
+            >
+              <img
+                src="/assets/screen_gm_dashboard.png"
+                alt="Dashboard GM Hidji Inventory"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
+              />
+            </div>
+          )}
         </div>
       </div>
     </SlideChrome>
@@ -768,19 +791,50 @@ export function Slide13RoadmapTeam() {
                   justifyContent: 'space-between',
                 }}
               >
-                <span
+                <div
                   style={{
-                    alignSelf: 'flex-start',
-                    background: '#ffffff',
-                    color: 'var(--ink-dark)',
-                    borderRadius: '999px',
-                    padding: '4px 11px',
-                    fontSize: '10px',
-                    fontWeight: 700,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'flex-start',
+                    gap: '10px',
                   }}
                 >
-                  {m.role}
-                </span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span
+                      style={{
+                        alignSelf: 'flex-start',
+                        background: '#ffffff',
+                        color: 'var(--ink-dark)',
+                        borderRadius: '999px',
+                        padding: '4px 11px',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                      }}
+                    >
+                      {m.role}
+                    </span>
+                    <span
+                      className="mono-metric"
+                      style={{ fontSize: '10px', fontWeight: 600, color: m.textTone, opacity: 0.8 }}
+                    >
+                      {m.github}
+                    </span>
+                  </div>
+                  <img
+                    src={m.avatar}
+                    alt={m.name}
+                    style={{
+                      width: 'clamp(52px, 5.5cqw, 72px)',
+                      height: 'clamp(52px, 5.5cqw, 72px)',
+                      borderRadius: '999px',
+                      objectFit: 'cover',
+                      border: '2px solid #ffffff',
+                      boxShadow: '0 6px 14px rgba(0, 0, 0, 0.08)',
+                      background: '#ffffff',
+                      flexShrink: 0,
+                    }}
+                  />
+                </div>
                 <div>
                   <div
                     style={{

@@ -25,59 +25,103 @@ export function Slide01Cover() {
       <div
         style={{
           flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1.05fr',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: 'clamp(18px, 3cqw, 36px)',
+          gap: 'clamp(20px, 3cqw, 44px)',
+          minHeight: 0,
         }}
       >
-        <h1
-          style={{
-            margin: 0,
-            fontFamily: 'var(--font-display)',
-            fontWeight: 800,
-            fontSize: 'clamp(96px, 21cqw, 280px)',
-            lineHeight: 0.9,
-            letterSpacing: '-0.045em',
-            color: 'var(--accent-mint)',
-            userSelect: 'none',
-          }}
-        >
-          hidji
-        </h1>
-
         <div
           style={{
             display: 'flex',
-            alignItems: 'center',
-            gap: 'clamp(14px, 2.2cqw, 28px)',
-            background: 'var(--bg-cream)',
-            color: 'var(--ink-dark)',
-            padding: '6px clamp(18px, 2.8cqw, 36px)',
-            borderRadius: '999px',
-            fontWeight: 700,
-            fontSize: 'clamp(12px, 1.45cqw, 20px)',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 'clamp(14px, 1.8cqw, 24px)',
           }}
         >
-          <span>From Manual Inventory</span>
-          <span
-            className="mono-metric"
+          <div
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 'clamp(8px, 1cqw, 14px) clamp(12px, 1.5cqw, 22px)',
-              borderRadius: '999px',
-              background: 'var(--surface-sand)',
-              border: '2px solid var(--bg-forest)',
-              fontSize: 'clamp(9px, 0.9cqw, 12px)',
-              color: 'var(--bg-forest)',
+              background: 'var(--bg-cream)',
+              borderRadius: '20px',
+              padding: 'clamp(14px, 1.8cqw, 22px) clamp(20px, 2.5cqw, 32px)',
+              boxShadow: '0 14px 32px rgba(0, 0, 0, 0.24)',
+              border: '1px solid #dfd7c7',
             }}
           >
-            [FOTO GERAI HIDJI]
-          </span>
-          <span>to Smart Restocking</span>
+            <img
+              src="/assets/logo_hidji.png"
+              alt="Logo Hidji Coffee and Matcha"
+              style={{
+                width: 'clamp(170px, 20cqw, 270px)',
+                height: 'auto',
+                display: 'block',
+              }}
+            />
+          </div>
+
+          <h1
+            className="h-display"
+            style={{
+              margin: 0,
+              fontSize: 'clamp(28px, 3.4cqw, 46px)',
+              lineHeight: 1.08,
+              color: 'var(--ink-light)',
+            }}
+          >
+            From Manual Inventory{' '}
+            <span style={{ color: 'var(--accent-mint)' }}>to Smart Restocking</span>
+          </h1>
+
+          <p
+            style={{
+              margin: 0,
+              fontSize: 'clamp(12px, 1.15cqw, 16px)',
+              lineHeight: 1.5,
+              color: 'var(--ink-light-muted)',
+              maxWidth: '46ch',
+            }}
+          >
+            Sistem manajemen stok bahan baku berbasis resep BOM, prediksi kebutuhan harian, dan asisten restock deterministik.
+          </p>
+        </div>
+
+        <div
+          style={{
+            background: '#0f2f23',
+            border: '1px solid #2e6551',
+            borderRadius: '22px',
+            padding: '10px',
+            boxShadow: '0 22px 48px rgba(0, 0, 0, 0.36)',
+          }}
+        >
+          <img
+            src="/assets/gerai_hidji.jpg"
+            alt="Operasional Gerai Hidji Coffee and Matcha"
+            style={{
+              width: '100%',
+              aspectRatio: '4 / 3',
+              objectFit: 'cover',
+              objectPosition: 'center',
+              borderRadius: '14px',
+              display: 'block',
+            }}
+          />
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '8px 6px 2px',
+              fontSize: 'clamp(10px, 0.85cqw, 12px)',
+              color: '#b7d0c2',
+            }}
+          >
+            <span style={{ fontWeight: 600 }}>Gerai Hidji Coffee &amp; Matcha</span>
+            <span className="mono-metric" style={{ color: 'var(--accent-mint)' }}>
+              FARMASI UGM
+            </span>
+          </div>
         </div>
       </div>
 
@@ -576,174 +620,79 @@ export function Slide05TwoRoles() {
         <div
           style={{
             justifySelf: 'center',
-            width: 'clamp(220px, 23cqw, 310px)',
-            background: '#1c2b23',
-            borderRadius: '32px',
-            padding: '10px',
-            border: '2px solid #4d7461',
-            boxShadow: '0 22px 48px rgba(0, 0, 0, 0.45)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '10px',
           }}
         >
           <div
             style={{
-              background: 'var(--bg-cream)',
-              color: 'var(--ink-dark)',
-              borderRadius: '24px',
-              padding: '14px',
+              display: 'inline-flex',
+              background: '#0f2b20',
+              border: '1px solid #2d624f',
+              borderRadius: '999px',
+              padding: '3px',
+              gap: '4px',
+            }}
+          >
+            {[
+              ['barista', 'Kasir Barista (/pos)'],
+              ['gm', 'Dashboard GM (/gm)'],
+            ].map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setPhoneTab(mode)}
+                style={{
+                  border: 'none',
+                  borderRadius: '999px',
+                  padding: '5px 12px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  background: phoneTab === mode ? 'var(--accent-mint)' : 'transparent',
+                  color: phoneTab === mode ? 'var(--ink-dark)' : '#c4d8cd',
+                  transition: 'all 0.18s ease',
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            style={{
+              height: 'clamp(340px, 37cqw, 445px)',
+              aspectRatio: '9 / 19.5',
+              background: '#111a15',
+              borderRadius: '28px',
+              padding: '7px',
+              border: '2px solid #4d7461',
+              boxShadow: '0 22px 48px rgba(0, 0, 0, 0.45)',
               display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              minHeight: 'clamp(300px, 31cqw, 415px)',
             }}
           >
             <div
               style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: '10px',
+                width: '100%',
+                height: '100%',
+                borderRadius: '21px',
+                overflow: 'hidden',
+                background: '#151412',
               }}
             >
-              <span className="mono-metric" style={{ fontWeight: 700 }}>
-                hidji PWA
-              </span>
-              <div style={{ display: 'flex', gap: 4 }}>
-                {['barista', 'gm'].map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setPhoneTab(mode)}
-                    style={{
-                      border: 'none',
-                      borderRadius: '999px',
-                      padding: '3px 9px',
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      background: phoneTab === mode ? 'var(--bg-forest)' : '#e2dbd0',
-                      color: phoneTab === mode ? '#ffffff' : 'var(--ink-dark)',
-                    }}
-                  >
-                    {mode.toUpperCase()}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {phoneTab === 'gm' ? (
-              <>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 700,
-                    fontSize: '15px',
-                  }}
-                >
-                  Halo, Mas Yasa (GM)
-                </div>
-                <div
-                  style={{
-                    background: '#ffffff',
-                    borderRadius: '12px',
-                    border: '1px solid #ded6c6',
-                    padding: '10px',
-                  }}
-                >
-                  <div
-                    className="mono-metric"
-                    style={{ fontSize: '9px', fontWeight: 700, color: 'var(--accent-terra)' }}
-                  >
-                    CONTOH SIMULASI RESTOCK
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-display)',
-                      fontWeight: 700,
-                      fontSize: '14px',
-                      marginTop: 4,
-                    }}
-                  >
-                    Susu UHT (KOP03)
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--ink-body)', marginTop: 4 }}>
-                    Sisa: 2 L | Proyeksi Besok: 5 L
-                    <br />
-                    Rekomendasi Beli: 3 L (dibulatkan kemasan)
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 8,
-                      background: 'var(--bg-forest)',
-                      color: 'var(--ink-light)',
-                      borderRadius: '8px',
-                      padding: '7px',
-                      textAlign: 'center',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                    }}
-                  >
-                    Buka Draf WhatsApp (wa.me)
-                  </div>
-                </div>
-              </>
-            ) : (
-              <>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontWeight: 700,
-                    fontSize: '15px',
-                  }}
-                >
-                  Kasir POS (/pos)
-                </div>
-                <div
-                  style={{
-                    background: '#ffffff',
-                    borderRadius: '12px',
-                    border: '1px solid #ded6c6',
-                    padding: '10px',
-                    fontSize: '11px',
-                  }}
-                >
-                  <div style={{ fontWeight: 700 }}>Aren Latte (Regular) x2</div>
-                  <div style={{ color: 'var(--ink-muted)', marginTop: 3 }}>
-                    Potong BOM otomatis: Susu UHT, Biji Kopi, Gula Aren, Cup Reguler
-                  </div>
-                  <div
-                    style={{
-                      marginTop: 8,
-                      background: 'var(--accent-mint)',
-                      color: 'var(--ink-dark)',
-                      borderRadius: '8px',
-                      padding: '6px 8px',
-                      fontWeight: 700,
-                      textAlign: 'center',
-                    }}
-                  >
-                    Tersimpan (Online / IndexedDB)
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div
-              style={{
-                flex: 1,
-                background: 'var(--surface-recessed)',
-                borderRadius: '12px',
-                border: '1px dashed #b9b09f',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'var(--font-mono)',
-                fontSize: '10px',
-                color: 'var(--ink-muted)',
-                textAlign: 'center',
-                padding: '10px',
-              }}
-            >
-              [SLOT SCREENSHOT PWA AKTUAL]
+              <img
+                src={phoneTab === 'gm' ? '/assets/pwa_gm.jpg' : '/assets/pwa_barista.jpg'}
+                alt={phoneTab === 'gm' ? 'PWA Dashboard GM' : 'PWA Kasir Barista'}
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  objectPosition: 'center',
+                  display: 'block',
+                }}
+              />
             </div>
           </div>
         </div>
