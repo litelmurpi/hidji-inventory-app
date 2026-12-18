@@ -23,6 +23,10 @@ test('recipe updates require quantities, unique materials, and a recipe to verif
 test('registration limits passwords in UTF-8 bytes and controls assigned role', () => {
   const account = { username: ' barista-demo ', password: 'long-enough-password' };
   assert.equal(validationError(schemas.register, account), undefined);
+  assert.equal(validationError(schemas.register, { ...account, username: ' Barista@hidji.com ' }), undefined);
+  assert.ok(validationError(schemas.register, { ...account, username: 'barista@' }));
+  assert.equal(validationError(schemas.register, { ...account, password: '🎉'.repeat(12) }), undefined);
+  assert.ok(validationError(schemas.register, { ...account, password: '🎉'.repeat(11) }));
   assert.equal(validationError(schemas.register, { ...account, full_name: ' Éka Putri ' }), undefined);
   assert.ok(validationError(schemas.register, { ...account, full_name: '  ' }));
   assert.ok(validationError(schemas.register, { ...account, full_name: 'a'.repeat(101) }));
@@ -37,4 +41,17 @@ test('stock mutation schemas reject unknown fields where the contract is strict'
   };
   assert.equal(validationError(schemas.adjustment, adjustment), undefined);
   assert.ok(validationError(schemas.adjustment, { ...adjustment, unit: 'ml' }));
+});
+
+test('credential changes require the current password and only accept self-service fields', () => {
+  const current_password = 'old-password-example';
+  const body = { current_password, login_email: 'new@hidji.com' };
+  assert.equal(validationError(schemas.credentialsUpdate, body), undefined);
+  assert.equal(validationError(schemas.credentialsUpdate, { current_password, new_password: 'new-password-example' }), undefined);
+  assert.ok(validationError(schemas.credentialsUpdate, { current_password }));
+  assert.ok(validationError(schemas.credentialsUpdate, { login_email: body.login_email }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, role: 'gm' }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, login_email: 'not-an-email' }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, new_password: current_password }));
+  assert.ok(validationError(schemas.credentialsUpdate, { ...body, new_password: 'é'.repeat(37) }));
 });

@@ -1,3 +1,4 @@
+import { accountDraftKey, migrateAccountDraft } from '../utils/accountDrafts.js'
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, PackagePlus, Plus, Trash2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -90,9 +91,12 @@ function StockInPage() {
   const [selectedIngredientId, setSelectedIngredientId] = useState('')
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
-  const storageKey = 'hidji-stock-receipt:' + user?.username
+  const storageKey = accountDraftKey('hidji-stock-receipt:', user)
   const [pending, setPending] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem(storageKey)) } catch { return null }
+    try {
+      migrateAccountDraft('hidji-stock-receipt:', user)
+      return JSON.parse(sessionStorage.getItem(storageKey))
+    } catch { return null }
   })
   const [drafts, setDrafts] = useState(() => pending?.drafts ?? [])
   const saving = useRef(false)

@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import GmLayout from './components/GmLayout.jsx';
+import AccountSettingsPage from './pages/AccountSettingsPage.jsx';
 import CashPage from './pages/CashPage.jsx';
 import ClosingPage from './pages/ClosingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/gm/koreksi-stok" element={<ClosingPage />} />
             <Route path="/menus" element={<MenusPage />} />
             <Route path="/cash" element={<CashPage />} />
+            <Route path="/gm/akun" element={<AccountSettingsPage />} />
             <Route path="/users" element={<UsersPage />} />
           </Route>
           <Route path="/closing" element={<Navigate to="/gm/koreksi-stok" replace />} />
@@ -72,6 +74,7 @@ export default function App() {
         <Route element={<ProtectedRoute allowedRoles={['barista']} />}>
           <Route path="/barista" element={<Navigate to="/pos" replace />} />
           <Route path="/pos" element={<PosPage />} />
+          <Route path="/pos/akun" element={<AccountSettingsPage />} />
           <Route path="/pos/riwayat" element={<PosOrderHistory />} />
         </Route>
 

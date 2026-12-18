@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import { History, LogOut, Wifi, WifiOff } from 'lucide-react'
+import { History, LogOut, Settings, Wifi, WifiOff } from 'lucide-react'
 import { useAuth } from '../context/useAuth.js'
 import { useOnlineStatus } from '../hooks/useOnlineStatus.js'
 import HidjiMark from './ui/HidjiMark.jsx'
@@ -83,6 +83,16 @@ function StaffNavbar({ title }) {
               <History aria-hidden="true" className="size-4" />
             </NavLink>
           )}
+          <NavLink
+            aria-label="Pengaturan Akun"
+            title="Pengaturan Akun"
+            to={role === 'gm' ? '/gm/akun' : '/pos/akun'}
+            className={({ isActive }) => 'inline-flex size-11 shrink-0 items-center justify-center rounded-[10px] ' +
+              'focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ' +
+              (isActive ? 'bg-brand-soft text-brand' : 'text-muted-foreground hover:bg-card hover:text-foreground')}
+          >
+            <Settings aria-hidden="true" className="size-4" />
+          </NavLink>
         </nav>
       </div>
     </header>

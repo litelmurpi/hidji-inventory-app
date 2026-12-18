@@ -41,7 +41,7 @@ function validateCredentials(username, password) {
   const normalizedUsername = typeof username === 'string' ? username.trim() : ''
 
   if (!normalizedUsername || normalizedUsername.length > 64) {
-    throw new Error('Username wajib diisi dan maksimal 64 karakter.')
+    throw new Error('Isi email atau username maksimal 64 karakter.')
   }
 
   if (typeof password !== 'string' || !password) {
@@ -165,10 +165,11 @@ export function AuthProvider({ children }) {
     }
 
     if (!normalizedUsername || normalizedUsername.length > 64) {
-      throw new Error('Username wajib diisi dan maksimal 64 karakter.')
+      throw new Error('Isi email atau username maksimal 64 karakter.')
     }
 
     validateCredentials(normalizedUsername, password)
+    if ([...password].length < 12) throw new Error('Password minimal 12 karakter.')
 
     const pendingAccounts = getLocalAccounts('hidji_pending_users')
     const approvedAccounts = getLocalAccounts('hidji_approved_users')
@@ -176,7 +177,7 @@ export function AuthProvider({ children }) {
       [...pendingAccounts, ...approvedAccounts]
         .some((account) => usernamesMatch(account, normalizedUsername))
     ) {
-      throw new Error('Username sudah terdaftar. Silakan gunakan username lain.')
+      throw new Error('Email atau username sudah terdaftar.')
     }
 
     const accountDetails = {
